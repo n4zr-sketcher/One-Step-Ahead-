@@ -278,4 +278,19 @@ test("authentication and authorization on an isolated replica set", async (t) =>
       .set("Cookie", cookieString(studentCookies));
     assert.equal(res.status, 422);
   });
+
+  await t.test("sign-in attempts are rate limited", async () => {
+    assert.equal(config.LOGIN_RATE_LIMIT, 20, "default limit");
+    const strict = createApp({ ...config, LOGIN_RATE_LIMIT: 2 });
+    const attempt = () =>
+      request(strict).post("/api/v1/auth/login").set(csrf).send({
+        email: "teacher.mira@example.invalid",
+        password: "wrong-pass-123",
+      });
+    assert.equal((await attempt()).status, 401);
+    assert.equal((await attempt()).status, 401);
+    const blocked = await attempt();
+    assert.equal(blocked.status, 429);
+    assert.deepEqual(blocked.body, { error: "too_many_requests" });
+  });
 });

@@ -1152,3 +1152,27 @@ div.session-card {
     font-size: 0.6875rem;
   }
 }
+/* ── Homework ─────────────────────────────────────────────────────── */
+.homework-panel {
+  display: grid;
+  gap: 16px;
+}
+.homework-panel > .MuiToggleButtonGroup-root {
+  justify-self: start;
+}
+.homework-item {
+  display: grid;
+  gap: 8px;
+}
+.homework-item > .MuiButton-root {
+  justify-self: start;
+  margin-left: 12px;
+}
+.homework-item.is-overdue > .session-card {
+  border-left: 4px solid var(--mui-palette-error-main, #d32f2f);
+}
+.homework-notes {
+  margin: 0 12px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}

@@ -6,6 +6,7 @@ import { statusRoutes } from "./routes/status.js";
 import { accountRoutes } from "./routes/accounts.js";
 import { sessionRoutes } from "./routes/sessions.js";
 import { attendanceRoutes } from "./routes/attendance.js";
+import { homeworkRoutes } from "./routes/homework.js";
 import { accountService } from "./services/accounts.js";
 import { resetMailer } from "./adapters/resetMail.js";
 import { HttpError } from "./utils/http.js";
@@ -33,6 +34,7 @@ export function createApp(config, { sendReset = resetMailer(config) } = {}) {
     express.json({ limit: "16kb" }),
     sessionRoutes(config, accounts),
     attendanceRoutes(config, accounts),
+    homeworkRoutes(config, accounts),
     accountRoutes(config, accounts),
   );
   app.use((_req, res) => res.status(404).json({ error: "not_found" }));

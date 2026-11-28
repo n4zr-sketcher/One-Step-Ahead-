@@ -1,5 +1,25 @@
 # Test report
 
+## Phase 07 homework
+
+Verified on 29 November 2026 on Windows with Node 26.10.0, MongoDB 9.0.4 and Chrome. All records were synthetic.
+
+| Command or check                                        | Result                                                                                                                                                                                                                                                                        |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm.cmd run lint`                                      | Exit 0. No errors or warnings.                                                                                                                                                                                                                                                |
+| `npm.cmd test`                                          | Exit 0. 52 tests passed, including 5 new homework component tests.                                                                                                                                                                                                            |
+| `npm.cmd run test:integration`                          | Exit 0, twice. 76 tests passed, including 13 new homework subtests and a new sign-in rate-limit check.                                                                                                                                                                        |
+| `npm.cmd run test:e2e` with `PLAYWRIGHT_CHANNEL=chrome` | Exit 0, twice. 26 browser tests passed. New: set → one student completes → the other stays "To do" → parent reads only → teacher sees counts and removes → student no longer sees it; axe WCAG A/AA checks of the teacher list, form and student list in light and dark mode. |
+| `npm.cmd run build`                                     | Exit 0. Entry 163.84 kB gzipped. Role workspace 26.71 kB gzipped.                                                                                                                                                                                                             |
+
+Integration evidence: setting homework creates one progress row per student, a `homework.created` job and an audit entry; a 17:00 due time is stored as 11:30 UTC and no time means the end of the school day. Other teachers, unassigned classes and subjects return 404, students and parents 403. Past due times, impossible dates, bad times, blank titles, unknown subjects, extra fields and invalid session links (other subject, cancelled, nonexistent) are rejected; a valid link is saved. Anu completing, reopening and completing again changes only her row; Dev stays pending in his own and the teacher's view; stale versions return 409 and repeating a status writes nothing. Parents see a linked child's progress, can't change it (403) and get 404 for other families. Other classes and teachers see nothing. Teacher counts are correct. Overdue is derived per student, late completion is allowed and flagged, and the status filters work. Edits are versioned, can clear the due time, keep students' progress, refuse past due dates and can't move homework to another class. Removal is versioned, hides the homework, locks edits and progress, and keeps progress rows. A student with no progress row sees "pending" with version 0, and two simultaneous completions give one 200 and one 409. Dashboards list unfinished work soonest first, excluding completed work.
+
+Issues found and fixed during verification:
+
+- The browser suite now signs in about 27 times from one address, over the 20-per-15-minutes limit, so the last spec (sessions) failed. The limit is now the `LOGIN_RATE_LIMIT` setting (default 20); the throwaway test server sets 500, and an integration test confirms the limit still returns 429.
+- One integration run failed four files at about 11 seconds each while six temporary replica sets started at once. Test files now run two at a time; the suite then passed twice in a row.
+- The teacher's homework detail had a "Done" status label next to a "Done" close button; the button now says "Close".
+
 ## Phase 06 attendance
 
 Verified on 29 November 2026 on Windows with Node 26.10.0, MongoDB 9.0.4 and Chrome. All records were synthetic.

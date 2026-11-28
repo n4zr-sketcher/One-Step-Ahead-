@@ -21,7 +21,7 @@ export function accountRoutes(config, service) {
       legacyHeaders: false,
       message: { error: "too_many_requests" },
     });
-  const loginLimit = limit(20),
+  const loginLimit = limit(config.LOGIN_RATE_LIMIT),
     resetLimit = limit(10);
   const identify = authenticate(service);
   router.use(noQuery, sameOrigin(config));

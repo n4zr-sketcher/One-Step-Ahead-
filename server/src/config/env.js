@@ -41,6 +41,8 @@ const schema = z
         }
       }),
     BCRYPT_COST: z.coerce.number().int().min(10).max(15).default(12),
+    // Sign-in attempts per address per 15 minutes. Raise only for automated test servers.
+    LOGIN_RATE_LIMIT: z.coerce.number().int().min(1).max(10000).default(20),
     // Attendance policy (demo defaults; set to the school's real policy).
     ATTENDANCE_LATE_COUNTS_PRESENT: flag.default(true),
     ATTENDANCE_LEAVE_POLICY: z.enum(["exclude", "absent"]).default("exclude"),

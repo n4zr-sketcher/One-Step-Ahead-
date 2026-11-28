@@ -2,30 +2,28 @@
 
 ## Current State (29 November 2026)
 
-**Active Phase**: 07 — Homework and individual progress (not started; awaiting review of Phase 06)
+**Active Phase**: 08 — Marks, publication and results (not started; awaiting review of Phase 07)
 
 **Last Agent**: Claude Code (Claude Opus 5.5), 29 November 2026
 
-## Phase 06 — completed
+## Phase 07 — completed
 
 Server:
 
-- `server/src/models/attendance.js` — `Attendance` (`attendance`, partial unique indexes for daily and session rows) and `Holiday` (`holidays`)
-- `server/src/utils/attendanceMath.js` — the formula (`tally`, `isLow`, `policyFrom`)
-- `server/src/{repositories,services,controllers,routes,validators}/attendance.js`
-- Config: `ATTENDANCE_LATE_COUNTS_PRESENT`, `ATTENDANCE_LEAVE_POLICY`, `ATTENDANCE_LOW_THRESHOLD`, `ATTENDANCE_LOW_MIN_DAYS`, `ATTENDANCE_NOTIFY`
-- `AuditLog` gained `changes` and `reason`; the seed adds four synthetic holidays
-- Outbox job types added: `attendance.absent`, `attendance.low`
+- `server/src/models/homework.js` — `Homework` (`homeworks`) and `HomeworkProgress` (`homeworkProgress`, unique homework + student)
+- `server/src/{repositories,services,controllers,routes,validators}/homework.js`
+- Dashboard adds `homeworkDue` for students and parents' children
+- Outbox job types added: `homework.created`, `homework.updated`, `homework.removed`, `homework.progress`
+- New setting `LOGIN_RATE_LIMIT` (default 20); `e2e/start.js` sets 500
+- `npm run test:integration` runs two files at a time
 
 Client:
 
-- `client/src/features/Attendance.jsx` (teacher: daily register, class session, summary)
-- `client/src/features/attendance/{Register,LearnerAttendance,parts}.jsx`
+- `client/src/features/Homework.jsx` (teacher list/detail/remove; student and parent list with filters)
+- `client/src/features/homework/{HomeworkForm,parts}.jsx`; dashboard "homework to do" panel
 
-Tests: `server/tests/attendanceMath.test.js`, `server/tests/attendance.integration.js`, `client/tests/attendance.test.jsx`, `e2e/attendance.spec.js`.
-Results: lint 0, unit 47/47, integration 62/62, e2e 23/23 (twice, Chrome channel), build OK.
-
-Also fixed: `e2e/start.js` seeds asynchronously (a blocking `spawnSync` could hang mongod); the long journeys have a 90-second limit.
+Tests: `server/tests/homework.integration.js`, `client/tests/homework.test.jsx`, `e2e/homework.spec.js`, plus a rate-limit test in `server/tests/auth.integration.js`.
+Results: lint 0, unit 52/52, integration 76/76 (twice), e2e 26/26 (twice, Chrome channel), build OK.
 
 ## Known notes
 
@@ -52,10 +50,10 @@ cd client; npm run dev    # Terminal 2
 
 First-run setup lives in `server/src/config/localDev.js` (development only).
 
-## Next Actions (Phase 07 — Homework)
+## Next Actions (Phase 08 — Marks & Results)
 
-1. Models: `homeworks` (class, subject, title, description, due date, optional due time and session) and `homeworkProgress` (unique homeworkId + studentId; pending/completed; overdue derived from due date)
-2. Teacher create/edit/assign/remove for own class and subject, optional link to a Phase 05 session; versioning and audit
-3. Students mark their own progress complete/reopen; one student's status never affects another; parents read-only
-4. Pending/completed/overdue filters; dashboard "due soon"; outbox jobs for Google Tasks sync (Phase 09)
-5. Tests: individual status isolation, valid dates/times, edit/delete, parent read-only, cross-class scope
+1. Models: `assessments` (class, subject, category, name, date, max marks, pass marks, draft/published, published snapshot) and `marks` (unique assessment + student; score, absent, or not entered — absent and unentered are not zero)
+2. Teacher roster entry with score bounds, save draft, explicit publish; corrections keep the previous published snapshot visible until republished; audit every change
+3. Students and parents see only published results: per-subject marks, weighted total (sum earned ÷ sum maximum), configurable grade and pass rules (no hard-coded official policy), history and trend
+4. Report-card export (e.g. printable page/PDF) scoped to the student or verified child
+5. Tests: bounds, absent vs zero vs unentered, weighted calculation, no draft leak, publish/correction flow, export access, cross-class and cross-family scope

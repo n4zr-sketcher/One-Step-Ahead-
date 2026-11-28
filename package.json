@@ -20,7 +20,7 @@
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "test": "vitest run --config vitest.config.js",
-    "test:integration": "node --test \"server/tests/*.integration.js\"",
+    "test:integration": "node --test --test-concurrency=2 \"server/tests/*.integration.js\"",
     "test:e2e": "playwright test",
     "build": "npm run build --workspace client"
   },

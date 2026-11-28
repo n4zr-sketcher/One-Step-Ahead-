@@ -119,3 +119,27 @@ Summary: `{student, policy:{lateCountsAsPresent, leave, lowThreshold, lowMinDays
 | 422    | `holiday` / `future_date` / `session_not_started` | Marking on a holiday, a future day, or before the session starts                                         |
 | 422    | `unknown_student`                                 | A student isn't in the class                                                                             |
 | 422    | `invalid_input` / `invalid_range`                 | Schema failure, duplicate students, bad target, extra query parameters / range reversed or over 366 days |
+
+## Phase 07 homework
+
+| Method | Path                                                                      | Auth           | Description                                                                                                                                                                                                                                                            |
+| ------ | ------------------------------------------------------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/api/v1/homework[?status=all\|pending\|overdue\|completed][&studentId=]` | Access cookie  | Teacher: homework set for their classes and subjects with `counts:{students, completed, pending, overdue}` (no query allowed). Student: own class's homework with own `progress`. Parent: a verified child's (`studentId`, default first child). Returns `{homework}`. |
+| GET    | `/api/v1/homework/:id[?studentId=]`                                       | Access cookie  | Teacher: with `students:[{id, name, status, completedAt, completedLate, version}]`. Student/parent: with `progress`. 404 outside scope or when removed.                                                                                                                |
+| POST   | `/api/v1/homework`                                                        | Teacher + CSRF | Body `{classId, subjectCode, title, description?, dueDate, dueTime?, sessionId?}`. Returns `201 {homework}` with the class's progress rows.                                                                                                                            |
+| PATCH  | `/api/v1/homework/:id`                                                    | Teacher + CSRF | Body `{version, title?, description?, dueDate?, dueTime?\|null, sessionId?\|null}` (`null` clears). Returns `{homework}`.                                                                                                                                              |
+| POST   | `/api/v1/homework/:id/remove`                                             | Teacher + CSRF | Body `{version}`. Returns `{id, removed: true}`.                                                                                                                                                                                                                       |
+| PUT    | `/api/v1/homework/:id/progress`                                           | Student + CSRF | Body `{status: "completed"\|"pending", version}` (`version` 0 when there's no row yet). Returns `{homework}` with `progress`.                                                                                                                                          |
+
+Homework object: `{id, schoolClass, subjectCode, subjectName, teacher, title, description, dueDate, dueTime|null, dueAt, sessionId|null, version}`. Progress: `{status: "pending"|"overdue"|"completed", completedAt|null, completedLate, version}`.
+
+| Status | `error`                                            | When                                                                                                      |
+| ------ | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| 403    | `forbidden` / `request_not_allowed`                | Wrong role (e.g. a parent changing progress) / failed CSRF                                                |
+| 404    | `not_found`                                        | Homework, assignment or child outside scope, or removed homework                                          |
+| 409    | `version_conflict` / `progress_conflict`           | Stale or simultaneous change                                                                              |
+| 409    | `homework_removed`                                 | Editing or removing removed homework                                                                      |
+| 422    | `due_in_past` / `invalid_time` / `invalid_session` | Due time passed / time doesn't exist / linked class isn't a scheduled class of the same class and subject |
+| 422    | `invalid_input`                                    | Schema failure, unknown subject, bad id, extra fields or query parameters                                 |
+
+The dashboard adds `homeworkDue` (up to five unfinished items, soonest first, including overdue from the last 30 days) on `student` and on each parent's child.

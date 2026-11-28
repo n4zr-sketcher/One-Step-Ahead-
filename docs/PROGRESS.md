@@ -37,9 +37,14 @@
   with "Mark everyone present", class summary, student/parent calendar with month/year filter.
   14 integration, 5 formula unit, 6 component and 3 browser tests (incl. axe).
 
+- **Phase 07 — Homework**: `homeworks` (assignment, due date/time, optional session link, soft
+  removal) and `homeworkProgress` (unique homework + student). Teacher set/edit/remove with
+  versioning, audit and outbox jobs for Google Tasks sync; student mark done/reopen with versioned
+  progress; derived overdue and late completion; parent read-only; completion counts; dashboard
+  "homework to do". 13 integration, 5 component and 3 browser tests (incl. axe).
+
 ## Pending
 
-- Phase 07 — Homework
 - Phase 08 — Marks & Results
 - Phase 09 — Messaging & Integrations
 - Phase 10 — AI Assistant

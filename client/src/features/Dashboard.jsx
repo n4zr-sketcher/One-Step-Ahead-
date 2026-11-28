@@ -1,7 +1,13 @@
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Alert, Button } from "@mui/material";
-import { BookOpen, CalendarDays, School, UserRoundSearch } from "lucide-react";
+import {
+  BookOpen,
+  CalendarDays,
+  NotebookPen,
+  School,
+  UserRoundSearch,
+} from "lucide-react";
 import { fetchDashboard } from "../app/store.js";
 import { EmptyState, StatusChip } from "../components/Controls.jsx";
 import {
@@ -10,6 +16,25 @@ import {
   useSelectedChild,
 } from "../components/ChildSwitcher.jsx";
 import { SessionCard } from "./sessions/parts.jsx";
+import { HomeworkCard } from "./homework/parts.jsx";
+
+/** Unfinished homework, soonest first (today-first for young students). */
+function HomeworkDue({ items = [], heading }) {
+  return (
+    <section className="panel" aria-labelledby="homework-due">
+      <h2 id="homework-due">{heading}</h2>
+      {items.length ? (
+        <div className="session-stack">
+          {items.map((hw) => (
+            <HomeworkCard key={hw.id} hw={hw} />
+          ))}
+        </div>
+      ) : (
+        <EmptyState icon={NotebookPen}>Nothing to do right now.</EmptyState>
+      )}
+    </section>
+  );
+}
 
 export { classLabel };
 
@@ -134,6 +159,7 @@ function StudentDashboard({ data }) {
     );
   return (
     <>
+      <HomeworkDue items={data.student.homeworkDue} heading="Homework to do" />
       <NextClasses sessions={data.student.upcomingSessions} />
       <LearnerPanel learner={data.student} heading="My subjects" />
     </>
@@ -153,6 +179,10 @@ function ParentDashboard({ data }) {
   return (
     <>
       <ChildSwitcher kids={data.children} />
+      <HomeworkDue
+        items={child.homeworkDue}
+        heading={child.name + "'s homework to do"}
+      />
       <NextClasses
         sessions={child.upcomingSessions}
         heading={child.name + "'s next classes"}

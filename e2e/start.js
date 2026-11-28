@@ -11,6 +11,8 @@ const env = {
   CLIENT_ORIGIN: "http://127.0.0.1:5189",
   APP_BASE_URL: "http://127.0.0.1:5189",
   DEMO_SEED_PASSWORD: process.env.E2E_SEED_PASSWORD,
+  // The suite signs in many times from one address; keep the limit on, just higher.
+  LOGIN_RATE_LIMIT: "500",
 };
 // Seed asynchronously: a blocking spawnSync would stop this process from
 // draining the in-process replica's output, which can stall mongod.

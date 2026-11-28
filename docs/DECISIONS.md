@@ -1,5 +1,17 @@
 # Decisions
 
+## Phase 07
+
+- Homework is two collections: `homeworks` (what the teacher set) and `homeworkProgress` (one row per student, unique on homework + student). A student's change updates only their row, so it can never affect another student. Progress rows are created for the class roster when homework is set; a student who joins later has no row and is treated as "to do" until they act, when their row is created.
+- Due: `dueAt` is the due time in the school timezone, or the end of the due date when no time is given. "Overdue" is not stored: it's unfinished work after `dueAt`. Completing late is allowed and flagged `completedLate`. Homework can't be set or moved to a due time that has passed.
+- Only a teacher assigned to the class and subject can set, edit or remove its homework. Class and subject can't change after it's set. A linked class must be a non-cancelled session of the same class and subject.
+- Removing homework is a soft delete (`status: removed`): students and parents stop seeing it, edits and progress changes are refused, and progress rows stay for the record and for Google Tasks clean-up.
+- Edits and progress changes are versioned (`version_conflict` / `progress_conflict` on stale or simultaneous changes). Teacher changes and student completions are audited.
+- Outbox jobs `homework.created`, `homework.updated`, `homework.removed` and `homework.progress` are written in the same transaction for the Phase 09 Google Tasks sync. Exact due times stay in the app, because Google Tasks only stores dates.
+- Lists show homework due in the last 180 days onward (teachers: up to 200 items). Homework data stays in component state, like attendance.
+- The sign-in rate limit (20 per 15 minutes per address) is now the `LOGIN_RATE_LIMIT` setting. The browser-test server raises it to 500 because the suite signs in about 27 times from one address; a test confirms the limit still blocks.
+- Integration test files now run two at a time (`--test-concurrency=2`), because starting six temporary replica sets at once occasionally missed MongoDB's 10-second startup window.
+
 ## Phase 06
 
 - Daily register rows and per-session rows live in one `attendance` collection, separated by `kind` with two partial unique indexes: daily (student, date, class) and session (student, session). The daily percentage uses daily rows only; session rows are reported per subject. Nothing is counted twice.

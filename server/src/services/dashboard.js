@@ -7,6 +7,7 @@ import {
 } from "../repositories/school.js";
 import { assignments, children, profile } from "./profile.js";
 import { upcoming, visibleFilter } from "./sessions.js";
+import { homeworkDue } from "./homework.js";
 import { HttpError } from "../utils/http.js";
 
 const subjectOrder = Object.keys(subjects);
@@ -86,6 +87,7 @@ async function learnerView(students, now) {
         { classId: new mongoose.Types.ObjectId(s.schoolClass.id) },
         now,
       ),
+      homeworkDue: await homeworkDue(s, now),
     })),
   );
 }
