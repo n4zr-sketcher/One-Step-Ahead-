@@ -1,0 +1,13 @@
+import mongoose from "mongoose";
+const { Schema } = mongoose;
+const userId = { type: Schema.Types.ObjectId, ref: "User", required: true, index: true };
+const expiresAt = { type: Date, required: true, expires: 0 };
+export const AuthSession = mongoose.model("AuthSession", new Schema({
+  userId, expiresAt, refreshHash: { type:String, required:true, select:false }, revokedAt: Date
+}, {timestamps:true}), "authSessions");
+export const PasswordReset = mongoose.model("PasswordReset", new Schema({
+  userId: {...userId, unique:true}, tokenHash: {type:String,required:true,unique:true,select:false}, expiresAt
+}), "passwordResetTokens");
+export const AuditLog = mongoose.model("AuditLog", new Schema({
+  userId, operation:{type:String,required:true}, fields:[String], at:{type:Date,default:Date.now}
+}), "auditLogs");

@@ -1,0 +1,197 @@
+import { useEffect, useRef, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Button, Drawer, IconButton } from "@mui/material";
+import { Bell, BookOpen, Ellipsis, LogOut, X } from "lucide-react";
+import { SchoolBrand } from "../components/SchoolBrand.jsx";
+import {
+  ConfirmDialog,
+  EmptyState,
+  Feedback,
+  StatusChip,
+} from "../components/Controls.jsx";
+import { inbox, previewPath, roles, sectionsFor } from "../routes/catalogue.js";
+import { Overview } from "../features/Overview.jsx";
+import { Profile } from "../features/Profile.jsx";
+
+function SectionLink({ entry, role, compact = false, onClick }) {
+  return (
+    <NavLink
+      to={previewPath(role, entry.id)}
+      onClick={onClick}
+      aria-label={entry.label}
+      className={({ isActive }) => "nav-item" + (isActive ? " active" : "")}
+    >
+      <entry.icon size={21} aria-hidden="true" />
+      <span>{compact ? entry.short || entry.label : entry.label}</span>
+    </NavLink>
+  );
+}
+export default function RoleWorkspace({ role, section }) {
+  const [more, setMore] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  const [notice, setNotice] = useState(null);
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const main = useRef(null);
+  const sections = sectionsFor(role);
+  const entry =
+    section === inbox.id ? inbox : sections.find((item) => item.id === section);
+  const RoleIcon = roles[role].icon;
+  useEffect(() => {
+    document.title = (entry?.label || "Page unavailable") + " | One Step Ahead";
+    main.current?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }, [pathname, entry?.label]);
+  const logout = (
+    <button
+      type="button"
+      className="nav-item"
+      onClick={() => {
+        setMore(false);
+        setConfirm(true);
+      }}
+    >
+      <LogOut size={21} aria-hidden="true" />
+      Logout
+    </button>
+  );
+  const closeMore = () => setMore(false);
+  return (
+    <div className="school-shell">
+      <a className="skip-link" href="#school-content">
+        Skip to content
+      </a>
+      <aside className="sidebar">
+        <Link
+          to="/"
+          className="brand-link"
+          aria-label="Choose a workspace preview"
+        >
+          <SchoolBrand />
+        </Link>
+        <nav aria-label="Workspace navigation">
+          {sections
+            .filter((s) => s.id !== "profile")
+            .map((s) => (
+              <SectionLink key={s.id} entry={s} role={role} />
+            ))}
+        </nav>
+        <div className="sidebar-foot">
+          <SectionLink entry={sections.at(-1)} role={role} />
+          {logout}
+        </div>
+      </aside>
+      <div className="shell-body">
+        <header className="topbar">
+          <div className="role-name">
+            <Link
+              className="mobile-brand"
+              to="/"
+              aria-label="Choose a workspace preview"
+            >
+              <SchoolBrand />
+            </Link>
+            <RoleIcon aria-hidden="true" />
+            {roles[role].label} workspace
+          </div>
+          <div className="topbar-end">
+            <StatusChip label="Layout preview" />
+            <IconButton
+              component={Link}
+              to={previewPath(role, "notifications")}
+              aria-label="Notifications"
+              aria-current={section === "notifications" ? "page" : undefined}
+            >
+              <Bell size={21} />
+            </IconButton>
+          </div>
+        </header>
+        <main
+          id="school-content"
+          tabIndex={-1}
+          ref={main}
+          className="page-content"
+        >
+          <h1>{entry?.label || "Page unavailable"}</h1>
+          {section === "overview" ? (
+            <Overview role={role} sections={sections} />
+          ) : section === "profile" ? (
+            <Profile notify={setNotice} />
+          ) : entry ? (
+            <section className="panel">
+              <EmptyState
+                icon={entry.icon}
+                title={
+                  section === "notifications" ? "Notification inbox" : undefined
+                }
+              >
+                {entry.empty}
+              </EmptyState>
+            </section>
+          ) : (
+            <section className="panel">
+              <EmptyState icon={BookOpen} title="Choose another page">
+                Use the workspace menu to find a page in this layout.
+              </EmptyState>
+              <Button component={Link} to={previewPath(role)}>
+                Return to overview
+              </Button>
+            </section>
+          )}
+        </main>
+      </div>
+      <nav aria-label="Mobile navigation" className="bottom-nav">
+        {sections.slice(0, 3).map((s) => (
+          <SectionLink compact key={s.id} entry={s} role={role} />
+        ))}
+        <button
+          className={
+            "nav-item" +
+            (sections.slice(3).some((s) => s.id === section) ? " active" : "")
+          }
+          aria-haspopup="dialog"
+          aria-expanded={more}
+          onClick={() => setMore(true)}
+        >
+          <Ellipsis aria-hidden="true" />
+          <span>More</span>
+        </button>
+      </nav>
+      <Drawer
+        anchor="bottom"
+        open={more}
+        onClose={closeMore}
+        slotProps={{
+          paper: {
+            className: "more-drawer",
+            role: "dialog",
+            "aria-modal": true,
+            "aria-labelledby": "more-heading",
+          },
+        }}
+      >
+        <div className="section-line">
+          <h2 id="more-heading">More</h2>
+          <IconButton aria-label="Close menu" onClick={closeMore}>
+            <X />
+          </IconButton>
+        </div>
+        <nav aria-label="More destinations">
+          {sections.slice(3).map((s) => (
+            <SectionLink key={s.id} entry={s} role={role} onClick={closeMore} />
+          ))}
+          {logout}
+        </nav>
+      </Drawer>
+      <ConfirmDialog
+        open={confirm}
+        title="Leave this preview?"
+        detail="You’ll return to the workspace chooser."
+        action="Leave preview"
+        onCancel={() => setConfirm(false)}
+        onConfirm={() => navigate("/")}
+      />
+      <Feedback notice={notice} onClose={() => setNotice(null)} />
+    </div>
+  );
+}

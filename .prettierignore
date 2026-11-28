@@ -1,0 +1,8 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+.local/
+.env*
+package-lock.json
+One_Step_Ahead_Master_Prompt.md
