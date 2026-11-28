@@ -13,6 +13,7 @@ import {
 import { inbox, previewPath, roles, sectionsFor } from "../routes/catalogue.js";
 import { Overview } from "../features/Overview.jsx";
 import { Profile } from "../features/Profile.jsx";
+import { Sessions } from "../features/Sessions.jsx";
 import { logout as logoutAction } from "../app/store.js";
 
 function SectionLink({ entry, to, compact = false, onClick }) {
@@ -143,6 +144,8 @@ export default function RoleWorkspace({
               linkTo={linkTo}
               authenticated={authenticated}
             />
+          ) : section === "sessions" && authenticated ? (
+            <Sessions role={role} notify={setNotice} />
           ) : section === "profile" ? (
             <Profile notify={setNotice} authenticated={authenticated} />
           ) : entry ? (

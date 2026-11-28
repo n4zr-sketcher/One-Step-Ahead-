@@ -34,6 +34,8 @@ export const AuditLog = mongoose.model(
   new Schema({
     userId,
     operation: { type: String, required: true },
+    entityType: String,
+    entityId: Schema.Types.ObjectId,
     fields: [String],
     at: { type: Date, default: Date.now },
   }),

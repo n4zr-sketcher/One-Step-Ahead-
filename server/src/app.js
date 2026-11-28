@@ -4,11 +4,14 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import { statusRoutes } from "./routes/status.js";
 import { accountRoutes } from "./routes/accounts.js";
+import { sessionRoutes } from "./routes/sessions.js";
+import { accountService } from "./services/accounts.js";
 import { resetMailer } from "./adapters/resetMail.js";
 import { HttpError } from "./utils/http.js";
 
 export function createApp(config, { sendReset = resetMailer(config) } = {}) {
   const app = express();
+  const accounts = accountService(config, sendReset);
   app.disable("x-powered-by");
   app.use(helmet());
   app.use(
@@ -27,12 +30,13 @@ export function createApp(config, { sendReset = resetMailer(config) } = {}) {
     statusRoutes,
     cookieParser(),
     express.json({ limit: "16kb" }),
-    accountRoutes(config, sendReset),
+    sessionRoutes(config, accounts),
+    accountRoutes(config, accounts),
   );
   app.use((_req, res) => res.status(404).json({ error: "not_found" }));
   app.use((err, _req, res, _next) => {
     if (err instanceof HttpError)
-      return res.status(err.status).json({ error: err.code });
+      return res.status(err.status).json({ ...err.details, error: err.code });
     if (err.type === "entity.too.large")
       return res.status(413).json({ error: "request_too_large" });
     if (err.type === "entity.parse.failed")

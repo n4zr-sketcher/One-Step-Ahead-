@@ -176,6 +176,87 @@ const dashboard = createSlice({
 
 export const { selectChild } = dashboard.actions;
 
+/* ── sessions ─────────────────────────────────────────────────────── */
+
+const apiError = (error) =>
+  error.response?.data?.error
+    ? error.response.data
+    : { error: error.response ? "request_failed" : "network_error" };
+
+export const fetchSessions = createAsyncThunk(
+  "sessions/fetch",
+  async (range) => {
+    const { data } = await api.get("/sessions", { params: range });
+    return data.sessions;
+  },
+);
+
+const mutation = (type, send) =>
+  createAsyncThunk(
+    type,
+    async (arg, { dispatch, getState, rejectWithValue }) => {
+      try {
+        const result = await send(arg);
+        const { range } = getState().sessions;
+        if (range) dispatch(fetchSessions(range));
+        dispatch(fetchDashboard());
+        return result;
+      } catch (error) {
+        return rejectWithValue(apiError(error));
+      }
+    },
+  );
+
+export const createSession = mutation("sessions/create", async (body) => {
+  const { data } = await api.post("/sessions", body);
+  return data.sessions;
+});
+export const updateSession = mutation(
+  "sessions/update",
+  async ({ id, ...body }) => {
+    const { data } = await api.patch("/sessions/" + id, body);
+    return data.session;
+  },
+);
+export const cancelSession = mutation(
+  "sessions/cancel",
+  async ({ id, ...body }) => {
+    const { data } = await api.post("/sessions/" + id + "/cancel", body);
+    return data.session;
+  },
+);
+
+const sessionsInitial = {
+  status: "idle",
+  items: [],
+  range: null,
+  requestId: null,
+};
+const sessions = createSlice({
+  name: "sessions",
+  initialState: sessionsInitial,
+  reducers: {},
+  extraReducers: (builder) =>
+    builder
+      .addCase(fetchSessions.pending, (state, action) => {
+        state.status = "loading";
+        state.range = action.meta.arg;
+        state.requestId = action.meta.requestId;
+      })
+      .addCase(fetchSessions.fulfilled, (state, action) => {
+        // Ignore responses for a range the user has already moved away from.
+        if (action.meta.requestId !== state.requestId) return;
+        state.status = "ready";
+        state.items = action.payload;
+      })
+      .addCase(fetchSessions.rejected, (state, action) => {
+        if (action.meta.requestId !== state.requestId) return;
+        state.status = "failed";
+      })
+      .addCase(logout.fulfilled, () => sessionsInitial)
+      .addCase(logout.rejected, () => sessionsInitial),
+});
+
 /* ── store ────────────────────────────────────────────────────────── */
 
 export const createStore = () =>
@@ -184,5 +265,6 @@ export const createStore = () =>
       connection: connection.reducer,
       auth: auth.reducer,
       dashboard: dashboard.reducer,
+      sessions: sessions.reducer,
     },
   });

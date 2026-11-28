@@ -70,3 +70,28 @@ Both endpoints need the access cookie and reject query parameters (422).
 - Parent: `{role:"parent", children:[{id, name, schoolClass, subjects:[{code, name, teacher}]}]}`. Verified linked children only.
 
 Dashboard responses never include email addresses or credential fields. Sessions, homework, attendance and results join the dashboard in their own phases.
+
+## Phase 05 classes and sessions
+
+| Method | Path                                                          | Auth                           | Description                                                                                                                                                                                                               |
+| ------ | ------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/api/v1/sessions?from=YYYY-MM-DD&to=YYYY-MM-DD[&studentId=]` | Access cookie (any role)       | Sessions in scope whose local date is in the range (at most 62 days). `studentId` is parent-only and must be a verified child. Other query parameters return 422. Returns `{sessions}` sorted by start.                   |
+| GET    | `/api/v1/sessions/:id`                                        | Access cookie (any role)       | One session in scope, else 404. Returns `{session}`.                                                                                                                                                                      |
+| POST   | `/api/v1/sessions`                                            | Access cookie (teacher) + CSRF | Body `{classId, subjectCode, date, startTime, endTime, topic, description?, repeatWeeks? (0–12)}`. The teacher must be assigned to the class and subject (else 404). Returns `201 {sessions}`, one per weekly occurrence. |
+| PATCH  | `/api/v1/sessions/:id`                                        | Access cookie (teacher) + CSRF | Body `{version, topic?, description?, date?, startTime?, endTime?}`. Returns `{session}`.                                                                                                                                 |
+| POST   | `/api/v1/sessions/:id/cancel`                                 | Access cookie (teacher) + CSRF | Body `{version, reason?}`. Returns `{session}` with status `cancelled`.                                                                                                                                                   |
+
+Session object: `{id, schoolClass:{id, grade, section, academicYear}, subjectCode, subjectName, teacher, topic, description, date, startTime, endTime, startsAt, endsAt, status, cancelReason?, recurring, version}`. `date`, `startTime` and `endTime` are in the school timezone. `startsAt` and `endsAt` are UTC ISO instants. `status` is `scheduled`, `ongoing`, `completed` or `cancelled`.
+
+| Status | `error`                                                                     | When                                                                                      |
+| ------ | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| 401    | `unauthenticated`                                                           | No or invalid access cookie                                                               |
+| 403    | `forbidden` / `request_not_allowed`                                         | Student or parent writing / failed CSRF check                                             |
+| 404    | `not_found`                                                                 | Session, class/subject assignment or child outside scope                                  |
+| 409    | `session_conflict` (with `dates`)                                           | Overlaps a class or teacher booking                                                       |
+| 409    | `version_conflict`                                                          | `version` is stale                                                                        |
+| 409    | `session_started` / `session_ended` / `session_cancelled`                   | Time change or cancel after the start; any edit after the end or after cancelling         |
+| 422    | `invalid_input`                                                             | Schema failure, unknown subject, bad ObjectId or date, extra fields                       |
+| 422    | `invalid_time_range` / `invalid_time` / `session_in_past` / `invalid_range` | Finish not after start / local time doesn't exist / start already passed / bad list range |
+
+The dashboard now includes `upcomingSessions` (the next five scheduled classes that haven't ended): at the top level for teachers, on `student` for students and on each child for parents.

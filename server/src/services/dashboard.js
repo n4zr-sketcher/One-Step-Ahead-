@@ -6,6 +6,7 @@ import {
   teachersForClasses,
 } from "../repositories/school.js";
 import { assignments, children, profile } from "./profile.js";
+import { upcoming, visibleFilter } from "./sessions.js";
 import { HttpError } from "../utils/http.js";
 
 const subjectOrder = Object.keys(subjects);
@@ -47,7 +48,7 @@ async function classSubjects(classIds) {
   return result;
 }
 
-async function teacherDashboard(user) {
+async function teacherDashboard(user, now) {
   const list = await assignments(user);
   const classIds = [...new Set(list.map((a) => a.schoolClass.id))];
   const counts = await activeStudentCounts(objectIds(classIds));
@@ -69,28 +70,35 @@ async function teacherDashboard(user) {
       assignments: list.length,
       students: classes.reduce((sum, c) => sum + c.studentCount, 0),
     },
+    upcomingSessions: await upcoming(await visibleFilter(user), now),
   };
 }
 
-async function learnerView(students) {
+async function learnerView(students, now) {
   const map = await classSubjects([
     ...new Set(students.map((s) => s.schoolClass.id)),
   ]);
-  return students.map((s) => ({
-    ...s,
-    subjects: map.get(s.schoolClass.id) || [],
-  }));
+  return Promise.all(
+    students.map(async (s) => ({
+      ...s,
+      subjects: map.get(s.schoolClass.id) || [],
+      upcomingSessions: await upcoming(
+        { classId: new mongoose.Types.ObjectId(s.schoolClass.id) },
+        now,
+      ),
+    })),
+  );
 }
 
-async function studentDashboard(user) {
+async function studentDashboard(user, now) {
   const { enrollment } = await profile(user);
   if (!enrollment) return { student: null };
-  const [student] = await learnerView([enrollment]);
+  const [student] = await learnerView([enrollment], now);
   return { student };
 }
 
-async function parentDashboard(user) {
-  return { children: await learnerView(await children(user)) };
+async function parentDashboard(user, now) {
+  return { children: await learnerView(await children(user), now) };
 }
 
 const builders = {
@@ -100,8 +108,8 @@ const builders = {
 };
 
 /** Role-scoped overview. Each builder only reads records the account may see. */
-export async function dashboard(user) {
+export async function dashboard(user, now = new Date()) {
   const build = builders[user.role];
   if (!build) throw new HttpError(403, "forbidden");
-  return { role: user.role, ...(await build(user)) };
+  return { role: user.role, ...(await build(user, now)) };
 }

@@ -1,5 +1,17 @@
 # Decisions
 
+## Phase 05
+
+- Sessions store a local date key and `HH:mm` start/finish in the school timezone, plus UTC `startsAt`/`endsAt` instants computed with `Intl` (no date library). Local times that don't exist (daylight-saving gaps) are rejected. Asia/Kolkata has no DST, but the code doesn't assume that.
+- Only `scheduled` and `cancelled` are stored. `ongoing` and `completed` come from the clock at read time, so no background job is needed to move statuses along.
+- A class section can't have two overlapping lessons (any subject), and a teacher can't be double-booked across classes. Touching slots (one ends at 10:00, the next starts at 10:00) are allowed. Checks run in a transaction that first bumps a per-class and per-teacher `scheduleLocks` document, so two concurrent bookings of the same slot conflict and exactly one wins.
+- Weekly repeats create up to 13 occurrences in one transaction. If any week clashes, none are created and the response lists the clashing dates. Occurrences share a `recurrenceId` but are edited and cancelled one at a time.
+- Edits and cancellations send the version the client last saw. A stale version returns `409 version_conflict` instead of silently overwriting another tab or teacher.
+- Cancelled sessions are kept and shown, labelled Cancelled with the reason. There is no hard delete, because attendance and homework will link to sessions in later phases. A started class can still have its topic and notes corrected, but not its time. A finished or cancelled class is locked.
+- Any teacher currently assigned to the class and subject may manage its sessions. Students see their class's sessions. Parents see their verified children's classes and may narrow to one child with `studentId`. Sessions outside scope return 404.
+- Every create, update and cancel writes an `outboxJobs` document (`session.created`/`updated`/`cancelled`, unique `operationKey` = type:id:version) and an audit entry in the same transaction. Delivery to in-app notifications, email and Google Calendar is Phase 09.
+- Status chips colour only the border. The label uses body text colour so it meets WCAG AA contrast in both themes. The month grid is a list of days with spoken labels rather than an ARIA table.
+
 ## Phase 04
 
 - Dashboards are built only from records that exist now: assignments, enrollments, verified parent links and the subject catalogue. Session, homework, attendance and results figures join the dashboard in their own phases, so the overview shows no placeholder numbers.

@@ -1,15 +1,17 @@
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Alert, Button } from "@mui/material";
-import { BookOpen, School, UserRoundSearch, Users } from "lucide-react";
-import { fetchDashboard, selectChild } from "../app/store.js";
+import { BookOpen, CalendarDays, School, UserRoundSearch } from "lucide-react";
+import { fetchDashboard } from "../app/store.js";
+import { EmptyState, StatusChip } from "../components/Controls.jsx";
 import {
-  ChoiceField,
-  EmptyState,
-  StatusChip,
-} from "../components/Controls.jsx";
+  ChildSwitcher,
+  classLabel,
+  useSelectedChild,
+} from "../components/ChildSwitcher.jsx";
+import { SessionCard } from "./sessions/parts.jsx";
 
-export const classLabel = (c) => "Grade " + c.grade + " · Section " + c.section;
+export { classLabel };
 
 function SubjectList({ subjects, showTeacher = false }) {
   return (
@@ -44,6 +46,30 @@ function Stat({ label, value }) {
   );
 }
 
+function NextClasses({ sessions = [], heading = "Next classes", showClass }) {
+  return (
+    <section className="panel" aria-labelledby="next-classes">
+      <h2 id="next-classes">{heading}</h2>
+      {sessions.length ? (
+        <div className="session-stack">
+          {sessions.map((s) => (
+            <SessionCard
+              key={s.id}
+              session={s}
+              showDate
+              showClass={showClass}
+            />
+          ))}
+        </div>
+      ) : (
+        <EmptyState icon={CalendarDays}>
+          No upcoming classes are scheduled yet.
+        </EmptyState>
+      )}
+    </section>
+  );
+}
+
 function TeacherDashboard({ data }) {
   if (!data.classes.length)
     return (
@@ -55,29 +81,32 @@ function TeacherDashboard({ data }) {
       </section>
     );
   return (
-    <section className="panel" aria-labelledby="teacher-classes">
-      <h2 id="teacher-classes">My classes</h2>
-      <div className="stat-row">
-        <Stat label="Classes" value={data.totals.classes} />
-        <Stat label="Subjects" value={data.totals.subjects} />
-        <Stat label="Students" value={data.totals.students} />
-      </div>
-      {data.classes.map((c) => (
-        <article key={c.id} className="class-card">
-          <div className="section-line">
-            <h3>{classLabel(c)}</h3>
-            <StatusChip
-              label={
-                c.studentCount +
-                (c.studentCount === 1 ? " student" : " students")
-              }
-            />
-          </div>
-          <p className="muted-line">Academic year {c.academicYear}</p>
-          <SubjectList subjects={c.subjects} />
-        </article>
-      ))}
-    </section>
+    <>
+      <NextClasses sessions={data.upcomingSessions} showClass />
+      <section className="panel" aria-labelledby="teacher-classes">
+        <h2 id="teacher-classes">My classes</h2>
+        <div className="stat-row">
+          <Stat label="Classes" value={data.totals.classes} />
+          <Stat label="Subjects" value={data.totals.subjects} />
+          <Stat label="Students" value={data.totals.students} />
+        </div>
+        {data.classes.map((c) => (
+          <article key={c.id} className="class-card">
+            <div className="section-line">
+              <h3>{classLabel(c)}</h3>
+              <StatusChip
+                label={
+                  c.studentCount +
+                  (c.studentCount === 1 ? " student" : " students")
+                }
+              />
+            </div>
+            <p className="muted-line">Academic year {c.academicYear}</p>
+            <SubjectList subjects={c.subjects} />
+          </article>
+        ))}
+      </section>
+    </>
   );
 }
 
@@ -103,13 +132,17 @@ function StudentDashboard({ data }) {
         </EmptyState>
       </section>
     );
-  return <LearnerPanel learner={data.student} heading="My subjects" />;
+  return (
+    <>
+      <NextClasses sessions={data.student.upcomingSessions} />
+      <LearnerPanel learner={data.student} heading="My subjects" />
+    </>
+  );
 }
 
 function ParentDashboard({ data }) {
-  const dispatch = useDispatch();
-  const selectedId = useSelector((state) => state.dashboard.selectedChildId);
-  if (!data.children.length)
+  const child = useSelectedChild(data.children);
+  if (!child)
     return (
       <section className="panel">
         <EmptyState icon={UserRoundSearch} title="No linked child yet">
@@ -117,29 +150,13 @@ function ParentDashboard({ data }) {
         </EmptyState>
       </section>
     );
-  const child =
-    data.children.find((c) => c.id === selectedId) || data.children[0];
   return (
     <>
-      <section className="panel child-switcher" aria-label="Selected child">
-        <Users aria-hidden="true" />
-        {data.children.length > 1 ? (
-          <ChoiceField
-            label="Showing schoolwork for"
-            value={child.id}
-            onChange={(id) => dispatch(selectChild(id))}
-            options={data.children.map((c) => ({
-              value: c.id,
-              label: c.name + " — " + classLabel(c.schoolClass),
-            }))}
-            fullWidth
-          />
-        ) : (
-          <p>
-            Showing schoolwork for <strong>{child.name}</strong>
-          </p>
-        )}
-      </section>
+      <ChildSwitcher kids={data.children} />
+      <NextClasses
+        sessions={child.upcomingSessions}
+        heading={child.name + "'s next classes"}
+      />
       <LearnerPanel learner={child} heading={child.name + "'s subjects"} />
     </>
   );

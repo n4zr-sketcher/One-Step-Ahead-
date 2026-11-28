@@ -1,42 +1,32 @@
 # Development Handover
 
-## Current State (28 November 2026)
+## Current State (29 November 2026)
 
-**Active Phase**: 05 — Classes and Sessions (not started; awaiting review of Phase 04)
+**Active Phase**: 06 — Attendance (not started; awaiting review of Phase 05)
 
-**Last Agent**: Claude Code (Claude Opus 5.5), 28 November 2026
+**Last Agent**: Claude Code (Claude Opus 5.5), 29 November 2026
 
-## Phase 04 — completed
+## Phase 05 — completed
 
-Server (Controller–Service–Repository):
+Server:
 
-- `server/src/repositories/school.js` — subject catalogue, active-student counts per class,
-  teachers assigned to given classes (name only)
-- `server/src/services/dashboard.js` — `catalogue()` and role-scoped `dashboard(user)`, built on
-  the Phase 03 `assignments` / `children` / `profile` services so the same authorization applies
-- `server/src/controllers/dashboard.js`; routes `GET /api/v1/dashboard` and `GET /api/v1/subjects`
-  added to `server/src/routes/accounts.js` (same identify, CSRF and no-query guard)
+- `server/src/models/schedule.js` — `ClassSession` (`sessions`) and `ScheduleLock` (`scheduleLocks`)
+- `server/src/models/outbox.js` — `OutboxJob` (`outboxJobs`), written in the same transaction; the Phase 09 worker consumes it
+- `server/src/utils/schoolTime.js` — local date/time to UTC, date keys, overlap, derived status
+- `server/src/{repositories,services,controllers,routes,validators}/sessions.js`
+- `server/src/middleware/auth.js` — shared `authenticate`, `sameOrigin` (CSRF) and `noQuery`; account routes use it too.
+  `sessionRoutes` is mounted before `accountRoutes`, so its middleware is per route, not `router.use`.
+- `HttpError` takes optional `details` (e.g. `dates` on `session_conflict`); `AuditLog` has `entityType`/`entityId`
+- The dashboard adds `upcomingSessions`
 
 Client:
 
-- `client/src/app/store.js` — `dashboard` slice (`fetchDashboard`, `selectChild`,
-  `selectedChildId`), reset on logout
-- `client/src/features/Dashboard.jsx` — teacher (counts + class cards), student (own subjects and
-  teachers), parent (child switcher + child's subjects); loading, empty and error/retry states
-- `client/src/features/Overview.jsx` — renders `Dashboard` when signed in; preview mode unchanged
-- `client/src/theme/base.css` — stat tiles, class cards, subject list, child switcher
+- `client/src/features/Sessions.jsx` (Day/Week/Month/List) and `features/sessions/{parts,SessionForm,SessionDetail}.jsx`
+- `client/src/components/ChildSwitcher.jsx` (shared by Dashboard and Sessions) and `client/src/utils/schoolDates.js`
+- `sessions` Redux slice: `fetchSessions` (stale responses ignored), `createSession`, `updateSession`, `cancelSession`
 
-Tests:
-
-- `server/tests/dashboard.integration.js` — 8 subtests (counts, isolation, no secrets, inactive
-  students, teacher without assignments, 401, 422)
-- `client/tests/dashboard.test.jsx` — 6 component tests
-- `e2e/dashboard.spec.js` — 4 signed-in browser journeys. `e2e/start.js` now seeds the demo school
-  into the throwaway replica using `E2E_SEED_PASSWORD` (random per run, set in
-  `playwright.config.js`)
-
-Results: lint 0, unit 23/23, integration 33/33, e2e 17/17 (Chrome channel), build OK.
-See `docs/TEST_REPORT.md`.
+Tests: `server/tests/schoolTime.test.js`, `server/tests/sessions.integration.js`, `client/tests/sessions.test.jsx`, `e2e/sessions.spec.js`.
+Results: lint 0, unit 36/36, integration 47/47, e2e 20/20 (Chrome channel), build OK.
 
 ## Known notes
 
@@ -63,13 +53,10 @@ cd client; npm run dev    # Terminal 2
 
 First-run setup lives in `server/src/config/localDev.js` (development only).
 
-## Next Actions (Phase 05 — Classes & Sessions)
+## Next Actions (Phase 06 — Attendance)
 
-1. `ClassSession` model (`sessions` collection): classId, subjectCode, teacherId, topic,
-   description, local date key + start/end instants (Asia/Kolkata), status
-   (scheduled/ongoing/completed/cancelled), recurrence, version
-2. Service: create/edit/reschedule/cancel only for the teacher's own class+subject; overlap
-   conflict (409) and chronological validation; students/parents read-only
-3. Prepare durable outbox events for create/reschedule/cancel (delivery is Phase 09)
-4. Calendar day/week/month + list UI; extend the dashboard with today's/upcoming sessions
-5. Tests: CRUD, cross-teacher/cross-class authorization, conflicts, timezone edges
+1. Models: daily attendance (unique student + local date + class) and session attendance (unique student + session), statuses Present/Absent/Late/Leave, audit on corrections
+2. Teacher roster for own class (daily) or own session (from Phase 05); bulk "mark all present"; save and correct
+3. Configurable late/leave denominator and low-attendance threshold; document the percentage formula; exclude holidays and unmarked days; never double count daily and session records
+4. Student/parent read-only calendar with month/year filter, counts and percentages
+5. Tests: uniqueness, audit, formula, holiday/unmarked exclusion, cross-class and cross-family scope

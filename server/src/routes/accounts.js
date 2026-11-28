@@ -9,11 +9,9 @@ import {
   saveProfile,
 } from "../controllers/profile.js";
 import { listSubjects, readDashboard } from "../controllers/dashboard.js";
-import { accountService } from "../services/accounts.js";
-import { HttpError } from "../utils/http.js";
-export function accountRoutes(config, sendReset) {
+import { authenticate, noQuery, sameOrigin } from "../middleware/auth.js";
+export function accountRoutes(config, service) {
   const router = Router();
-  const service = accountService(config, sendReset);
   const auth = authController(config, service);
   const limit = (max) =>
     rateLimit({
@@ -25,21 +23,8 @@ export function accountRoutes(config, sendReset) {
     });
   const loginLimit = limit(20),
     resetLimit = limit(10);
-  async function identify(req, _res, next) {
-    req.account = await service.identity(req.cookies.osa_access);
-    next();
-  }
-  router.use((req, _res, next) => {
-    if (Object.keys(req.query).length)
-      throw new HttpError(422, "invalid_input");
-    if (
-      !["GET", "HEAD", "OPTIONS"].includes(req.method) &&
-      (req.get("origin") !== config.CLIENT_ORIGIN ||
-        req.get("x-school-request") !== "1")
-    )
-      throw new HttpError(403, "request_not_allowed");
-    next();
-  });
+  const identify = authenticate(service);
+  router.use(noQuery, sameOrigin(config));
   router.post("/auth/login", loginLimit, auth.login);
   router.post("/auth/refresh", limit(120), auth.refresh);
   router.post("/auth/logout", auth.logout);

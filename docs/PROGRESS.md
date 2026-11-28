@@ -24,9 +24,14 @@
   with own class and subject teachers. Parent overview with a switcher for verified children.
   Loading, empty and error-with-retry states. 8 integration, 6 component and 4 browser tests.
 
+- **Phase 05 — Classes & Sessions**: `sessions` collection with school-timezone instants,
+  weekly recurrence, class and teacher conflict checks under timetable locks, optimistic
+  versioning, reschedule and cancel, audit log and durable outbox jobs. Day/Week/Month/List
+  calendar, teacher schedule/edit/cancel dialogs, read-only student/parent views, dashboard
+  "Next classes". 14 integration, 5 time unit, 8 component and 3 browser tests (incl. axe).
+
 ## Pending
 
-- Phase 05 — Classes & Sessions
 - Phase 06 — Attendance
 - Phase 07 — Homework
 - Phase 08 — Marks & Results

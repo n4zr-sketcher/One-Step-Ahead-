@@ -1,5 +1,21 @@
 # Test report
 
+## Phase 05 classes and sessions
+
+Verified on 29 November 2026 on Windows with Node 26.10.0, MongoDB 9.0.4 and Chrome. All records were synthetic.
+
+| Command or check                                        | Result                                                                                                                                                                                  |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm.cmd run lint`                                      | Exit 0. No errors or warnings.                                                                                                                                                          |
+| `npm.cmd test`                                          | Exit 0. 36 tests passed: 5 new school-time unit tests (IST conversion, New York DST and gap rejection, date keys, overlap edges, derived status) and 8 new sessions component tests.    |
+| `npm.cmd run test:integration`                          | Exit 0. 47 tests passed, including 14 new sessions subtests on an isolated replica set.                                                                                                 |
+| `npm.cmd run test:e2e` with `PLAYWRIGHT_CHANNEL=chrome` | Exit 0. 20 browser tests passed, including the schedule → see → cancel journey across five accounts, and axe WCAG A/AA checks of Week, Month, List and the form in light and dark mode. |
+| `npm.cmd run build`                                     | Exit 0. Entry 163.84 kB gzipped. Role workspace 20.12 kB gzipped.                                                                                                                       |
+
+Integration evidence: a teacher creates a session in an assigned class and subject (09:00 IST stored as 03:30 UTC), with one pending `session.created` outbox job and an audit entry. Other teachers, unassigned subjects and unassigned classes return 404. Students and parents get 403, failed CSRF 403 and no cookie 401. Validation rejects unknown subjects, bad IDs and dates, malformed times, blank topics, more than 12 repeats, extra fields, a finish not after the start, and past starts. Overlaps in the same class (different subject) and teacher double-booking across classes return 409 with the dates. Touching slots are allowed. A four-week series is created atomically, and a series that hits taken slots creates nothing. Two concurrent bookings of one slot produce exactly one 201 and one 409. Reads are scoped: the other class, other teacher and unrelated parent see nothing, a parent narrowing to another family's child gets 404, and responses contain no emails or internal IDs. Range limits are enforced. Edits increment the version, stale versions return 409, rescheduling into a clash returns 409, and a valid reschedule recomputes the instant and writes `session.updated`. Cancelling writes `session.cancelled`, locks the record, keeps it visible as cancelled and frees the slot. Ongoing classes allow topic changes but not time changes or cancelling. Finished classes are locked. Dashboards list at most five upcoming classes in start order, in scope only.
+
+Accessibility fixes found by the new checks: the month grid used ARIA table roles without rows (now a list of days with spoken labels); session cards had spoken labels that didn't match their visible text (now the visible text is the label); the red Cancelled label was below 4.5:1 in dark mode (labels now use body text colour with a coloured border). The light-mode form check first measured the dialog mid-fade, so the test now waits for the fade to finish.
+
 ## Phase 04 role dashboards and subject catalogue
 
 Verified on 28 November 2026 on Windows with Node 26.10.0, MongoDB 9.0.4 and Chrome. All records were synthetic.

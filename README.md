@@ -2,7 +2,7 @@
 
 A school communication and academic tracking web app for a single school. It has three roles: **teacher**, **student** and **parent**. It covers five subjects: Mathematics (`MAT`), Science (`SCI`), Social Science (`SST`), English (`ENG`) and Tamil (`TAM`).
 
-The app is built in 12 phases. Phases 01–04 are complete. See the [phase tracker](docs/PHASE_TRACKER.md) for the current status.
+The app is built in 12 phases. Phases 01–05 are complete. See the [phase tracker](docs/PHASE_TRACKER.md) for the current status.
 
 ## Contents
 
@@ -22,13 +22,14 @@ The app is built in 12 phases. Phases 01–04 are complete. See the [phase track
 
 ## What works today
 
-| Phase | Area                                                                                         | Status  |
-| ----- | -------------------------------------------------------------------------------------------- | ------- |
-| 01    | Workspace, MongoDB replica set, health and readiness checks, synthetic school seed           | Done    |
-| 02    | Branding, light/dark/system theme, responsive role navigation (sidebar, bottom bar, More)    | Done    |
-| 03    | Sign in, sign out, session refresh, forgot/reset password, role and record access, profile   | Done    |
-| 04    | Role dashboards and subject catalogue                                                        | Done    |
-| 05–12 | Classes and sessions, attendance, homework, marks, messages and integrations, AI, polish, QA | Pending |
+| Phase | Area                                                                                          | Status  |
+| ----- | --------------------------------------------------------------------------------------------- | ------- |
+| 01    | Workspace, MongoDB replica set, health and readiness checks, synthetic school seed            | Done    |
+| 02    | Branding, light/dark/system theme, responsive role navigation (sidebar, bottom bar, More)     | Done    |
+| 03    | Sign in, sign out, session refresh, forgot/reset password, role and record access, profile    | Done    |
+| 04    | Role dashboards and subject catalogue                                                         | Done    |
+| 05    | Classes and sessions: schedule, weekly repeats, conflicts, reschedule, cancel, calendar views | Done    |
+| 06–12 | Attendance, homework, marks, messages and integrations, AI, polish, QA                        | Pending |
 
 After signing in, each role's **Overview** shows real data from MongoDB:
 
@@ -36,7 +37,14 @@ After signing in, each role's **Overview** shows real data from MongoDB:
 - **Student:** own class and all five subjects, with each subject's teacher (or "Teacher not assigned yet").
 - **Parent:** only the children the school has linked to the account. Parents with more than one child get a switcher.
 
-Menu pages other than Overview and My Profile show empty states until their phase is built.
+Each Overview also lists the next five classes.
+
+**Classes & Sessions** shows classes in Day, Week, Month or List view:
+
+- **Teachers** schedule classes for their own assigned class and subject, optionally repeating weekly (up to 13 classes). They can edit, reschedule and cancel. A class can't overlap another class in the same section, and a teacher can't be double-booked. Clashes are explained by date.
+- **Students and parents** see the schedule read-only. Status is always written out: Scheduled, In progress, Completed or Cancelled. Cancelled classes stay visible with the reason.
+
+Homework, Attendance, Marks & Results and Messages show empty states until their phase is built.
 
 ## Tech stack
 
@@ -193,7 +201,7 @@ npm.cmd run test:e2e
 
 - Integration and browser tests start their **own temporary** replica sets. They never touch your development data in `.local/mongo`.
 - Browser tests seed a throwaway demo school with a random password. They need ports **4319** and **5189** free.
-- Latest results (Phase 04): lint clean, 23 unit/component tests, 33 integration tests and 17 browser tests, all passing. Details are in the [test report](docs/TEST_REPORT.md).
+- Latest results (Phase 05): lint clean, 36 unit/component tests, 47 integration tests and 20 browser tests, all passing. Details are in the [test report](docs/TEST_REPORT.md).
 
 Before committing, run `npm run format` and `npm run lint`.
 
@@ -203,7 +211,7 @@ Before committing, run `npm run format` and `npm run lint`.
 client/                 React app (Vite)
   src/app/              Redux store (connection, auth, dashboard)
   src/components/       Shared UI: controls, calendar, brand
-  src/features/         Pages: login, password reset, overview, dashboard, profile
+  src/features/         Pages: login, password reset, overview, dashboard, sessions, profile
   src/layouts/          Role workspace shell (sidebar, bottom bar, More drawer)
   src/routes/           Routes, guards, role navigation catalogue
   src/services/         Axios client with automatic session refresh
@@ -215,7 +223,8 @@ server/
   src/controllers/      Request and response handling
   src/services/         Business rules and authorization
   src/repositories/     Database queries
-  src/models/           Mongoose models (school and security)
+  src/models/           Mongoose models (school, security, sessions, outbox)
+  src/middleware/       Authentication, CSRF and query guards
   src/validators/       Zod input schemas
   src/adapters/         External services (password-reset email)
   src/seeds/            Synthetic school seed
@@ -229,18 +238,21 @@ docs/                   API, decisions, test report, deployment, phase tracker, 
 
 All endpoints are under `/api/v1`. During development, Vite forwards `/api` from port 5173 to the API.
 
-| Method     | Path                                            | Who                                   |
-| ---------- | ----------------------------------------------- | ------------------------------------- |
-| GET        | `/health`, `/ready`                             | Public                                |
-| POST       | `/auth/login`, `/auth/refresh`, `/auth/logout`  | Public / current session              |
-| POST       | `/auth/forgot-password`, `/auth/reset-password` | Public (rate-limited)                 |
-| GET        | `/auth/me`                                      | Signed in                             |
-| GET, PATCH | `/profile`                                      | Signed in                             |
-| GET        | `/dashboard`                                    | Signed in (role-scoped)               |
-| GET        | `/subjects`                                     | Signed in                             |
-| GET        | `/children`                                     | Parent                                |
-| GET        | `/students/:id`                                 | Student (self), parent (linked child) |
-| GET        | `/classes/:id/subjects/:code`                   | Teacher (own assignment)              |
+| Method     | Path                                                | Who                                   |
+| ---------- | --------------------------------------------------- | ------------------------------------- |
+| GET        | `/health`, `/ready`                                 | Public                                |
+| POST       | `/auth/login`, `/auth/refresh`, `/auth/logout`      | Public / current session              |
+| POST       | `/auth/forgot-password`, `/auth/reset-password`     | Public (rate-limited)                 |
+| GET        | `/auth/me`                                          | Signed in                             |
+| GET, PATCH | `/profile`                                          | Signed in                             |
+| GET        | `/dashboard`                                        | Signed in (role-scoped)               |
+| GET        | `/subjects`                                         | Signed in                             |
+| GET        | `/children`                                         | Parent                                |
+| GET        | `/students/:id`                                     | Student (self), parent (linked child) |
+| GET        | `/classes/:id/subjects/:code`                       | Teacher (own assignment)              |
+| GET        | `/sessions?from=&to=[&studentId=]`, `/sessions/:id` | Signed in (role-scoped)               |
+| POST       | `/sessions`, `/sessions/:id/cancel`                 | Teacher (own class and subject)       |
+| PATCH      | `/sessions/:id`                                     | Teacher (own class and subject)       |
 
 Request and response shapes, error codes and permissions are in [docs/API.md](docs/API.md).
 
