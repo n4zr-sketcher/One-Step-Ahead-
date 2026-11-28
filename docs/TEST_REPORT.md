@@ -1,5 +1,81 @@
 # Test report
 
+## Phase 03 authentication and authorization
+
+Verified on 28 November 2026 on Windows with Node 26.10.0 and MongoDB 9.0.4.
+
+| Command or check                                       | Result                                                                                                                                            |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm.cmd run lint`                                     | Exit 0. No errors or warnings.                                                                                                                    |
+| `npm.cmd test`                                         | Exit 0. All 17 unit and component tests passed.                                                                                                   |
+| `node --test "server/tests/auth.integration.js"`       | Exit 0. All 19 auth subtests passed on an isolated replica set.                                                                                   |
+| `node --test "server/tests/foundation.integration.js"` | Exit 0. All 5 foundation subtests passed (unchanged).                                                                                             |
+| `npm.cmd run build`                                    | Exit 0. Production entry 163 kB gzipped. Auth pages code-split: LoginPage 0.88 kB, ForgotPasswordPage 0.78 kB, ResetPasswordPage 1.01 kB gzipped. |
+
+### Auth integration test coverage
+
+| Test                         | Assertion                                           |
+| ---------------------------- | --------------------------------------------------- |
+| Wrong password rejected      | 401 unauthenticated with timing-safe dummy hash     |
+| Invalid email format         | 422 invalid_input                                   |
+| Wrong Origin header          | 403 request_not_allowed (CSRF)                      |
+| Missing X-School-Request     | 403 request_not_allowed (CSRF)                      |
+| Teacher login                | 200 with user object (no passwordHash), cookies set |
+| GET /auth/me authenticated   | 200 with correct role and email                     |
+| GET /auth/me no cookies      | 401 unauthenticated                                 |
+| GET /auth/me forged token    | 401 unauthenticated                                 |
+| Refresh token rotation       | New tokens issued, old token rejected               |
+| Refresh token replay         | Entire session family revoked on replay detection   |
+| Student login                | 200 with student role                               |
+| Parent login                 | 200 with parent role                                |
+| Profile (teacher)            | Returns assignments array                           |
+| Profile (student)            | Returns enrollment object                           |
+| Profile (parent)             | Returns children array (2 linked students)          |
+| PATCH /profile name          | Allows name change, rejects extra fields            |
+| GET /children role check     | 200 for parent, 403 for teacher and student         |
+| Forgot-password no SMTP      | 503 reset_delivery_unavailable                      |
+| Reset-password invalid token | 400 invalid_reset_link                              |
+| Logout                       | 204, session revoked, old access token rejected     |
+| Query params rejected        | 422 on any query parameters                         |
+
+## Phase 03 authentication and authorization
+
+Verified on 28 November 2026 on Windows with Node 26.10.0 and MongoDB 9.0.4.
+
+| Command or check | Result |
+|---|---|
+| `npm.cmd run lint` | Exit 0. No errors or warnings. |
+| `npm.cmd test` | Exit 0. All 17 unit and component tests passed. |
+| `node --test "server/tests/auth.integration.js"` | Exit 0. All 19 auth subtests passed on an isolated replica set. |
+| `node --test "server/tests/foundation.integration.js"` | Exit 0. All 5 foundation subtests passed (unchanged). |
+| `npm.cmd run build` | Exit 0. Production entry 163 kB gzipped. Auth pages code-split: LoginPage 0.88 kB, ForgotPasswordPage 0.78 kB, ResetPasswordPage 1.01 kB gzipped. |
+
+### Auth integration test coverage
+
+| Test | Assertion |
+|---|---|
+| Wrong password rejected | 401 unauthenticated with timing-safe dummy hash |
+| Invalid email format | 422 invalid_input |
+| Wrong Origin header | 403 request_not_allowed (CSRF) |
+| Missing X-School-Request | 403 request_not_allowed (CSRF) |
+| Teacher login | 200 with user object (no passwordHash), cookies set |
+| GET /auth/me authenticated | 200 with correct role and email |
+| GET /auth/me no cookies | 401 unauthenticated |
+| GET /auth/me forged token | 401 unauthenticated |
+| Refresh token rotation | New tokens issued, old token rejected |
+| Refresh token replay | Entire session family revoked on replay detection |
+| Student login | 200 with student role |
+| Parent login | 200 with parent role |
+| Profile (teacher) | Returns assignments array |
+| Profile (student) | Returns enrollment object |
+| Profile (parent) | Returns children array (2 linked students) |
+| PATCH /profile name | Allows name change, rejects extra fields |
+| GET /children role check | 200 for parent, 403 for teacher and student |
+| Forgot-password no SMTP | 503 reset_delivery_unavailable |
+| Reset-password invalid token | 400 invalid_reset_link |
+| Logout | 204, session revoked, old access token rejected |
+| Query params rejected | 422 on any query parameters |
+
 ## Phase 02 UI system and local environment
 
 Verified on 28 November 2026 on Windows with Node 26.10.0, Chrome and MongoDB 9.0.4.
@@ -16,7 +92,7 @@ Verified on 28 November 2026 on Windows with Node 26.10.0, Chrome and MongoDB 9.
 | `npm.cmd run db:dev`, `npm.cmd run seed`, `npm.cmd run dev` | Development replica and servers started, seed exited 0, role preview returned HTTP 200, and the proxied readiness endpoint returned ready.                                                                                                              |
 | Local configuration and client output checks                | The root environment passed server and seed validation and Git ignore checks. A scan of built HTML, CSS and JS found none of the local demo password, JWT secrets, encryption key or MongoDB URI.                                                       |
 
-During verification, loading the root development environment with Vite’s env helper also selected React development code for the production build. The Vite config now reads the API port and school timezone without changing the build mode. The rebuilt output contains production React. Desktop and phone screenshots were reviewed. Academic records, authenticated role access and provider integrations remain scheduled for later gates.
+During verification, loading the root development environment with Vite's env helper also selected React development code for the production build. The Vite config now reads the API port and school timezone without changing the build mode. The rebuilt output contains production React. Desktop and phone screenshots were reviewed. Academic records, authenticated role access and provider integrations remain scheduled for later gates.
 
 ## Phase 01 foundation
 

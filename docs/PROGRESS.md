@@ -1,0 +1,32 @@
+# Progress
+
+## Completed
+
+- **Phase 01 — Foundation**: npm workspace, Vite + Express dev server, MongoDB replica set helper,
+  health/readiness probes, school data models (User, Subject, SchoolClass, Student, Teacher, Parent),
+  synthetic seed with 8 users/5 subjects/2 classes, validated config with Zod, ESLint + Prettier.
+- **Phase 02 — UI/UX System**: MUI theme (light/dark/system), role-aware navigation catalogue,
+  responsive sidebar + bottom bar + More drawer, calendar component, day stamp, school brand,
+  overview page with shortcuts, profile page with appearance selector, confirm dialog, snackbar
+  feedback with undo, skip-to-content link, WCAG AA accessibility, reduced-motion support.
+
+## Completed (continued)
+
+- **Phase 03 — Auth & Authorization**: Full backend auth (login, refresh rotation with
+  replay detection, logout, forgot-password, reset-password, profile CRUD, children,
+  authorized assignments). Frontend: login page, forgot-password page, reset-password page,
+  Redux auth slice with session restore, Axios interceptor for silent refresh, route guards
+  (RequireAuth/RequireGuest), authenticated workspace routing, profile page with name editing.
+  19 auth integration tests passing.
+
+## Pending
+
+- Phase 04 — Role Dashboards
+- Phase 05 — Classes & Sessions
+- Phase 06 — Attendance
+- Phase 07 — Homework
+- Phase 08 — Marks & Results
+- Phase 09 — Messaging & Integrations
+- Phase 10 — AI Assistant
+- Phase 11 — Animations & Skeleton Loaders
+- Phase 12 — QA & Deployment

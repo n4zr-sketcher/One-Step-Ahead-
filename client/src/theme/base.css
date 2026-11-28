@@ -624,6 +624,12 @@ select:focus-visible,
     padding-inline: 12px;
   }
 }
+.auth-form {
+  max-width: 440px;
+  margin-top: 32px;
+  display: grid;
+  gap: 20px;
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

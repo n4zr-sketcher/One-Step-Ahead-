@@ -10,7 +10,7 @@ const overviews = {
     links: "Teacher shortcuts",
   },
   student: {
-    title: "Today’s planner",
+    title: "Today's planner",
     description: "Find your classes, homework and latest results.",
     links: "My schoolwork",
   },
@@ -18,19 +18,20 @@ const overviews = {
     title: "Family planner",
     description:
       "Find schoolwork, results and teacher updates for your linked child.",
-    links: "Child’s schoolwork",
+    links: "Child's schoolwork",
   },
 };
-export function Overview({ role, sections }) {
+export function Overview({ role, sections, linkTo }) {
   const today = schoolDay();
   const copy = overviews[role];
+  const resolvePath = linkTo || ((id) => previewPath(role, id));
   return (
     <>
       <div className="planner-cover">
         <div>
           <h2>{copy.title}</h2>
           <p>{copy.description}</p>
-          <Link className="cover-link" to={previewPath(role, "sessions")}>
+          <Link className="cover-link" to={resolvePath("sessions")}>
             <CalendarDays size={18} aria-hidden="true" />
             View classes
           </Link>
@@ -43,7 +44,7 @@ export function Overview({ role, sections }) {
           {roles[role].shortcuts.map((id) => {
             const entry = sections.find((item) => item.id === id);
             return (
-              <Link key={id} className="shortcut" to={previewPath(role, id)}>
+              <Link key={id} className="shortcut" to={resolvePath(id)}>
                 <span className={"tile-icon tone-" + id}>
                   <entry.icon aria-hidden="true" />
                 </span>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
 import { Button, Drawer, IconButton } from "@mui/material";
 import { Bell, BookOpen, Ellipsis, LogOut, X } from "lucide-react";
 import { SchoolBrand } from "../components/SchoolBrand.jsx";
@@ -12,11 +13,12 @@ import {
 import { inbox, previewPath, roles, sectionsFor } from "../routes/catalogue.js";
 import { Overview } from "../features/Overview.jsx";
 import { Profile } from "../features/Profile.jsx";
+import { logout as logoutAction } from "../app/store.js";
 
-function SectionLink({ entry, role, compact = false, onClick }) {
+function SectionLink({ entry, to, compact = false, onClick }) {
   return (
     <NavLink
-      to={previewPath(role, entry.id)}
+      to={to}
       onClick={onClick}
       aria-label={entry.label}
       className={({ isActive }) => "nav-item" + (isActive ? " active" : "")}
@@ -26,7 +28,12 @@ function SectionLink({ entry, role, compact = false, onClick }) {
     </NavLink>
   );
 }
-export default function RoleWorkspace({ role, section }) {
+export default function RoleWorkspace({
+  role,
+  section,
+  authenticated = false,
+}) {
+  const dispatch = useDispatch();
   const [more, setMore] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [notice, setNotice] = useState(null);
@@ -37,12 +44,14 @@ export default function RoleWorkspace({ role, section }) {
   const entry =
     section === inbox.id ? inbox : sections.find((item) => item.id === section);
   const RoleIcon = roles[role].icon;
+  const linkTo = (id) =>
+    authenticated ? "/workspace/" + id : previewPath(role, id);
   useEffect(() => {
     document.title = (entry?.label || "Page unavailable") + " | One Step Ahead";
     main.current?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }, [pathname, entry?.label]);
-  const logout = (
+  const logoutButton = (
     <button
       type="button"
       className="nav-item"
@@ -56,6 +65,14 @@ export default function RoleWorkspace({ role, section }) {
     </button>
   );
   const closeMore = () => setMore(false);
+  async function handleLogout() {
+    if (authenticated) {
+      await dispatch(logoutAction());
+      navigate("/login");
+    } else {
+      navigate("/");
+    }
+  }
   return (
     <div className="school-shell">
       <a className="skip-link" href="#school-content">
@@ -63,9 +80,11 @@ export default function RoleWorkspace({ role, section }) {
       </a>
       <aside className="sidebar">
         <Link
-          to="/"
+          to={authenticated ? "/" : "/"}
           className="brand-link"
-          aria-label="Choose a workspace preview"
+          aria-label={
+            authenticated ? "School workspace" : "Choose a workspace preview"
+          }
         >
           <SchoolBrand />
         </Link>
@@ -73,12 +92,12 @@ export default function RoleWorkspace({ role, section }) {
           {sections
             .filter((s) => s.id !== "profile")
             .map((s) => (
-              <SectionLink key={s.id} entry={s} role={role} />
+              <SectionLink key={s.id} entry={s} to={linkTo(s.id)} />
             ))}
         </nav>
         <div className="sidebar-foot">
-          <SectionLink entry={sections.at(-1)} role={role} />
-          {logout}
+          <SectionLink entry={sections.at(-1)} to={linkTo("profile")} />
+          {logoutButton}
         </div>
       </aside>
       <div className="shell-body">
@@ -87,7 +106,11 @@ export default function RoleWorkspace({ role, section }) {
             <Link
               className="mobile-brand"
               to="/"
-              aria-label="Choose a workspace preview"
+              aria-label={
+                authenticated
+                  ? "School workspace"
+                  : "Choose a workspace preview"
+              }
             >
               <SchoolBrand />
             </Link>
@@ -95,10 +118,10 @@ export default function RoleWorkspace({ role, section }) {
             {roles[role].label} workspace
           </div>
           <div className="topbar-end">
-            <StatusChip label="Layout preview" />
+            {!authenticated && <StatusChip label="Layout preview" />}
             <IconButton
               component={Link}
-              to={previewPath(role, "notifications")}
+              to={linkTo("notifications")}
               aria-label="Notifications"
               aria-current={section === "notifications" ? "page" : undefined}
             >
@@ -114,9 +137,9 @@ export default function RoleWorkspace({ role, section }) {
         >
           <h1>{entry?.label || "Page unavailable"}</h1>
           {section === "overview" ? (
-            <Overview role={role} sections={sections} />
+            <Overview role={role} sections={sections} linkTo={linkTo} />
           ) : section === "profile" ? (
-            <Profile notify={setNotice} />
+            <Profile notify={setNotice} authenticated={authenticated} />
           ) : entry ? (
             <section className="panel">
               <EmptyState
@@ -133,7 +156,7 @@ export default function RoleWorkspace({ role, section }) {
               <EmptyState icon={BookOpen} title="Choose another page">
                 Use the workspace menu to find a page in this layout.
               </EmptyState>
-              <Button component={Link} to={previewPath(role)}>
+              <Button component={Link} to={linkTo("overview")}>
                 Return to overview
               </Button>
             </section>
@@ -142,7 +165,7 @@ export default function RoleWorkspace({ role, section }) {
       </div>
       <nav aria-label="Mobile navigation" className="bottom-nav">
         {sections.slice(0, 3).map((s) => (
-          <SectionLink compact key={s.id} entry={s} role={role} />
+          <SectionLink compact key={s.id} entry={s} to={linkTo(s.id)} />
         ))}
         <button
           className={
@@ -178,18 +201,27 @@ export default function RoleWorkspace({ role, section }) {
         </div>
         <nav aria-label="More destinations">
           {sections.slice(3).map((s) => (
-            <SectionLink key={s.id} entry={s} role={role} onClick={closeMore} />
+            <SectionLink
+              key={s.id}
+              entry={s}
+              to={linkTo(s.id)}
+              onClick={closeMore}
+            />
           ))}
-          {logout}
+          {logoutButton}
         </nav>
       </Drawer>
       <ConfirmDialog
         open={confirm}
-        title="Leave this preview?"
-        detail="You’ll return to the workspace chooser."
-        action="Leave preview"
+        title={authenticated ? "Sign out?" : "Leave this preview?"}
+        detail={
+          authenticated
+            ? "You'll be signed out and returned to the login page."
+            : "You'll return to the workspace chooser."
+        }
+        action={authenticated ? "Sign out" : "Leave preview"}
         onCancel={() => setConfirm(false)}
-        onConfirm={() => navigate("/")}
+        onConfirm={handleLogout}
       />
       <Feedback notice={notice} onClose={() => setNotice(null)} />
     </div>
