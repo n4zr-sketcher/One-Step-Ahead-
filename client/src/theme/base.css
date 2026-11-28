@@ -1013,3 +1013,142 @@ div.session-card {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+/* ── Attendance ───────────────────────────────────────────────────── */
+.attendance-panel,
+.register,
+.attendance-body {
+  display: grid;
+  gap: 16px;
+}
+.attendance-panel > .MuiToggleButtonGroup-root {
+  justify-self: start;
+  flex-wrap: wrap;
+}
+.register > .MuiButton-root {
+  justify-self: start;
+}
+.register-counts {
+  font-variant-numeric: tabular-nums;
+}
+.roster-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.roster-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.roster-name {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.roster-row .muted-line {
+  margin: 0;
+  font-size: 0.875rem;
+}
+.roster-row .MuiToggleButton-root {
+  min-width: 72px;
+  min-height: 40px;
+}
+.register-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+.summary-filters {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 16px;
+}
+.period-picker {
+  max-width: 480px;
+}
+.period-heading {
+  margin: 16px 0;
+}
+.stat-row-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+}
+.day-mark {
+  justify-self: start;
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 620;
+}
+.mark-present {
+  border-color: var(--mui-palette-success-main, #2e7d32);
+}
+.mark-absent {
+  border-color: var(--mui-palette-error-main, #d32f2f);
+}
+.mark-late,
+.mark-leave {
+  border-color: var(--mui-palette-warning-main, #ed6c02);
+}
+.mark-holiday {
+  border-style: dashed;
+  color: var(--muted);
+}
+.attendance-calendar .month-cell {
+  min-height: 64px;
+}
+.table-wrap {
+  overflow-x: auto;
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.data-table th,
+.data-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+.data-table thead th {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 620;
+}
+.low-flag {
+  font-weight: 700;
+}
+@media (max-width: 800px) {
+  .summary-filters {
+    grid-template-columns: 1fr;
+  }
+  .stat-row-5 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 650px) {
+  .roster-row .MuiToggleButtonGroup-root {
+    width: 100%;
+  }
+  .roster-row .MuiToggleButton-root {
+    flex: 1;
+    min-width: 0;
+    padding-inline: 4px;
+  }
+  .day-mark {
+    padding: 1px 3px;
+    font-size: 0.6875rem;
+  }
+}

@@ -1,5 +1,16 @@
 # Decisions
 
+## Phase 06
+
+- Daily register rows and per-session rows live in one `attendance` collection, separated by `kind` with two partial unique indexes: daily (student, date, class) and session (student, session). The daily percentage uses daily rows only; session rows are reported per subject. Nothing is counted twice.
+- Percentage formula (demo defaults, configurable in `.env`): attended = Present (+ Late when `ATTENDANCE_LATE_COUNTS_PRESENT=true`); counted = Present + Late + Absent (+ Leave when `ATTENDANCE_LEAVE_POLICY=absent`); percentage = attended ÷ counted × 100, rounded to one decimal, or none when nothing is counted. The same sentence is shown to students and parents.
+- Holidays are stored in a `holidays` collection (four synthetic 2026–27 dates are seeded; there is no admin role to edit them, so the school supplies its calendar through the seed or a database change). Attendance can't be taken on a holiday, and any mark on a holiday date is ignored in summaries. Days without a mark are never counted, so weekends need no special rule.
+- Any teacher assigned to a class (in any subject) keeps its daily register. Session attendance is taken by a teacher assigned to that session's class and subject, only once the session has started and if it wasn't cancelled. Daily registers can't be taken for future dates. Students and parents are read-only.
+- Each save sends the version of every row it changes. Stale versions, or two teachers saving the same new row at once, return `409 attendance_conflict`. Saves of a register are serialised with a lock document. Saving unchanged values writes nothing.
+- Every save that changes something writes one audit entry: `attendance.mark` for new marks, `attendance.correct` when any saved status changes, with `changes` (student, from, to) and the optional reason.
+- When `ATTENDANCE_NOTIFY=true`, daily absences queue `attendance.absent` (one per record version), and a student whose monthly percentage falls below `ATTENDANCE_LOW_THRESHOLD` after at least `ATTENDANCE_LOW_MIN_DAYS` counted days queues one `attendance.low` per month. Session marks don't raise notices. Delivery is Phase 09.
+- Register, summary and calendar data stay in component state rather than Redux: they are page-local and not shared across pages.
+
 ## Phase 05
 
 - Sessions store a local date key and `HH:mm` start/finish in the school timezone, plus UTC `startsAt`/`endsAt` instants computed with `Intl` (no date library). Local times that don't exist (daylight-saving gaps) are rejected. Asia/Kolkata has no DST, but the code doesn't assume that.

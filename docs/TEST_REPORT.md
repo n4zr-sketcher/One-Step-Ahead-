@@ -1,5 +1,25 @@
 # Test report
 
+## Phase 06 attendance
+
+Verified on 29 November 2026 on Windows with Node 26.10.0, MongoDB 9.0.4 and Chrome. All records were synthetic.
+
+| Command or check                                        | Result                                                                                                                                                                                                                               |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `npm.cmd run lint`                                      | Exit 0. No errors or warnings.                                                                                                                                                                                                       |
+| `npm.cmd test`                                          | Exit 0. 47 tests passed: 5 new formula unit tests (default and strict policies, no counted days, rounding, low-attendance minimum) and 6 new attendance component tests.                                                             |
+| `npm.cmd run test:integration`                          | Exit 0. 62 tests passed, including 14 new attendance subtests on an isolated replica set.                                                                                                                                            |
+| `npm.cmd run test:e2e` with `PLAYWRIGHT_CHANNEL=chrome` | Exit 0. 23 browser tests passed, twice in a row. New: register → correction → student, other student, parent and other child views, and axe WCAG A/AA checks of the register, class summary and student view in light and dark mode. |
+| `npm.cmd run build`                                     | Exit 0. Entry 163.84 kB gzipped. Role workspace 23.98 kB gzipped.                                                                                                                                                                    |
+
+Integration evidence: the roster lists active students by name with no emails. Another teacher's class returns 404, while any teacher of the class may keep its daily register; students and parents get 403; malformed targets and extra query parameters return 422; failed CSRF returns 403. A first save writes one `attendance.mark` audit entry and one `attendance.absent` job; saving unchanged values writes nothing. Stale versions return 409. A correction writes `attendance.correct` with `{studentId, from, to}` and the reason, and correcting an absence adds no new absence job. Students outside the class, duplicate entries, unknown statuses, future dates and holidays are rejected, and holiday and future registers read as not editable. The database rejects a duplicate daily row, and two simultaneous first marks for one student produce one 200 and one 409. Session attendance is stored separately from the daily row for the same student and day, is refused before the start or for a cancelled session, is scoped to the session's teacher, and raises no absence notice. The student summary over Present, Late, Absent and Leave days plus a stray mark on a holiday gives 2 ÷ 3 = 66.7%, lists the holiday, skips the holiday mark and reports MAT session attendance; the strict policy gives 1 ÷ 4 = 25%. Parents see verified children only (404 otherwise); a student can't pass `studentId`; teachers get 403; ranges over 366 days or reversed are rejected. The class summary gives each student's totals and marked days, scoped to the class's teachers. A low-attendance notice is queued once the fifth counted day takes a student to 40% in a month, and only once per month. `ATTENDANCE_NOTIFY=false` queues nothing.
+
+Issues found and fixed during verification:
+
+- The browser test server seeded the database with a blocking `spawnSync`. That stopped the parent process from reading the in-process MongoDB's output; once the seed produced more database activity (the new holidays collection), mongod stalled and the seed hung. `e2e/start.js` now seeds with an asynchronous `spawn`.
+- On desktop, a CSS rule for the student name also matched the status button group and stacked the buttons vertically. Fixed with a dedicated class.
+- The longest multi-account journeys occasionally ran past Playwright's 30-second test limit and 5-second assertion wait on a busy machine. They now allow 90 seconds and assertions wait up to 10 seconds; the full suite then passed twice in a row.
+
 ## Phase 05 classes and sessions
 
 Verified on 29 November 2026 on Windows with Node 26.10.0, MongoDB 9.0.4 and Chrome. All records were synthetic.

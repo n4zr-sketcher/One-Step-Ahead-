@@ -8,6 +8,8 @@ export default defineConfig({
   testDir: "./e2e",
   testMatch: "**/*.spec.js",
   workers: 1,
+  // Signing in several accounts per journey can be slow on a busy machine.
+  expect: { timeout: 10000 },
   use: {
     baseURL: "http://127.0.0.1:5189",
     channel: process.env.PLAYWRIGHT_CHANNEL || undefined,

@@ -10,6 +10,7 @@ const origin = z.url({ protocol: /^https?$/ }).refine((v) => {
     return false;
   }
 });
+const flag = z.enum(["true", "false"]).transform((v) => v === "true");
 const schema = z
   .object({
     NODE_ENV: z
@@ -40,6 +41,12 @@ const schema = z
         }
       }),
     BCRYPT_COST: z.coerce.number().int().min(10).max(15).default(12),
+    // Attendance policy (demo defaults; set to the school's real policy).
+    ATTENDANCE_LATE_COUNTS_PRESENT: flag.default(true),
+    ATTENDANCE_LEAVE_POLICY: z.enum(["exclude", "absent"]).default("exclude"),
+    ATTENDANCE_LOW_THRESHOLD: z.coerce.number().min(1).max(100).default(75),
+    ATTENDANCE_LOW_MIN_DAYS: z.coerce.number().int().min(1).max(60).default(5),
+    ATTENDANCE_NOTIFY: flag.default(true),
   })
   .refine((c) => c.JWT_ACCESS_SECRET !== c.JWT_REFRESH_SECRET, {
     path: ["JWT_REFRESH_SECRET"],

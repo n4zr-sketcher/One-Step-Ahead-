@@ -2,31 +2,30 @@
 
 ## Current State (29 November 2026)
 
-**Active Phase**: 06 — Attendance (not started; awaiting review of Phase 05)
+**Active Phase**: 07 — Homework and individual progress (not started; awaiting review of Phase 06)
 
 **Last Agent**: Claude Code (Claude Opus 5.5), 29 November 2026
 
-## Phase 05 — completed
+## Phase 06 — completed
 
 Server:
 
-- `server/src/models/schedule.js` — `ClassSession` (`sessions`) and `ScheduleLock` (`scheduleLocks`)
-- `server/src/models/outbox.js` — `OutboxJob` (`outboxJobs`), written in the same transaction; the Phase 09 worker consumes it
-- `server/src/utils/schoolTime.js` — local date/time to UTC, date keys, overlap, derived status
-- `server/src/{repositories,services,controllers,routes,validators}/sessions.js`
-- `server/src/middleware/auth.js` — shared `authenticate`, `sameOrigin` (CSRF) and `noQuery`; account routes use it too.
-  `sessionRoutes` is mounted before `accountRoutes`, so its middleware is per route, not `router.use`.
-- `HttpError` takes optional `details` (e.g. `dates` on `session_conflict`); `AuditLog` has `entityType`/`entityId`
-- The dashboard adds `upcomingSessions`
+- `server/src/models/attendance.js` — `Attendance` (`attendance`, partial unique indexes for daily and session rows) and `Holiday` (`holidays`)
+- `server/src/utils/attendanceMath.js` — the formula (`tally`, `isLow`, `policyFrom`)
+- `server/src/{repositories,services,controllers,routes,validators}/attendance.js`
+- Config: `ATTENDANCE_LATE_COUNTS_PRESENT`, `ATTENDANCE_LEAVE_POLICY`, `ATTENDANCE_LOW_THRESHOLD`, `ATTENDANCE_LOW_MIN_DAYS`, `ATTENDANCE_NOTIFY`
+- `AuditLog` gained `changes` and `reason`; the seed adds four synthetic holidays
+- Outbox job types added: `attendance.absent`, `attendance.low`
 
 Client:
 
-- `client/src/features/Sessions.jsx` (Day/Week/Month/List) and `features/sessions/{parts,SessionForm,SessionDetail}.jsx`
-- `client/src/components/ChildSwitcher.jsx` (shared by Dashboard and Sessions) and `client/src/utils/schoolDates.js`
-- `sessions` Redux slice: `fetchSessions` (stale responses ignored), `createSession`, `updateSession`, `cancelSession`
+- `client/src/features/Attendance.jsx` (teacher: daily register, class session, summary)
+- `client/src/features/attendance/{Register,LearnerAttendance,parts}.jsx`
 
-Tests: `server/tests/schoolTime.test.js`, `server/tests/sessions.integration.js`, `client/tests/sessions.test.jsx`, `e2e/sessions.spec.js`.
-Results: lint 0, unit 36/36, integration 47/47, e2e 20/20 (Chrome channel), build OK.
+Tests: `server/tests/attendanceMath.test.js`, `server/tests/attendance.integration.js`, `client/tests/attendance.test.jsx`, `e2e/attendance.spec.js`.
+Results: lint 0, unit 47/47, integration 62/62, e2e 23/23 (twice, Chrome channel), build OK.
+
+Also fixed: `e2e/start.js` seeds asynchronously (a blocking `spawnSync` could hang mongod); the long journeys have a 90-second limit.
 
 ## Known notes
 
@@ -53,10 +52,10 @@ cd client; npm run dev    # Terminal 2
 
 First-run setup lives in `server/src/config/localDev.js` (development only).
 
-## Next Actions (Phase 06 — Attendance)
+## Next Actions (Phase 07 — Homework)
 
-1. Models: daily attendance (unique student + local date + class) and session attendance (unique student + session), statuses Present/Absent/Late/Leave, audit on corrections
-2. Teacher roster for own class (daily) or own session (from Phase 05); bulk "mark all present"; save and correct
-3. Configurable late/leave denominator and low-attendance threshold; document the percentage formula; exclude holidays and unmarked days; never double count daily and session records
-4. Student/parent read-only calendar with month/year filter, counts and percentages
-5. Tests: uniqueness, audit, formula, holiday/unmarked exclusion, cross-class and cross-family scope
+1. Models: `homeworks` (class, subject, title, description, due date, optional due time and session) and `homeworkProgress` (unique homeworkId + studentId; pending/completed; overdue derived from due date)
+2. Teacher create/edit/assign/remove for own class and subject, optional link to a Phase 05 session; versioning and audit
+3. Students mark their own progress complete/reopen; one student's status never affects another; parents read-only
+4. Pending/completed/overdue filters; dashboard "due soon"; outbox jobs for Google Tasks sync (Phase 09)
+5. Tests: individual status isolation, valid dates/times, edit/delete, parent read-only, cross-class scope

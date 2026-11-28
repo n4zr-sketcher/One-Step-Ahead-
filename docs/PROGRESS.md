@@ -30,9 +30,15 @@
   calendar, teacher schedule/edit/cancel dialogs, read-only student/parent views, dashboard
   "Next classes". 14 integration, 5 time unit, 8 component and 3 browser tests (incl. axe).
 
+- **Phase 06 — Attendance**: `attendance` collection with separate unique daily (student/date/class)
+  and session (student/session) records, `holidays` collection, configurable formula, register
+  read/save with versioned corrections, audit before/after values and reason, absence and
+  low-attendance outbox jobs, student/parent and class summaries. Teacher daily/session register
+  with "Mark everyone present", class summary, student/parent calendar with month/year filter.
+  14 integration, 5 formula unit, 6 component and 3 browser tests (incl. axe).
+
 ## Pending
 
-- Phase 06 — Attendance
 - Phase 07 — Homework
 - Phase 08 — Marks & Results
 - Phase 09 — Messaging & Integrations

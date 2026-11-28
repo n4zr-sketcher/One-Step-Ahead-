@@ -95,3 +95,27 @@ Session object: `{id, schoolClass:{id, grade, section, academicYear}, subjectCod
 | 422    | `invalid_time_range` / `invalid_time` / `session_in_past` / `invalid_range` | Finish not after start / local time doesn't exist / start already passed / bad list range |
 
 The dashboard now includes `upcomingSessions` (the next five scheduled classes that haven't ended): at the top level for teachers, on `student` for students and on each child for parents.
+
+## Phase 06 attendance
+
+| Method | Path                                                  | Auth                                                                | Description                                                                                                                                                                                                                       |
+| ------ | ----------------------------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/api/v1/attendance/roster?classId=&date=`            | Access cookie (teacher assigned to the class)                       | Daily register. Returns `{roster}`.                                                                                                                                                                                               |
+| GET    | `/api/v1/attendance/roster?sessionId=`                | Access cookie (teacher assigned to the session's class and subject) | Session register. Returns `{roster}`.                                                                                                                                                                                             |
+| PUT    | `/api/v1/attendance/roster`                           | Same as above + CSRF                                                | Body: the same target (`classId`+`date` or `sessionId`) plus `entries:[{studentId, status, version}]` (1–200) and optional `reason`. `version` is the row's current version, or 0 for a new mark. Returns the updated `{roster}`. |
+| GET    | `/api/v1/attendance/summary?from=&to=[&studentId=]`   | Access cookie (student: self; parent: a verified child)             | Daily totals and percentage, marked days, holidays and per-subject session totals for the range (at most 366 days). Returns `{summary}`.                                                                                          |
+| GET    | `/api/v1/attendance/class-summary?classId=&from=&to=` | Access cookie (teacher assigned to the class)                       | Per-student daily totals and percentage. Returns `{summary}`.                                                                                                                                                                     |
+
+Roster: `{kind, date, schoolClass, session?, holiday, editable, closedReason?, students:[{id, name, status|null, version}], counts}`. Statuses: `present`, `absent`, `late`, `leave`.
+
+Summary: `{student, policy:{lateCountsAsPresent, leave, lowThreshold, lowMinDays}, from, to, days:[{date, status}], holidays:[{date, name}], daily:{present, late, absent, leave, marked, attended, counted, percentage, low}, sessions:[{code, name, …totals}]}`. Class summary: `{schoolClass, policy, from, to, markedDays, holidays, students:[{id, name, …totals, low}]}`.
+
+| Status | `error`                                           | When                                                                                                     |
+| ------ | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| 403    | `forbidden` / `request_not_allowed`               | Wrong role / failed CSRF check                                                                           |
+| 404    | `not_found`                                       | Class, session or child outside scope                                                                    |
+| 409    | `attendance_conflict`                             | A row's `version` is stale, or another save created it first                                             |
+| 409    | `session_cancelled`                               | Session register for a cancelled session                                                                 |
+| 422    | `holiday` / `future_date` / `session_not_started` | Marking on a holiday, a future day, or before the session starts                                         |
+| 422    | `unknown_student`                                 | A student isn't in the class                                                                             |
+| 422    | `invalid_input` / `invalid_range`                 | Schema failure, duplicate students, bad target, extra query parameters / range reversed or over 366 days |

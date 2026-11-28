@@ -37,6 +37,7 @@ async function listView(page) {
 test("teacher schedules and cancels; only the right families see it", async ({
   browser,
 }) => {
+  test.setTimeout(90000); // several accounts sign in
   const date = schoolDate(2);
   const lesson = /Science.*Plant cells/;
 

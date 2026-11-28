@@ -10,6 +10,15 @@ import {
   schoolModels,
   subjects,
 } from "../models/school.js";
+import { Holiday } from "../models/attendance.js";
+
+// Synthetic demo holidays for 2026–27; replace with the school's real calendar.
+const holidays = [
+  ["2026-10-02", "Gandhi Jayanti"],
+  ["2026-12-25", "Christmas Day"],
+  ["2027-01-14", "Pongal"],
+  ["2027-01-26", "Republic Day"],
+];
 
 export function checkSeedTarget(config, password) {
   const uri = new URL(config.MONGODB_URI);
@@ -53,7 +62,7 @@ export async function seedSchool(config, password) {
       "Seed connection does not match the configured demo database.",
     );
   }
-  await Promise.all(schoolModels.map((model) => model.init()));
+  await Promise.all([...schoolModels, Holiday].map((model) => model.init()));
   const passwordHash = await bcrypt.hash(password, config.BCRYPT_COST);
   await mongoose.connection.transaction(async (session) => {
     const ensure = (model, key, data = {}) =>
@@ -66,6 +75,8 @@ export async function seedSchool(config, password) {
       );
     for (const [code, name] of Object.entries(subjects))
       await ensure(Subject, { code }, { name });
+    for (const [date, name] of holidays)
+      await ensure(Holiday, { date }, { name });
     const classes = [];
     for (const section of ["A", "B"]) {
       classes.push(

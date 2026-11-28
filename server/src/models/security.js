@@ -37,6 +37,9 @@ export const AuditLog = mongoose.model(
     entityType: String,
     entityId: Schema.Types.ObjectId,
     fields: [String],
+    // Before/after values for corrections, e.g. [{studentId, from, to}].
+    changes: [Schema.Types.Mixed],
+    reason: { type: String, maxlength: 300 },
     at: { type: Date, default: Date.now },
   }),
   "auditLogs",

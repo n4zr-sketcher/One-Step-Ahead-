@@ -2,7 +2,7 @@
 
 A school communication and academic tracking web app for a single school. It has three roles: **teacher**, **student** and **parent**. It covers five subjects: Mathematics (`MAT`), Science (`SCI`), Social Science (`SST`), English (`ENG`) and Tamil (`TAM`).
 
-The app is built in 12 phases. Phases 01–05 are complete. See the [phase tracker](docs/PHASE_TRACKER.md) for the current status.
+The app is built in 12 phases. Phases 01–06 are complete. See the [phase tracker](docs/PHASE_TRACKER.md) for the current status.
 
 ## Contents
 
@@ -29,7 +29,8 @@ The app is built in 12 phases. Phases 01–05 are complete. See the [phase track
 | 03    | Sign in, sign out, session refresh, forgot/reset password, role and record access, profile    | Done    |
 | 04    | Role dashboards and subject catalogue                                                         | Done    |
 | 05    | Classes and sessions: schedule, weekly repeats, conflicts, reschedule, cancel, calendar views | Done    |
-| 06–12 | Attendance, homework, marks, messages and integrations, AI, polish, QA                        | Pending |
+| 06    | Attendance: daily and per-session registers, corrections with audit, summaries, percentages   | Done    |
+| 07–12 | Homework, marks, messages and integrations, AI, polish, QA                                    | Pending |
 
 After signing in, each role's **Overview** shows real data from MongoDB:
 
@@ -44,7 +45,13 @@ Each Overview also lists the next five classes.
 - **Teachers** schedule classes for their own assigned class and subject, optionally repeating weekly (up to 13 classes). They can edit, reschedule and cancel. A class can't overlap another class in the same section, and a teacher can't be double-booked. Clashes are explained by date.
 - **Students and parents** see the schedule read-only. Status is always written out: Scheduled, In progress, Completed or Cancelled. Cancelled classes stay visible with the reason.
 
-Homework, Attendance, Marks & Results and Messages show empty states until their phase is built.
+**Attendance**:
+
+- **Teachers** take the daily register for any class they teach, or attendance for one of their class sessions: Present, Absent, Late or Leave, with "Mark everyone present". Corrections keep the old and new status and an optional reason in the audit log. A summary shows each student's counts and percentage for a month or year, and flags low attendance.
+- **Students and parents** see a month calendar (or a year table) with each day's status in words, totals, the percentage, how it's worked out, and attendance by subject from class sessions.
+- Holidays and unmarked days never count. Daily and session attendance are kept separate, so nothing is counted twice. The percentage formula is set in `.env` (see [Environment variables](#environment-variables)).
+
+Homework, Marks & Results and Messages show empty states until their phase is built.
 
 ## Tech stack
 
@@ -160,6 +167,11 @@ All server settings live in the root `.env`. The server validates them at start-
 | `SCHOOL_TIMEZONE`                                               | No            | `Asia/Kolkata`                                                     | School time zone (also given to the client at build time)                                 |
 | `BCRYPT_COST`                                                   | No            | `12` (allowed 10–15)                                               | Password hashing cost                                                                     |
 | `DEMO_SEED_PASSWORD`                                            | For seed only | 12+ characters, max 72 bytes                                       | Password for all demo accounts                                                            |
+| `ATTENDANCE_LATE_COUNTS_PRESENT`                                | No            | `true`                                                             | Late counts as attended                                                                   |
+| `ATTENDANCE_LEAVE_POLICY`                                       | No            | `exclude`                                                          | `exclude` leaves Leave out of the total; `absent` counts it as absent                     |
+| `ATTENDANCE_LOW_THRESHOLD`                                      | No            | `75`                                                               | Low-attendance warning below this percentage                                              |
+| `ATTENDANCE_LOW_MIN_DAYS`                                       | No            | `5`                                                                | Counted days in a month before a low-attendance notice is queued                          |
+| `ATTENDANCE_NOTIFY`                                             | No            | `true`                                                             | Queue absence and low-attendance notices (delivered from Phase 09)                        |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | No            | —                                                                  | Password-reset email. Without `SMTP_HOST` and `MAIL_FROM`, forgot-password returns `503`. |
 | `TOKEN_ENCRYPTION_KEY`, `GOOGLE_*`, `GEMINI_*`, `NVIDIA_*`      | Not yet       | —                                                                  | Reserved for Phases 09–10                                                                 |
 
@@ -201,7 +213,7 @@ npm.cmd run test:e2e
 
 - Integration and browser tests start their **own temporary** replica sets. They never touch your development data in `.local/mongo`.
 - Browser tests seed a throwaway demo school with a random password. They need ports **4319** and **5189** free.
-- Latest results (Phase 05): lint clean, 36 unit/component tests, 47 integration tests and 20 browser tests, all passing. Details are in the [test report](docs/TEST_REPORT.md).
+- Latest results (Phase 06): lint clean, 47 unit/component tests, 62 integration tests and 23 browser tests, all passing. Details are in the [test report](docs/TEST_REPORT.md).
 
 Before committing, run `npm run format` and `npm run lint`.
 
@@ -211,7 +223,7 @@ Before committing, run `npm run format` and `npm run lint`.
 client/                 React app (Vite)
   src/app/              Redux store (connection, auth, dashboard)
   src/components/       Shared UI: controls, calendar, brand
-  src/features/         Pages: login, password reset, overview, dashboard, sessions, profile
+  src/features/         Pages: login, password reset, overview, dashboard, sessions, attendance, profile
   src/layouts/          Role workspace shell (sidebar, bottom bar, More drawer)
   src/routes/           Routes, guards, role navigation catalogue
   src/services/         Axios client with automatic session refresh
@@ -223,7 +235,7 @@ server/
   src/controllers/      Request and response handling
   src/services/         Business rules and authorization
   src/repositories/     Database queries
-  src/models/           Mongoose models (school, security, sessions, outbox)
+  src/models/           Mongoose models (school, security, sessions, attendance, outbox)
   src/middleware/       Authentication, CSRF and query guards
   src/validators/       Zod input schemas
   src/adapters/         External services (password-reset email)
@@ -238,21 +250,25 @@ docs/                   API, decisions, test report, deployment, phase tracker, 
 
 All endpoints are under `/api/v1`. During development, Vite forwards `/api` from port 5173 to the API.
 
-| Method     | Path                                                | Who                                   |
-| ---------- | --------------------------------------------------- | ------------------------------------- |
-| GET        | `/health`, `/ready`                                 | Public                                |
-| POST       | `/auth/login`, `/auth/refresh`, `/auth/logout`      | Public / current session              |
-| POST       | `/auth/forgot-password`, `/auth/reset-password`     | Public (rate-limited)                 |
-| GET        | `/auth/me`                                          | Signed in                             |
-| GET, PATCH | `/profile`                                          | Signed in                             |
-| GET        | `/dashboard`                                        | Signed in (role-scoped)               |
-| GET        | `/subjects`                                         | Signed in                             |
-| GET        | `/children`                                         | Parent                                |
-| GET        | `/students/:id`                                     | Student (self), parent (linked child) |
-| GET        | `/classes/:id/subjects/:code`                       | Teacher (own assignment)              |
-| GET        | `/sessions?from=&to=[&studentId=]`, `/sessions/:id` | Signed in (role-scoped)               |
-| POST       | `/sessions`, `/sessions/:id/cancel`                 | Teacher (own class and subject)       |
-| PATCH      | `/sessions/:id`                                     | Teacher (own class and subject)       |
+| Method     | Path                                                 | Who                                   |
+| ---------- | ---------------------------------------------------- | ------------------------------------- |
+| GET        | `/health`, `/ready`                                  | Public                                |
+| POST       | `/auth/login`, `/auth/refresh`, `/auth/logout`       | Public / current session              |
+| POST       | `/auth/forgot-password`, `/auth/reset-password`      | Public (rate-limited)                 |
+| GET        | `/auth/me`                                           | Signed in                             |
+| GET, PATCH | `/profile`                                           | Signed in                             |
+| GET        | `/dashboard`                                         | Signed in (role-scoped)               |
+| GET        | `/subjects`                                          | Signed in                             |
+| GET        | `/children`                                          | Parent                                |
+| GET        | `/students/:id`                                      | Student (self), parent (linked child) |
+| GET        | `/classes/:id/subjects/:code`                        | Teacher (own assignment)              |
+| GET        | `/sessions?from=&to=[&studentId=]`, `/sessions/:id`  | Signed in (role-scoped)               |
+| POST       | `/sessions`, `/sessions/:id/cancel`                  | Teacher (own class and subject)       |
+| PATCH      | `/sessions/:id`                                      | Teacher (own class and subject)       |
+| GET        | `/attendance/roster?classId=&date=` or `?sessionId=` | Teacher (own class / own session)     |
+| PUT        | `/attendance/roster`                                 | Teacher (own class / own session)     |
+| GET        | `/attendance/summary?from=&to=[&studentId=]`         | Student (self), parent (linked child) |
+| GET        | `/attendance/class-summary?classId=&from=&to=`       | Teacher (own class)                   |
 
 Request and response shapes, error codes and permissions are in [docs/API.md](docs/API.md).
 

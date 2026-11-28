@@ -1,4 +1,4 @@
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { startReplica } from "../scripts/replica.js";
 
 const replica = await startReplica();
@@ -12,12 +12,18 @@ const env = {
   APP_BASE_URL: "http://127.0.0.1:5189",
   DEMO_SEED_PASSWORD: process.env.E2E_SEED_PASSWORD,
 };
-const seeded = spawnSync(process.execPath, ["server/src/seeds/run.js"], {
-  stdio: "inherit",
-  windowsHide: true,
-  env,
+// Seed asynchronously: a blocking spawnSync would stop this process from
+// draining the in-process replica's output, which can stall mongod.
+const seedCode = await new Promise((resolve) => {
+  const seed = spawn(process.execPath, ["server/src/seeds/run.js"], {
+    stdio: "inherit",
+    windowsHide: true,
+    env,
+  });
+  seed.once("exit", resolve);
+  seed.once("error", () => resolve(1));
 });
-if (seeded.status !== 0) {
+if (seedCode !== 0) {
   await replica.stop();
   throw new Error("E2E seed failed.");
 }
