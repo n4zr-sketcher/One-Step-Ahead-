@@ -137,7 +137,12 @@ export default function RoleWorkspace({
         >
           <h1>{entry?.label || "Page unavailable"}</h1>
           {section === "overview" ? (
-            <Overview role={role} sections={sections} linkTo={linkTo} />
+            <Overview
+              role={role}
+              sections={sections}
+              linkTo={linkTo}
+              authenticated={authenticated}
+            />
           ) : section === "profile" ? (
             <Profile notify={setNotice} authenticated={authenticated} />
           ) : entry ? (

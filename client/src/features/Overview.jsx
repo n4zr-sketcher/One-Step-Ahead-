@@ -2,12 +2,13 @@ import { Link } from "react-router-dom";
 import { ChevronRight, CalendarDays } from "lucide-react";
 import { Calendar, DayStamp, schoolDay } from "../components/Calendar.jsx";
 import { roles, previewPath } from "../routes/catalogue.js";
+import { Dashboard } from "./Dashboard.jsx";
 
 const overviews = {
   teacher: {
     title: "Teaching planner",
     description: "Plan your classes and keep teaching tasks together.",
-    links: "Teacher shortcuts",
+    links: "Quick actions",
   },
   student: {
     title: "Today's planner",
@@ -21,7 +22,7 @@ const overviews = {
     links: "Child's schoolwork",
   },
 };
-export function Overview({ role, sections, linkTo }) {
+export function Overview({ role, sections, linkTo, authenticated = false }) {
   const today = schoolDay();
   const copy = overviews[role];
   const resolvePath = linkTo || ((id) => previewPath(role, id));
@@ -38,6 +39,11 @@ export function Overview({ role, sections, linkTo }) {
         </div>
         <DayStamp date={today} />
       </div>
+      {authenticated && (
+        <div className="dashboard-stack">
+          <Dashboard role={role} />
+        </div>
+      )}
       <div className="overview-grid">
         <section className="panel shortcuts">
           <h2>{copy.links}</h2>

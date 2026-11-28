@@ -8,6 +8,7 @@ import {
   readStudent,
   saveProfile,
 } from "../controllers/profile.js";
+import { listSubjects, readDashboard } from "../controllers/dashboard.js";
 import { accountService } from "../services/accounts.js";
 import { HttpError } from "../utils/http.js";
 export function accountRoutes(config, sendReset) {
@@ -50,5 +51,7 @@ export function accountRoutes(config, sendReset) {
   router.get("/children", identify, listChildren);
   router.get("/students/:id", identify, readStudent);
   router.get("/classes/:id/subjects/:code", identify, readAssignment);
+  router.get("/dashboard", identify, readDashboard);
+  router.get("/subjects", identify, listSubjects);
   return router;
 }

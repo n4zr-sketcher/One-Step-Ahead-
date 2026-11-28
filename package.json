@@ -11,18 +11,18 @@
     "node": "24.x || 26.x"
   },
   "scripts": {
-    "dev": "concurrently --kill-others --names api,web \"npm run dev:server\" \"npm run dev:client\"",
-    "dev:client": "vite client --config client/vite.config.js",
-    "dev:server": "node --watch server/src/index.js",
+    "dev": "npm run dev --workspace client",
+    "start": "npm start --workspace server",
+    "dev:server": "npm run dev --workspace server",
+    "dev:all": "concurrently --kill-others --names api,web \"npm run dev:server\" \"npm run dev\"",
     "db:dev": "node scripts/db-dev.js",
-    "start": "node server/src/index.js",
-    "seed": "node server/src/seeds/run.js",
+    "seed": "npm run seed --workspace server",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "test": "vitest run --config vitest.config.js",
     "test:integration": "node --test \"server/tests/*.integration.js\"",
     "test:e2e": "playwright test",
-    "build": "vite build client --config client/vite.config.js"
+    "build": "npm run build --workspace client"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

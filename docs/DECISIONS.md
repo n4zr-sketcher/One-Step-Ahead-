@@ -1,5 +1,12 @@
 # Decisions
 
+## Phase 04
+
+- Dashboards are built only from records that exist now: assignments, enrollments, verified parent links and the subject catalogue. Session, homework, attendance and results figures join the dashboard in their own phases, so the overview shows no placeholder numbers.
+- Students and parents see each assigned teacher's name (never the email), so they know who teaches each subject. A subject without an assigned teacher reads "Teacher not assigned yet" instead of being hidden.
+- The parent's selected child lives in the Redux `dashboard` slice (`selectedChildId`), so later pages can reuse the same choice. It resets on logout and only accepts IDs from the authorized dashboard response. The server still checks every child ID.
+- The browser suite seeds the synthetic demo school into its throwaway replica set with a random per-run password (`E2E_SEED_PASSWORD`), so signed-in journeys can be tested.
+
 ## Phase 02
 
 - Until school sign-in is implemented, `/preview/:role/:section` presents data-free layouts. Choosing a preview changes the navigation and copy only. Menus come from one role-aware catalogue shared by the sidebar, bottom bar and More sheet. Preview pages make no academic API requests.

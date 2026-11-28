@@ -47,13 +47,10 @@ test("authentication and authorization on an isolated replica set", async (t) =>
   const csrf = { Origin: origin, "X-School-Request": "1" };
 
   await t.test("rejects login with wrong password", async () => {
-    const res = await request(app)
-      .post("/api/v1/auth/login")
-      .set(csrf)
-      .send({
-        email: "teacher.mira@example.invalid",
-        password: "wrongpassword1234",
-      });
+    const res = await request(app).post("/api/v1/auth/login").set(csrf).send({
+      email: "teacher.mira@example.invalid",
+      password: "wrongpassword1234",
+    });
     assert.equal(res.status, 401);
     assert.deepEqual(res.body, { error: "unauthenticated" });
   });

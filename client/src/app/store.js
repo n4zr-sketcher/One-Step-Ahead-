@@ -134,6 +134,48 @@ const auth = createSlice({
 
 export const { clearAuthError } = auth.actions;
 
+/* ── dashboard ────────────────────────────────────────────────────── */
+
+export const fetchDashboard = createAsyncThunk(
+  "dashboard/fetch",
+  async () => {
+    const { data } = await api.get("/dashboard");
+    return data.dashboard;
+  },
+  { condition: (_, { getState }) => getState().dashboard.status !== "loading" },
+);
+
+const dashboardInitial = { status: "idle", data: null, selectedChildId: null };
+const dashboard = createSlice({
+  name: "dashboard",
+  initialState: dashboardInitial,
+  reducers: {
+    selectChild(state, action) {
+      if (state.data?.children?.some((c) => c.id === action.payload))
+        state.selectedChildId = action.payload;
+    },
+  },
+  extraReducers: (builder) =>
+    builder
+      .addCase(fetchDashboard.pending, (state) => {
+        state.status = "loading";
+      })
+      .addCase(fetchDashboard.fulfilled, (state, action) => {
+        state.status = "ready";
+        state.data = action.payload;
+        const kids = action.payload.children || [];
+        if (!kids.some((c) => c.id === state.selectedChildId))
+          state.selectedChildId = kids[0]?.id || null;
+      })
+      .addCase(fetchDashboard.rejected, (state) => {
+        state.status = "failed";
+      })
+      .addCase(logout.fulfilled, () => dashboardInitial)
+      .addCase(logout.rejected, () => dashboardInitial),
+});
+
+export const { selectChild } = dashboard.actions;
+
 /* ── store ────────────────────────────────────────────────────────── */
 
 export const createStore = () =>
@@ -141,5 +183,6 @@ export const createStore = () =>
     reducer: {
       connection: connection.reducer,
       auth: auth.reducer,
+      dashboard: dashboard.reducer,
     },
   });

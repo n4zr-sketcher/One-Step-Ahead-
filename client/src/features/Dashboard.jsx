@@ -1,0 +1,181 @@
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { Alert, Button } from "@mui/material";
+import { BookOpen, School, UserRoundSearch, Users } from "lucide-react";
+import { fetchDashboard, selectChild } from "../app/store.js";
+import {
+  ChoiceField,
+  EmptyState,
+  StatusChip,
+} from "../components/Controls.jsx";
+
+export const classLabel = (c) => "Grade " + c.grade + " · Section " + c.section;
+
+function SubjectList({ subjects, showTeacher = false }) {
+  return (
+    <ul className="subject-list">
+      {subjects.map((s) => (
+        <li key={s.code}>
+          <span className="subject-code" aria-hidden="true">
+            {s.code}
+          </span>
+          <div>
+            <strong>{s.name}</strong>
+            {showTeacher && (
+              <span>
+                {s.teacher
+                  ? "Teacher: " + s.teacher
+                  : "Teacher not assigned yet"}
+              </span>
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Stat({ label, value }) {
+  return (
+    <div className="stat-tile">
+      <strong>{value}</strong>
+      <span>{label}</span>
+    </div>
+  );
+}
+
+function TeacherDashboard({ data }) {
+  if (!data.classes.length)
+    return (
+      <section className="panel">
+        <EmptyState icon={School} title="No classes assigned yet">
+          Your class and subject assignments will appear here once the school
+          adds them.
+        </EmptyState>
+      </section>
+    );
+  return (
+    <section className="panel" aria-labelledby="teacher-classes">
+      <h2 id="teacher-classes">My classes</h2>
+      <div className="stat-row">
+        <Stat label="Classes" value={data.totals.classes} />
+        <Stat label="Subjects" value={data.totals.subjects} />
+        <Stat label="Students" value={data.totals.students} />
+      </div>
+      {data.classes.map((c) => (
+        <article key={c.id} className="class-card">
+          <div className="section-line">
+            <h3>{classLabel(c)}</h3>
+            <StatusChip
+              label={
+                c.studentCount +
+                (c.studentCount === 1 ? " student" : " students")
+              }
+            />
+          </div>
+          <p className="muted-line">Academic year {c.academicYear}</p>
+          <SubjectList subjects={c.subjects} />
+        </article>
+      ))}
+    </section>
+  );
+}
+
+function LearnerPanel({ learner, heading }) {
+  return (
+    <section className="panel" aria-labelledby="learner-heading">
+      <h2 id="learner-heading">{heading}</h2>
+      <p className="muted-line">
+        {classLabel(learner.schoolClass)} · Academic year{" "}
+        {learner.schoolClass.academicYear}
+      </p>
+      <SubjectList subjects={learner.subjects} showTeacher />
+    </section>
+  );
+}
+
+function StudentDashboard({ data }) {
+  if (!data.student)
+    return (
+      <section className="panel">
+        <EmptyState icon={BookOpen} title="No class enrollment found">
+          Your class will appear here once the school confirms your enrollment.
+        </EmptyState>
+      </section>
+    );
+  return <LearnerPanel learner={data.student} heading="My subjects" />;
+}
+
+function ParentDashboard({ data }) {
+  const dispatch = useDispatch();
+  const selectedId = useSelector((state) => state.dashboard.selectedChildId);
+  if (!data.children.length)
+    return (
+      <section className="panel">
+        <EmptyState icon={UserRoundSearch} title="No linked child yet">
+          Contact the school to verify the link to your child's account.
+        </EmptyState>
+      </section>
+    );
+  const child =
+    data.children.find((c) => c.id === selectedId) || data.children[0];
+  return (
+    <>
+      <section className="panel child-switcher" aria-label="Selected child">
+        <Users aria-hidden="true" />
+        {data.children.length > 1 ? (
+          <ChoiceField
+            label="Showing schoolwork for"
+            value={child.id}
+            onChange={(id) => dispatch(selectChild(id))}
+            options={data.children.map((c) => ({
+              value: c.id,
+              label: c.name + " — " + classLabel(c.schoolClass),
+            }))}
+            fullWidth
+          />
+        ) : (
+          <p>
+            Showing schoolwork for <strong>{child.name}</strong>
+          </p>
+        )}
+      </section>
+      <LearnerPanel learner={child} heading={child.name + "'s subjects"} />
+    </>
+  );
+}
+
+const views = {
+  teacher: TeacherDashboard,
+  student: StudentDashboard,
+  parent: ParentDashboard,
+};
+
+export function Dashboard({ role }) {
+  const dispatch = useDispatch();
+  const { status, data } = useSelector((state) => state.dashboard);
+  useEffect(() => {
+    dispatch(fetchDashboard());
+  }, [dispatch]);
+  if (status === "failed")
+    return (
+      <Alert
+        severity="error"
+        action={
+          <Button color="inherit" onClick={() => dispatch(fetchDashboard())}>
+            Try again
+          </Button>
+        }
+      >
+        Your overview could not be loaded. Check your connection and try again.
+      </Alert>
+    );
+  if (!data || data.role !== role)
+    return (
+      <p className="panel" role="status">
+        Loading your overview…
+      </p>
+    );
+  const View = views[role];
+  return <View data={data} />;
+}

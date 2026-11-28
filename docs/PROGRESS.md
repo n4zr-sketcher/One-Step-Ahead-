@@ -19,9 +19,13 @@
   (RequireAuth/RequireGuest), authenticated workspace routing, profile page with name editing.
   19 auth integration tests passing.
 
+- **Phase 04 — Role Dashboards**: role-scoped `GET /api/v1/dashboard` and `GET /api/v1/subjects`.
+  Teacher overview with class, subject and student counts plus quick actions. Student overview
+  with own class and subject teachers. Parent overview with a switcher for verified children.
+  Loading, empty and error-with-retry states. 8 integration, 6 component and 4 browser tests.
+
 ## Pending
 
-- Phase 04 — Role Dashboards
 - Phase 05 — Classes & Sessions
 - Phase 06 — Attendance
 - Phase 07 — Homework

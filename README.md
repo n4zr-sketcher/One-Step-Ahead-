@@ -1,64 +1,278 @@
 # One Step Ahead
 
-A single-school communication and academic tracking app for teachers, students and parents. The workspace includes the MERN foundation, a repeatable synthetic school dataset, and responsive previews of the three role layouts. The [phase tracker](docs/PHASE_TRACKER.md) records implementation and review status.
+A school communication and academic tracking web app for a single school. It has three roles: **teacher**, **student** and **parent**. It covers five subjects: Mathematics (`MAT`), Science (`SCI`), Social Science (`SST`), English (`ENG`) and Tamil (`TAM`).
 
-## Run locally on Windows
+The app is built in 12 phases. Phases 01–04 are complete. See the [phase tracker](docs/PHASE_TRACKER.md) for the current status.
 
-Use Node.js 24 or 26 LTS and npm. Run these commands in PowerShell from the repository root.
+## Contents
+
+- [What works today](#what-works-today)
+- [Tech stack](#tech-stack)
+- [Prerequisites](#prerequisites)
+- [Quick start](#quick-start)
+- [Demo accounts](#demo-accounts)
+- [Environment variables](#environment-variables)
+- [npm scripts](#npm-scripts)
+- [Testing](#testing)
+- [Project structure](#project-structure)
+- [API overview](#api-overview)
+- [Security summary](#security-summary)
+- [Troubleshooting](#troubleshooting)
+- [More documentation](#more-documentation)
+
+## What works today
+
+| Phase | Area                                                                                         | Status  |
+| ----- | -------------------------------------------------------------------------------------------- | ------- |
+| 01    | Workspace, MongoDB replica set, health and readiness checks, synthetic school seed           | Done    |
+| 02    | Branding, light/dark/system theme, responsive role navigation (sidebar, bottom bar, More)    | Done    |
+| 03    | Sign in, sign out, session refresh, forgot/reset password, role and record access, profile   | Done    |
+| 04    | Role dashboards and subject catalogue                                                        | Done    |
+| 05–12 | Classes and sessions, attendance, homework, marks, messages and integrations, AI, polish, QA | Pending |
+
+After signing in, each role's **Overview** shows real data from MongoDB:
+
+- **Teacher:** assigned classes, with subject and active-student counts, plus quick actions.
+- **Student:** own class and all five subjects, with each subject's teacher (or "Teacher not assigned yet").
+- **Parent:** only the children the school has linked to the account. Parents with more than one child get a switcher.
+
+Menu pages other than Overview and My Profile show empty states until their phase is built.
+
+## Tech stack
+
+| Layer    | Technology                                                                    |
+| -------- | ----------------------------------------------------------------------------- |
+| Client   | React 19, Vite 7, MUI 7, Redux Toolkit 2, React Router 7, Axios, DM Sans      |
+| Server   | Node.js 24/26 LTS, Express 5, Mongoose 9, MongoDB 9 (replica set)             |
+| Testing  | Vitest 4, React Testing Library 16, Supertest 7, Node test runner, Playwright |
+| Security | jsonwebtoken, bcrypt, cookie-parser, helmet, cors, express-rate-limit, zod    |
+
+JavaScript only (no TypeScript), with ES modules throughout. The server uses a Controller–Service–Repository structure.
+
+## Prerequisites
+
+| Requirement          | Notes                                                                                                                            |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Node.js 24 or 26 LTS | Check with `node -v`. npm comes with Node.                                                                                       |
+| MongoDB Server       | Recommended. The server finds a standard Windows install automatically. If none is found, it may download a binary on first run. |
+| Git                  | To clone the repository.                                                                                                         |
+| Google Chrome        | Optional. Only needed for browser (E2E) tests if you don't install Playwright's own browser.                                     |
+
+You do **not** need to set up MongoDB, a replica set or a `.env` file yourself. `npm start` does it for you.
+
+## Quick start
+
+Install once, from the project root (the folder that contains this README):
 
 ```powershell
-npm.cmd ci
-if (-not (Test-Path -LiteralPath .env)) { Copy-Item .env.example .env }
-npm.cmd run db:dev
+npm install
 ```
 
-Keep the database terminal open. The helper starts a real single-node replica set named `osa-dev` on loopback port 27018. It keeps development records in the ignored `.local/mongo` directory. It detects a standard Windows MongoDB Server installation. For another installation, set `MONGOMS_SYSTEM_BINARY` to the absolute path of your `mongod` executable before running the helper or the tests. Without an installed binary the helper may download a MongoDB binary on first use.
-
-The current workspace has a private root `.env` with a generated demo password. In a fresh checkout, set `DEMO_SEED_PASSWORD` in that file to a unique local password (12 or more characters, at most 72 UTF-8 bytes). The foundation and layout previews run with empty provider credentials. In a second terminal:
+Then open **two terminals**:
 
 ```powershell
-npm.cmd run seed
-npm.cmd run dev
+# Terminal 1: server (API + database)
+cd server
+npm start
 ```
 
-Open [the local school workspace](http://127.0.0.1:5173). The screen checks the Express API through Vite’s same-origin proxy. **Check connection** runs the check again. To smoke-test the API directly, run `Invoke-RestMethod http://127.0.0.1:4000/api/v1/ready`. Use Ctrl+C in each terminal when finished.
+```powershell
+# Terminal 2: client (web app)
+cd client
+npm run dev
+```
 
-## Review the three layouts
+Open <http://127.0.0.1:5173/login> and sign in as `teacher.mira@example.invalid`. The password is the `DEMO_SEED_PASSWORD` value in the `.env` file in the project root.
 
-1. On the local school workspace, select **Teacher**, **Student** or **Parent**. Each link opens a clearly labeled layout preview.
-2. Navigate using the desktop sidebar or the mobile bottom bar and **More**. Open the bell to visit the notification inbox. Each role has its specified homework label. AI Assistant is available in the teacher and student menus.
-3. Open **My Profile** and change **Appearance**. Light, Dark and Use system setting apply throughout the client. Undo restores the previous choice. The browser remembers the preference after reload.
-4. Open **Logout** and choose **Leave preview** to return to the chooser. The previews contain navigation, date browsing and display settings. School login belongs to Phase 03, and authorized dashboard records belong to Phase 04.
+Press **Ctrl+C** in each terminal to stop. The same two commands also work from the project root.
 
-## Synthetic school
+### What `npm start` does on its first run
 
-The development seed only accepts a loopback database named `one_step_ahead_demo`. It preserves existing accounts, hashes and identifiers on rerun. Demo year and grade are values on class records. Both teacher assignments and verified child links are stored as references.
+In development only (never when `NODE_ENV=production`), the server sets itself up:
 
-| Record   | Synthetic accounts and relationships                                                                                   |
-| -------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Teachers | `teacher.mira` teaches MAT and SCI in 8A. `teacher.ravi` teaches SST, ENG and TAM in 8B.                               |
-| Students | `student.anu` and `student.dev` belong to 8A. `student.ila` and `student.tej` belong to 8B.                            |
-| Parents  | `parent.kavi` links to Anu and Ila. `parent.leela` links to Tej. Dev provides an unrelated record for isolation tests. |
+1. **Creates `.env`** from `.env.example` if it's missing, with random JWT secrets and a random demo password. If `.env` exists but those values are empty, it fills only the empty ones. It never changes values you have set.
+2. **Starts the local MongoDB database** (port 27018, data in `.local/mongo`) if it isn't already running. It stops again when you stop the server.
+3. **Loads the demo school** if the database is empty. After that, your data is kept between runs.
 
-All aliases use the domain `@example.invalid`. School sign-in is scheduled for Phase 03.
+You'll see these lines the first time:
 
-## Development checks
+```
+Created .env with generated secrets. The demo password is DEMO_SEED_PASSWORD in .env.
+Starting the local MongoDB database (first start can take a minute)…
+Loaded the demo school. Sign in as teacher.mira@example.invalid with DEMO_SEED_PASSWORD from .env.
+School API listening on http://127.0.0.1:4000
+```
+
+> **Windows tip:** if PowerShell says `npm.ps1 cannot be loaded because running scripts is disabled`, type `npm.cmd` instead of `npm`.
+
+To check the API directly:
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:4000/api/v1/ready
+```
+
+### Optional: choose your own demo password
+
+Before the first `npm start`, copy `.env.example` to `.env` and set `DEMO_SEED_PASSWORD` (12+ characters). To change it later, stop the server, delete the `.local/mongo` folder (this erases local data) and start again.
+
+## Demo accounts
+
+All accounts are synthetic. Every password is the `DEMO_SEED_PASSWORD` from your `.env`.
+
+| Email                          | Role    | What it can see                                   |
+| ------------------------------ | ------- | ------------------------------------------------- |
+| `teacher.mira@example.invalid` | Teacher | Grade 8 Section A: Mathematics, Science           |
+| `teacher.ravi@example.invalid` | Teacher | Grade 8 Section B: Social Science, English, Tamil |
+| `student.anu@example.invalid`  | Student | Own record, class 8A                              |
+| `student.dev@example.invalid`  | Student | Own record, class 8A                              |
+| `student.ila@example.invalid`  | Student | Own record, class 8B                              |
+| `student.tej@example.invalid`  | Student | Own record, class 8B                              |
+| `parent.kavi@example.invalid`  | Parent  | Linked children Anu (8A) and Ila (8B)             |
+| `parent.leela@example.invalid` | Parent  | Linked child Tej (8B)                             |
+
+Dev has no linked parent, so cross-family isolation can be tested. Academic year, grade and section are data on the class records, not hard-coded limits.
+
+The seed refuses to run unless the database is local (loopback) and named `one_step_ahead_demo`, and `NODE_ENV` is not `production`.
+
+**Layout previews:** without signing in, the home page at <http://127.0.0.1:5173> links to data-free previews of each role's layout (for example `/preview/teacher/overview`). They show navigation and theme settings only.
+
+## Environment variables
+
+All server settings live in the root `.env`. The server validates them at start-up and names any invalid keys without printing their values. [`.env.example`](.env.example) is the template.
+
+| Variable                                                        | Required      | Default / example                                                  | Purpose                                                                                   |
+| --------------------------------------------------------------- | ------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| `NODE_ENV`                                                      | No            | `development`                                                      | `development`, `test` or `production`                                                     |
+| `PORT`                                                          | No            | `4000`                                                             | API port (the Vite proxy reads it too)                                                    |
+| `MONGODB_URI`                                                   | Yes           | `mongodb://127.0.0.1:27018/one_step_ahead_demo?replicaSet=osa-dev` | Must point to a replica set                                                               |
+| `CLIENT_ORIGIN`                                                 | Yes           | `http://127.0.0.1:5173`                                            | The only origin allowed by CORS and CSRF checks                                           |
+| `APP_BASE_URL`                                                  | Yes           | `http://127.0.0.1:5173`                                            | Used to build password-reset links                                                        |
+| `JWT_ACCESS_SECRET`                                             | Yes           | 32+ random characters                                              | Signs 15-minute access tokens                                                             |
+| `JWT_REFRESH_SECRET`                                            | Yes           | 32+ random characters, different from the access secret            | Signs 7-day refresh tokens                                                                |
+| `SCHOOL_TIMEZONE`                                               | No            | `Asia/Kolkata`                                                     | School time zone (also given to the client at build time)                                 |
+| `BCRYPT_COST`                                                   | No            | `12` (allowed 10–15)                                               | Password hashing cost                                                                     |
+| `DEMO_SEED_PASSWORD`                                            | For seed only | 12+ characters, max 72 bytes                                       | Password for all demo accounts                                                            |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | No            | —                                                                  | Password-reset email. Without `SMTP_HOST` and `MAIL_FROM`, forgot-password returns `503`. |
+| `TOKEN_ENCRYPTION_KEY`, `GOOGLE_*`, `GEMINI_*`, `NVIDIA_*`      | Not yet       | —                                                                  | Reserved for Phases 09–10                                                                 |
+
+In production, `CLIENT_ORIGIN` and `APP_BASE_URL` must use `https://`. The client bundle receives only the school time zone, never secrets.
+
+## npm scripts
+
+Run from the project root. Inside the folders, `server` has `npm start`, `npm run dev` and `npm run seed`, and `client` has `npm run dev` and `npm run build`.
+
+| Command                    | What it does                                                   |
+| -------------------------- | -------------------------------------------------------------- |
+| `npm start`                | **Server**: API on port 4000, plus first-run setup (see above) |
+| `npm run dev`              | **Client**: web app on port 5173                               |
+| `npm run dev:server`       | Server that restarts automatically when you edit server code   |
+| `npm run dev:all`          | Server and client together in one terminal                     |
+| `npm run seed`             | Loads the demo school by hand (normally automatic)             |
+| `npm run db:dev`           | Runs only the local database (normally automatic)              |
+| `npm run build`            | Builds the client into `client/dist/`                          |
+| `npm run lint`             | ESLint, with zero warnings allowed                             |
+| `npm run format`           | Formats the code with Prettier                                 |
+| `npm test`                 | Unit and component tests (Vitest)                              |
+| `npm run test:integration` | API tests against a temporary real MongoDB replica set         |
+| `npm run test:e2e`         | Browser tests with Playwright                                  |
+
+## Testing
 
 ```powershell
 npm.cmd run lint
 npm.cmd test
 npm.cmd run test:integration
 npm.cmd run build
-# Use an installed Chrome, or omit this setting and run npx.cmd playwright install chromium.
+
+# Browser tests with your installed Chrome:
 $env:PLAYWRIGHT_CHANNEL = "chrome"
 npm.cmd run test:e2e
+# Or install Playwright's own browser once and run without the variable:
+# npx.cmd playwright install chromium
 ```
 
-Integration and browser checks create independent temporary replica sets and do not use the development database. Browser checks need available loopback ports 4319 and 5189. `npm.cmd run format` formats the project sources.
+- Integration and browser tests start their **own temporary** replica sets. They never touch your development data in `.local/mongo`.
+- Browser tests seed a throwaway demo school with a random password. They need ports **4319** and **5189** free.
+- Latest results (Phase 04): lint clean, 23 unit/component tests, 33 integration tests and 17 browser tests, all passing. Details are in the [test report](docs/TEST_REPORT.md).
 
-## Project map
+Before committing, run `npm run format` and `npm run lint`.
 
-- `client/` contains the Vite/React entry, Redux connection state, Axios API client, MUI screen and approved logo.
-- `server/src/` contains Express routing and controllers, a readiness service, database repository, Mongoose school models, validated configuration and seed.
-- `client/tests/`, `server/tests/` and `e2e/` contain component, configuration, integration and browser checks.
-- [API contracts](docs/API.md), [design and architecture decisions](docs/DECISIONS.md), [test evidence](docs/TEST_REPORT.md) and the [deployment runbook](docs/DEPLOYMENT.md) accompany the tracker.
+## Project structure
+
+```
+client/                 React app (Vite)
+  src/app/              Redux store (connection, auth, dashboard)
+  src/components/       Shared UI: controls, calendar, brand
+  src/features/         Pages: login, password reset, overview, dashboard, profile
+  src/layouts/          Role workspace shell (sidebar, bottom bar, More drawer)
+  src/routes/           Routes, guards, role navigation catalogue
+  src/services/         Axios client with automatic session refresh
+  src/theme/            MUI theme and global CSS
+  tests/                Component tests
+server/
+  src/config/           Validated environment and database connection
+  src/routes/           Thin Express routers
+  src/controllers/      Request and response handling
+  src/services/         Business rules and authorization
+  src/repositories/     Database queries
+  src/models/           Mongoose models (school and security)
+  src/validators/       Zod input schemas
+  src/adapters/         External services (password-reset email)
+  src/seeds/            Synthetic school seed
+  tests/                Unit and integration tests
+e2e/                    Playwright browser tests
+scripts/                Local replica-set helpers
+docs/                   API, decisions, test report, deployment, phase tracker, handover
+```
+
+## API overview
+
+All endpoints are under `/api/v1`. During development, Vite forwards `/api` from port 5173 to the API.
+
+| Method     | Path                                            | Who                                   |
+| ---------- | ----------------------------------------------- | ------------------------------------- |
+| GET        | `/health`, `/ready`                             | Public                                |
+| POST       | `/auth/login`, `/auth/refresh`, `/auth/logout`  | Public / current session              |
+| POST       | `/auth/forgot-password`, `/auth/reset-password` | Public (rate-limited)                 |
+| GET        | `/auth/me`                                      | Signed in                             |
+| GET, PATCH | `/profile`                                      | Signed in                             |
+| GET        | `/dashboard`                                    | Signed in (role-scoped)               |
+| GET        | `/subjects`                                     | Signed in                             |
+| GET        | `/children`                                     | Parent                                |
+| GET        | `/students/:id`                                 | Student (self), parent (linked child) |
+| GET        | `/classes/:id/subjects/:code`                   | Teacher (own assignment)              |
+
+Request and response shapes, error codes and permissions are in [docs/API.md](docs/API.md).
+
+## Security summary
+
+- Access (15 min) and refresh (7 days) tokens are kept in HttpOnly cookies, `SameSite=Strict`, and `Secure` in production. JWTs use HS256 with issuer and audience checks.
+- Refresh tokens rotate on every use. Reusing an old one revokes the whole session.
+- State-changing requests must come from `CLIENT_ORIGIN` and send `X-School-Request: 1` (CSRF protection).
+- Sign-in and password-reset endpoints are rate-limited and give generic responses.
+- Every API request checks role **and** record ownership on the server: teachers see only assigned classes, students only themselves, parents only linked children. Frontend route guards are for convenience only.
+- Unexpected query parameters and unknown body fields are rejected. Responses never include password hashes or tokens, and dashboards never include email addresses.
+- Never commit `.env`. Never run the demo seed against production.
+
+## Troubleshooting
+
+| Problem                                                          | Fix                                                                                                                                                                                         |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Invalid configuration: JWT_ACCESS_SECRET, ...`                  | The named `.env` values are missing or invalid. Secrets need 32+ characters, and the two JWT secrets must be different.                                                                     |
+| Can't sign in with the demo password                             | Use the exact `DEMO_SEED_PASSWORD` from the root `.env`. If you changed it after the first run, see [Optional: choose your own demo password](#optional-choose-your-own-demo-password).     |
+| `Seed requires a local one_step_ahead_demo database...`          | `MONGODB_URI` must point to `127.0.0.1` or `localhost` with the database name `one_step_ahead_demo`, and `NODE_ENV` must not be `production`.                                               |
+| API can't connect, or readiness returns 503                      | Make sure the server terminal (`npm start`) is still running. If you set your own `MONGODB_URI`, make sure that database is running.                                                        |
+| MongoDB binary not found, or the wrong one is used               | Set `MONGOMS_SYSTEM_BINARY` to the full path of `mongod.exe` before `npm start` or the tests. A "possible version conflict" message is a harmless note that your installed version is used. |
+| `npm.ps1 cannot be loaded because running scripts is disabled`   | Use `npm.cmd` instead of `npm` in PowerShell.                                                                                                                                               |
+| `Port 5173 is already in use` or `Unable to listen on port 4000` | The app is already running in another terminal. Stop that copy first (Ctrl+C).                                                                                                              |
+| Playwright: `Executable doesn't exist`                           | Set `$env:PLAYWRIGHT_CHANNEL = "chrome"`, or run `npx.cmd playwright install chromium`.                                                                                                     |
+| Forgot password shows an error                                   | Expected without SMTP settings (the API returns `503`). Add the `SMTP_*` and `MAIL_FROM` values to enable reset emails.                                                                     |
+
+## More documentation
+
+- [Phase tracker](docs/PHASE_TRACKER.md): status of all 12 phases
+- [Handover](docs/HANDOVER.md): where development stopped and the next steps
+- [API reference](docs/API.md): endpoints, shapes and error codes
+- [Decisions](docs/DECISIONS.md): design and architecture choices
+- [Test report](docs/TEST_REPORT.md): commands run and results for each phase
+- [Deployment](docs/DEPLOYMENT.md): deployment runbook
