@@ -32,7 +32,15 @@ export const User = mongoose.model(
     email: { ...requiredText, unique: true, lowercase: true },
     name: requiredText,
     active: { type: Boolean, default: true },
+    // Master switch for optional email; emailPreferences picks topics.
     emailUpdates: { type: Boolean, default: true },
+    emailPreferences: {
+      sessions: { type: Boolean, default: true },
+      homework: { type: Boolean, default: true },
+      attendance: { type: Boolean, default: true },
+      results: { type: Boolean, default: true },
+      messages: { type: Boolean, default: true },
+    },
     inAppUpdates: { type: Boolean, default: true },
     lastLoginAt: Date,
     role: { type: String, required: true, enum: roles },

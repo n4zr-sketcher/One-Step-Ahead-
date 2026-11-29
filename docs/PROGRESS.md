@@ -51,9 +51,20 @@
   overall totals, configurable grades and pass rules, trend chart, printable report card.
   4 unit, 11 integration, 6 component and 3 browser tests (incl. axe).
 
+- **Phase 09 (part) — Gmail SMTP email and teacher messages**: Nodemailer over free
+  personal Gmail (App Password, port 465). Outbox worker turns `session.*`, `homework.*`,
+  `attendance.*`, `results.*` and `message.announcement` jobs into per-recipient
+  `emailDeliveries` with idempotency keys; scheduled session and homework reminders; rolling
+  24-hour quota in `emailQuota` (default 400, 20 reserved for password reset); retries with
+  exponential backoff; sender pause on Gmail rate limits or rejected login (`mailerState`);
+  responsive branded templates with plain-text twin and escaping; per-topic preferences in
+  Profile; password reset through the same service (body never stored); `announcements` with
+  teacher compose, preview and send; `npm run email:test` and `npm run email:worker`.
+  12 unit, 18 integration and 5 component tests. Not yet verified with a real Gmail send.
+
 ## Pending
 
-- Phase 09 — Messaging & Integrations
+- Phase 09 — remaining: real Gmail test send, in-app notification inbox, Google Calendar and Tasks
 - Phase 10 — AI Assistant
 - Phase 11 — Animations & Skeleton Loaders
 - Phase 12 — QA & Deployment

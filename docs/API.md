@@ -172,3 +172,13 @@ Results: `{student, policy:{passPercent, absent, gradeScale}, subjects:[{code, n
 | 422    | `invalid_input`                                                 | Schema failure, absent with a score, more than two decimals, unknown category or subject, extra fields or query parameters |
 
 The dashboard adds `recentResults` (latest three published marks) on `student` and on each parent's child.
+
+## Messages and email (Phase 09)
+
+| Method | Path                    | Who                             | Notes                                                                                                                                                                                                            |
+| ------ | ----------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/api/v1/announcements` | Signed in                       | Teachers: their own messages. Students: own class, audience `everyone`/`students`. Parents: linked children's classes, audience `everyone`/`parents`.                                                            |
+| POST   | `/api/v1/announcements` | Teacher (own class and subject) | `{classId, subjectCode, title (≤120), body (≤2000), audience?, important?}`. 201 `{announcement, emailDelivery}`. 404 for another teacher's class, 403 for other roles. Important messages are queued for email. |
+| GET    | `/api/v1/email/status`  | Teacher                         | `{email: {state, reason, paused, pausedUntil, pauseReason, lastVerifiedAt, lastVerifyResult, quota: {used, limit, securityReserve, windowHours}, deliveries: {status: count}}}`. No addresses.                   |
+
+`GET/PATCH /api/v1/profile` also returns `emailPreferences` (`sessions`, `homework`, `attendance`, `results`, `messages`) and `emailDelivery` (`ready`, `disabled` or `unavailable`). PATCH accepts a partial `emailPreferences` object; unknown keys return 422.

@@ -22,7 +22,9 @@
     "test": "vitest run --config vitest.config.js",
     "test:integration": "node --test --test-concurrency=2 \"server/tests/*.integration.js\"",
     "test:e2e": "playwright test",
-    "build": "npm run build --workspace client"
+    "build": "npm run build --workspace client",
+    "email:test": "npm run email:test --workspace server",
+    "email:worker": "npm run email:worker --workspace server"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

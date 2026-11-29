@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { User, subjects } from "../models/school.js";
+import { emailCategories } from "../models/notifications.js";
 import { AuditLog } from "../models/security.js";
 import {
   activeUser,
@@ -62,12 +63,23 @@ export async function studentRecord(user, id) {
   if (!list.length) throw notFound();
   return list[0];
 }
-export async function profile(user) {
+export function emailPreferences(user) {
+  return Object.fromEntries(
+    Object.keys(emailCategories).map((k) => [
+      k,
+      user.emailPreferences?.[k] ?? true,
+    ]),
+  );
+}
+export async function profile(user, emailDelivery) {
   const result = {
     ...publicUser(user),
     emailUpdates: user.emailUpdates ?? true,
     inAppUpdates: user.inAppUpdates ?? true,
+    emailPreferences: emailPreferences(user),
   };
+  // Whether the school can send email at all ("ready", "disabled", "unavailable").
+  if (emailDelivery) result.emailDelivery = emailDelivery;
   if (user.role === "teacher") result.assignments = await assignments(user);
   if (user.role === "parent") result.children = await children(user);
   if (user.role === "student") {
@@ -76,11 +88,16 @@ export async function profile(user) {
   }
   return result;
 }
-export async function editProfile(user, changes) {
+export async function editProfile(user, changes, emailDelivery) {
+  // Topic switches merge into the stored preferences.
+  const { emailPreferences: topics, ...rest } = changes;
+  const set = { ...rest };
+  for (const [k, v] of Object.entries(topics || {}))
+    set["emailPreferences." + k] = v;
   const updated = await mongoose.connection.transaction(async (session) => {
     const saved = await User.findOneAndUpdate(
       { _id: user._id, ...activeUser },
-      { $set: changes },
+      { $set: set },
       { returnDocument: "after", runValidators: true, session },
     ).select(accountFields);
     if (!saved) throw unauthorized();
@@ -89,12 +106,12 @@ export async function editProfile(user, changes) {
         {
           userId: user._id,
           operation: "profile.update",
-          fields: Object.keys(changes),
+          fields: Object.keys(set),
         },
       ],
       { session },
     );
     return saved;
   });
-  return profile(updated);
+  return profile(updated, emailDelivery);
 }

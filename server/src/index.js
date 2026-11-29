@@ -2,6 +2,9 @@ import mongoose from "mongoose";
 import { createApp } from "./app.js";
 import { loadConfig } from "./config/env.js";
 import { connectDatabase } from "./config/database.js";
+import { mailSettings } from "./adapters/mailTransport.js";
+import { createEmailService } from "./services/email.js";
+import { describeEmail, startEmailWorker } from "./jobs/emailWorker.js";
 import {
   connectLocal,
   ensureLocalEnv,
@@ -13,7 +16,10 @@ async function main() {
   const config = loadConfig();
   // In development this also starts the local replica set if it isn't running.
   const stopDatabase = await connectLocal(config, connectDatabase);
+  const email = createEmailService(config);
+  let worker = null;
   const shutdown = async () => {
+    await worker?.stop();
     await mongoose.disconnect();
     await stopDatabase();
   };
@@ -25,12 +31,31 @@ async function main() {
   }
   const host = config.NODE_ENV === "production" ? "0.0.0.0" : "127.0.0.1";
   // Express 5 also calls this callback with the error when listening fails.
-  const server = createApp(config).listen(config.PORT, host, (error) => {
-    if (!error)
-      console.info(
-        "School API listening on http://" + host + ":" + config.PORT,
+  console.info(describeEmail(email, mailSettings(config).missing));
+  if (email.available)
+    // Checked in the background: a Gmail problem never stops the API starting.
+    email
+      .verify()
+      .then((r) =>
+        console.info(
+          r.ok
+            ? "Gmail SMTP login verified."
+            : "Gmail SMTP login failed (" +
+                r.code +
+                "). Emails stay queued until this is fixed.",
+        ),
       );
-  });
+  if (config.EMAIL_WORKER) worker = startEmailWorker(email, config);
+  const server = createApp(config, { email }).listen(
+    config.PORT,
+    host,
+    (error) => {
+      if (!error)
+        console.info(
+          "School API listening on http://" + host + ":" + config.PORT,
+        );
+    },
+  );
   server.on("error", async () => {
     console.error(
       "Unable to listen on port " +

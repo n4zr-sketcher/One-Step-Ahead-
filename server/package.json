@@ -19,6 +19,8 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
-    "seed": "node src/seeds/run.js"
+    "seed": "node src/seeds/run.js",
+    "email:test": "node src/jobs/emailTest.js",
+    "email:worker": "node src/jobs/emailWorkerMain.js"
   }
 }

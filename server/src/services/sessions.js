@@ -123,13 +123,13 @@ const timetableKeys = (classId, teacherUserId) => [
   "teacher:" + teacherUserId,
 ];
 
-const job = (type, s) => ({
+const job = (type, s, extra = {}) => ({
   type,
   operationKey: type + ":" + s._id + ":" + s.version,
   entityType: "session",
   entityId: s._id,
   entityVersion: s.version,
-  payload: { sessionId: String(s._id), classId: String(s.classId) },
+  payload: { sessionId: String(s._id), classId: String(s.classId), ...extra },
 });
 
 async function assertFree(occurrences, session, excludeId) {
@@ -261,7 +261,25 @@ export async function editSession(user, id, input, config, now) {
     }
     const saved = await updateVersioned(current._id, version, set, session);
     if (!saved) throw new HttpError(409, "version_conflict");
-    await enqueue([job("session.updated", saved)], session);
+    await enqueue(
+      [
+        job(
+          "session.updated",
+          saved,
+          changingTime
+            ? {
+                rescheduled: true,
+                previous: {
+                  date: current.date,
+                  startTime: current.startTime,
+                  endTime: current.endTime,
+                },
+              }
+            : { rescheduled: false },
+        ),
+      ],
+      session,
+    );
     await audit(
       {
         userId: user._id,

@@ -12,6 +12,7 @@ The app is built in 12 phases. Phases 01–08 are complete. See the [phase track
 - [Quick start](#quick-start)
 - [Demo accounts](#demo-accounts)
 - [Environment variables](#environment-variables)
+- [Email (Gmail SMTP)](#email-gmail-smtp)
 - [npm scripts](#npm-scripts)
 - [Testing](#testing)
 - [Project structure](#project-structure)
@@ -22,17 +23,18 @@ The app is built in 12 phases. Phases 01–08 are complete. See the [phase track
 
 ## What works today
 
-| Phase | Area                                                                                                     | Status  |
-| ----- | -------------------------------------------------------------------------------------------------------- | ------- |
-| 01    | Workspace, MongoDB replica set, health and readiness checks, synthetic school seed                       | Done    |
-| 02    | Branding, light/dark/system theme, responsive role navigation (sidebar, bottom bar, More)                | Done    |
-| 03    | Sign in, sign out, session refresh, forgot/reset password, role and record access, profile               | Done    |
-| 04    | Role dashboards and subject catalogue                                                                    | Done    |
-| 05    | Classes and sessions: schedule, weekly repeats, conflicts, reschedule, cancel, calendar views            | Done    |
-| 06    | Attendance: daily and per-session registers, corrections with audit, summaries, percentages              | Done    |
-| 07    | Homework: set, edit, remove, link to a class; each student's own progress; overdue                       | Done    |
-| 08    | Marks & results: draft marks, explicit publish, corrections, weighted totals, grades, trend, report card | Done    |
-| 09–12 | Messages and integrations, AI, polish, QA                                                                | Pending |
+| Phase | Area                                                                                                                     | Status      |
+| ----- | ------------------------------------------------------------------------------------------------------------------------ | ----------- |
+| 01    | Workspace, MongoDB replica set, health and readiness checks, synthetic school seed                                       | Done        |
+| 02    | Branding, light/dark/system theme, responsive role navigation (sidebar, bottom bar, More)                                | Done        |
+| 03    | Sign in, sign out, session refresh, forgot/reset password, role and record access, profile                               | Done        |
+| 04    | Role dashboards and subject catalogue                                                                                    | Done        |
+| 05    | Classes and sessions: schedule, weekly repeats, conflicts, reschedule, cancel, calendar views                            | Done        |
+| 06    | Attendance: daily and per-session registers, corrections with audit, summaries, percentages                              | Done        |
+| 07    | Homework: set, edit, remove, link to a class; each student's own progress; overdue                                       | Done        |
+| 08    | Marks & results: draft marks, explicit publish, corrections, weighted totals, grades, trend, report card                 | Done        |
+| 09    | Email notifications (Gmail SMTP) and teacher messages done; real-Gmail test, in-app inbox, Google Calendar/Tasks pending | Partly done |
+| 10–12 | AI, polish, QA                                                                                                           | Pending     |
 
 After signing in, each role's **Overview** shows real data from MongoDB:
 
@@ -66,7 +68,9 @@ Each Overview also lists the next five classes.
 - **Students and parents** see only published results: each assessment's marks, percentage, grade and pass/below pass mark; subject and overall totals; a "Results over time" chart; and a **Report card** they can print or save as PDF. Absent, not entered and zero are shown differently.
 - Totals are weighted by maximum marks (total earned ÷ total maximum). Grade bands, the pass percentage and how absences count are set in `.env` (demo defaults, not an official policy).
 
-Messages shows an empty state until its phase is built.
+**Messages**: teachers write to one of their own classes (students, parents or both), preview, then press **Send message**. Students and parents see messages for their own classes only. A message marked **Important** is also emailed.
+
+**Email notifications** (free personal Gmail SMTP, see [Email (Gmail SMTP)](#email-gmail-smtp)): new, moved and cancelled classes; class reminders; new and changed homework; homework due-soon reminders (only to students who haven't finished, and their parents); absences; low-attendance warnings; results published and published marks corrected (no marks in the email); important teacher messages; password reset. Students and parents choose topics under **Profile → Email notifications**. Password-reset email is always sent.
 
 ## Tech stack
 
@@ -170,50 +174,113 @@ The seed refuses to run unless the database is local (loopback) and named `one_s
 
 All server settings live in the root `.env`. The server validates them at start-up and names any invalid keys without printing their values. [`.env.example`](.env.example) is the template.
 
-| Variable                                                        | Required      | Default / example                                                  | Purpose                                                                                   |
-| --------------------------------------------------------------- | ------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| `NODE_ENV`                                                      | No            | `development`                                                      | `development`, `test` or `production`                                                     |
-| `PORT`                                                          | No            | `4000`                                                             | API port (the Vite proxy reads it too)                                                    |
-| `MONGODB_URI`                                                   | Yes           | `mongodb://127.0.0.1:27018/one_step_ahead_demo?replicaSet=osa-dev` | Must point to a replica set                                                               |
-| `CLIENT_ORIGIN`                                                 | Yes           | `http://127.0.0.1:5173`                                            | The only origin allowed by CORS and CSRF checks                                           |
-| `APP_BASE_URL`                                                  | Yes           | `http://127.0.0.1:5173`                                            | Used to build password-reset links                                                        |
-| `JWT_ACCESS_SECRET`                                             | Yes           | 32+ random characters                                              | Signs 15-minute access tokens                                                             |
-| `JWT_REFRESH_SECRET`                                            | Yes           | 32+ random characters, different from the access secret            | Signs 7-day refresh tokens                                                                |
-| `SCHOOL_TIMEZONE`                                               | No            | `Asia/Kolkata`                                                     | School time zone (also given to the client at build time)                                 |
-| `BCRYPT_COST`                                                   | No            | `12` (allowed 10–15)                                               | Password hashing cost                                                                     |
-| `LOGIN_RATE_LIMIT`                                              | No            | `20`                                                               | Sign-in attempts per address per 15 minutes (the browser-test server raises it)           |
-| `GRADE_SCALE`                                                   | No            | `A1:91,A2:81,B1:71,B2:61,C1:51,C2:41,D:33,E:0`                     | Grade bands as `Label:minimum%`; must include a 0 band                                    |
-| `RESULT_PASS_PERCENT`                                           | No            | `33`                                                               | Pass percentage for subject and overall results                                           |
-| `RESULT_ABSENT_POLICY`                                          | No            | `exclude`                                                          | `exclude` leaves absent assessments out of totals; `zero` counts them as 0                |
-| `DEMO_SEED_PASSWORD`                                            | For seed only | 12+ characters, max 72 bytes                                       | Password for all demo accounts                                                            |
-| `ATTENDANCE_LATE_COUNTS_PRESENT`                                | No            | `true`                                                             | Late counts as attended                                                                   |
-| `ATTENDANCE_LEAVE_POLICY`                                       | No            | `exclude`                                                          | `exclude` leaves Leave out of the total; `absent` counts it as absent                     |
-| `ATTENDANCE_LOW_THRESHOLD`                                      | No            | `75`                                                               | Low-attendance warning below this percentage                                              |
-| `ATTENDANCE_LOW_MIN_DAYS`                                       | No            | `5`                                                                | Counted days in a month before a low-attendance notice is queued                          |
-| `ATTENDANCE_NOTIFY`                                             | No            | `true`                                                             | Queue absence and low-attendance notices (delivered from Phase 09)                        |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | No            | —                                                                  | Password-reset email. Without `SMTP_HOST` and `MAIL_FROM`, forgot-password returns `503`. |
-| `TOKEN_ENCRYPTION_KEY`, `GOOGLE_*`, `GEMINI_*`, `NVIDIA_*`      | Not yet       | —                                                                  | Reserved for Phases 09–10                                                                 |
+| Variable                                                         | Required      | Default / example                                                  | Purpose                                                                          |
+| ---------------------------------------------------------------- | ------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| `NODE_ENV`                                                       | No            | `development`                                                      | `development`, `test` or `production`                                            |
+| `PORT`                                                           | No            | `4000`                                                             | API port (the Vite proxy reads it too)                                           |
+| `MONGODB_URI`                                                    | Yes           | `mongodb://127.0.0.1:27018/one_step_ahead_demo?replicaSet=osa-dev` | Must point to a replica set                                                      |
+| `CLIENT_ORIGIN`                                                  | Yes           | `http://127.0.0.1:5173`                                            | The only origin allowed by CORS and CSRF checks                                  |
+| `APP_BASE_URL`                                                   | Yes           | `http://127.0.0.1:5173`                                            | Used to build password-reset links                                               |
+| `JWT_ACCESS_SECRET`                                              | Yes           | 32+ random characters                                              | Signs 15-minute access tokens                                                    |
+| `JWT_REFRESH_SECRET`                                             | Yes           | 32+ random characters, different from the access secret            | Signs 7-day refresh tokens                                                       |
+| `SCHOOL_TIMEZONE`                                                | No            | `Asia/Kolkata`                                                     | School time zone (also given to the client at build time)                        |
+| `BCRYPT_COST`                                                    | No            | `12` (allowed 10–15)                                               | Password hashing cost                                                            |
+| `LOGIN_RATE_LIMIT`                                               | No            | `20`                                                               | Sign-in attempts per address per 15 minutes (the browser-test server raises it)  |
+| `GRADE_SCALE`                                                    | No            | `A1:91,A2:81,B1:71,B2:61,C1:51,C2:41,D:33,E:0`                     | Grade bands as `Label:minimum%`; must include a 0 band                           |
+| `RESULT_PASS_PERCENT`                                            | No            | `33`                                                               | Pass percentage for subject and overall results                                  |
+| `RESULT_ABSENT_POLICY`                                           | No            | `exclude`                                                          | `exclude` leaves absent assessments out of totals; `zero` counts them as 0       |
+| `DEMO_SEED_PASSWORD`                                             | For seed only | 12+ characters, max 72 bytes                                       | Password for all demo accounts                                                   |
+| `ATTENDANCE_LATE_COUNTS_PRESENT`                                 | No            | `true`                                                             | Late counts as attended                                                          |
+| `ATTENDANCE_LEAVE_POLICY`                                        | No            | `exclude`                                                          | `exclude` leaves Leave out of the total; `absent` counts it as absent            |
+| `ATTENDANCE_LOW_THRESHOLD`                                       | No            | `75`                                                               | Low-attendance warning below this percentage                                     |
+| `ATTENDANCE_LOW_MIN_DAYS`                                        | No            | `5`                                                                | Counted days in a month before a low-attendance notice is queued                 |
+| `ATTENDANCE_NOTIFY`                                              | No            | `true`                                                             | Queue absence and low-attendance notices (delivered from Phase 09)               |
+| `SMTP_*`, `EMAIL_*`, `*_REMINDER_HOURS`, `REMINDER_SCAN_MINUTES` | No            | see [Email (Gmail SMTP)](#email-gmail-smtp)                        | Email notifications. Off by default; without them forgot-password returns `503`. |
+| `TOKEN_ENCRYPTION_KEY`, `GOOGLE_*`, `GEMINI_*`, `NVIDIA_*`       | Not yet       | —                                                                  | Reserved for Phases 09–10                                                        |
 
 In production, `CLIENT_ORIGIN` and `APP_BASE_URL` must use `https://`. The client bundle receives only the school time zone, never secrets.
+
+## Email (Gmail SMTP)
+
+Email uses Nodemailer with a **free personal Gmail account**. No paid service, Google Workspace or billing account is needed.
+
+**1. Create an App Password.** Gmail won't accept your normal password over SMTP.
+
+1. Sign in to the Gmail account the school will send from, and open <https://myaccount.google.com/security>.
+2. Under "How you sign in to Google", turn on **2-Step Verification** and finish the setup.
+3. Open <https://myaccount.google.com/apppasswords> (or search "App passwords" in your Google Account).
+4. Enter a name such as `One Step Ahead` and choose **Create**. Copy the 16-character password. You can paste it with or without the spaces.
+5. If App Passwords aren't offered, 2-Step Verification is off, or the account is managed by an organisation that blocks them.
+
+**2. Add these to the root `.env`.** Never commit this file.
+
+```env
+SMTP_ENABLED=true
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_SECURE=true
+SMTP_USER=your.school.account@gmail.com
+SMTP_PASS=your16charapppassword
+SMTP_FROM_NAME=One Step Ahead
+SMTP_FROM_EMAIL=your.school.account@gmail.com
+```
+
+**3. Send one test email** to an address you control (never a student or parent):
+
+```powershell
+# In .env: SMTP_TEST_RECIPIENT=an inbox you own
+npm.cmd run email:test
+```
+
+The script first logs in to Gmail without sending, then sends one message and reports whether Gmail **accepted** it. Gmail accepting a message doesn't prove it reached the inbox, so check the inbox and spam folder.
+
+| Variable                                                                 | Default                         | Purpose                                                                                       |
+| ------------------------------------------------------------------------ | ------------------------------- | --------------------------------------------------------------------------------------------- |
+| `SMTP_ENABLED`                                                           | `false`                         | Turns email on                                                                                |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`                                  | `smtp.gmail.com`, `465`, `true` | Port 587 with `SMTP_SECURE=false` uses STARTTLS                                               |
+| `SMTP_USER`, `SMTP_PASS`                                                 | —                               | Gmail address and App Password                                                                |
+| `SMTP_FROM_NAME`, `SMTP_FROM_EMAIL`                                      | `One Step Ahead`, —             | Sender. Use the same Gmail address. The older `MAIL_FROM` still works.                        |
+| `SMTP_TEST_RECIPIENT`                                                    | —                               | Only for `npm run email:test`                                                                 |
+| `EMAIL_DAILY_LIMIT`                                                      | `400`                           | Application limit: recipients per rolling 24 hours, tracked in MongoDB                        |
+| `EMAIL_SECURITY_RESERVE`                                                 | `20`                            | Part of the limit kept free for password-reset email                                          |
+| `EMAIL_MAX_ATTEMPTS`, `EMAIL_RETRY_BASE_SECONDS`                         | `5`, `60`                       | Retries for temporary failures: 1, 2, 4… minutes (with jitter, capped at 6 hours)             |
+| `EMAIL_WORKER`                                                           | `true`                          | Runs the queue inside the API. Set `false` and run `npm run email:worker` for its own process |
+| `EMAIL_WORKER_INTERVAL_SECONDS`, `EMAIL_BATCH_SIZE`, `EMAIL_SEND_GAP_MS` | `30`, `10`, `1500`              | How often the queue runs, emails per run, and the pause between emails                        |
+| `SESSION_REMINDER_HOURS`, `HOMEWORK_REMINDER_HOURS`                      | `24`, `24`                      | Reminder lead time (`0` turns it off)                                                         |
+| `REMINDER_SCAN_MINUTES`                                                  | `15`                            | How often reminders are looked for                                                            |
+
+**How delivery works**
+
+- Saving comes first. A teacher's change and its notification job (`outboxJobs`) are written in one transaction; the worker sends email later. A Gmail problem never stops anyone creating sessions, setting homework, taking attendance or publishing results.
+- The worker turns each event into one email per recipient in `emailDeliveries`. Each email has an idempotency key, so nobody gets the same email twice. Recipients are the class's active students and their linked parents only, filtered by each person's preferences. Everyone gets their own email; addresses are never shared.
+- States: `pending`, `processing`, `retrying`, `accepted`, `failed` and `skipped`. `accepted` means Gmail's server took the message, **not** that it reached the inbox; Gmail SMTP doesn't report inbox delivery, so there's no "delivered" state. `failed` means a permanent error or no retries left. `skipped` means the preference was off, email was disabled, or the address is a reserved demo one such as `@example.invalid`.
+- Gmail rate limits (such as `550 5.4.5` daily limit or `421 4.7.0`) pause all sending for 1 to 6 hours. A rejected password (`535 5.7.8`) pauses it for 30 minutes. Emails stay queued while sending is paused.
+- The 400-recipient limit is a precaution; Gmail may still refuse mail before it. Don't create extra Gmail accounts to get around Gmail's limits.
+- A weekly repeating class sends one email for the whole series. A reminder is skipped if families were already told about that class or homework within the reminder window.
+- Password-reset email goes out straight away, and its link is never stored.
+- Without email settings the app works normally. Notifications are logged as `skipped`, the profile says email is unavailable, and teachers are told when an important message wasn't emailed. Teachers can check sender status, quota and counts at `GET /api/v1/email/status`.
+- Delivery logs are kept for 180 days.
 
 ## npm scripts
 
 Run from the project root. Inside the folders, `server` has `npm start`, `npm run dev` and `npm run seed`, and `client` has `npm run dev` and `npm run build`.
 
-| Command                    | What it does                                                   |
-| -------------------------- | -------------------------------------------------------------- |
-| `npm start`                | **Server**: API on port 4000, plus first-run setup (see above) |
-| `npm run dev`              | **Client**: web app on port 5173                               |
-| `npm run dev:server`       | Server that restarts automatically when you edit server code   |
-| `npm run dev:all`          | Server and client together in one terminal                     |
-| `npm run seed`             | Loads the demo school by hand (normally automatic)             |
-| `npm run db:dev`           | Runs only the local database (normally automatic)              |
-| `npm run build`            | Builds the client into `client/dist/`                          |
-| `npm run lint`             | ESLint, with zero warnings allowed                             |
-| `npm run format`           | Formats the code with Prettier                                 |
-| `npm test`                 | Unit and component tests (Vitest)                              |
-| `npm run test:integration` | API tests against a temporary real MongoDB replica set         |
-| `npm run test:e2e`         | Browser tests with Playwright                                  |
+| Command                    | What it does                                                        |
+| -------------------------- | ------------------------------------------------------------------- |
+| `npm start`                | **Server**: API on port 4000, plus first-run setup (see above)      |
+| `npm run dev`              | **Client**: web app on port 5173                                    |
+| `npm run dev:server`       | Server that restarts automatically when you edit server code        |
+| `npm run dev:all`          | Server and client together in one terminal                          |
+| `npm run seed`             | Loads the demo school by hand (normally automatic)                  |
+| `npm run db:dev`           | Runs only the local database (normally automatic)                   |
+| `npm run build`            | Builds the client into `client/dist/`                               |
+| `npm run lint`             | ESLint, with zero warnings allowed                                  |
+| `npm run format`           | Formats the code with Prettier                                      |
+| `npm test`                 | Unit and component tests (Vitest)                                   |
+| `npm run test:integration` | API tests against a temporary real MongoDB replica set              |
+| `npm run test:e2e`         | Browser tests with Playwright                                       |
+| `npm run email:test`       | Checks the Gmail login and sends one email to `SMTP_TEST_RECIPIENT` |
+| `npm run email:worker`     | Runs the email queue as its own process                             |
 
 ## Testing
 
@@ -232,7 +299,7 @@ npm.cmd run test:e2e
 
 - Integration and browser tests start their **own temporary** replica sets. They never touch your development data in `.local/mongo`.
 - Browser tests seed a throwaway demo school with a random password. They need ports **4319** and **5189** free.
-- Latest results (Phase 08): lint clean, 62 unit/component tests, 88 integration tests and 29 browser tests, all passing. Details are in the [test report](docs/TEST_REPORT.md).
+- Latest results (Phase 09 email): lint clean, 79 unit/component tests, 106 integration tests and 29 browser tests, all passing. Automated email tests use a mocked SMTP transport. Details are in the [test report](docs/TEST_REPORT.md).
 
 Before committing, run `npm run format` and `npm run lint`.
 
@@ -269,31 +336,33 @@ docs/                   API, decisions, test report, deployment, phase tracker, 
 
 All endpoints are under `/api/v1`. During development, Vite forwards `/api` from port 5173 to the API.
 
-| Method           | Path                                                                                                | Who                                                    |
-| ---------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| GET              | `/health`, `/ready`                                                                                 | Public                                                 |
-| POST             | `/auth/login`, `/auth/refresh`, `/auth/logout`                                                      | Public / current session                               |
-| POST             | `/auth/forgot-password`, `/auth/reset-password`                                                     | Public (rate-limited)                                  |
-| GET              | `/auth/me`                                                                                          | Signed in                                              |
-| GET, PATCH       | `/profile`                                                                                          | Signed in                                              |
-| GET              | `/dashboard`                                                                                        | Signed in (role-scoped)                                |
-| GET              | `/subjects`                                                                                         | Signed in                                              |
-| GET              | `/children`                                                                                         | Parent                                                 |
-| GET              | `/students/:id`                                                                                     | Student (self), parent (linked child)                  |
-| GET              | `/classes/:id/subjects/:code`                                                                       | Teacher (own assignment)                               |
-| GET              | `/sessions?from=&to=[&studentId=]`, `/sessions/:id`                                                 | Signed in (role-scoped)                                |
-| POST             | `/sessions`, `/sessions/:id/cancel`                                                                 | Teacher (own class and subject)                        |
-| PATCH            | `/sessions/:id`                                                                                     | Teacher (own class and subject)                        |
-| GET              | `/attendance/roster?classId=&date=` or `?sessionId=`                                                | Teacher (own class / own session)                      |
-| PUT              | `/attendance/roster`                                                                                | Teacher (own class / own session)                      |
-| GET              | `/attendance/summary?from=&to=[&studentId=]`                                                        | Student (self), parent (linked child)                  |
-| GET              | `/attendance/class-summary?classId=&from=&to=`                                                      | Teacher (own class)                                    |
-| GET              | `/homework[?status=&studentId=]`, `/homework/:id`                                                   | Signed in (role-scoped)                                |
-| POST, PATCH      | `/homework`, `/homework/:id`, `/homework/:id/remove`                                                | Teacher (own class and subject)                        |
-| PUT              | `/homework/:id/progress`                                                                            | Student (own progress)                                 |
-| GET, POST        | `/assessments`, `/assessments/:id`                                                                  | Teacher (own class and subject)                        |
-| PATCH, PUT, POST | `/assessments/:id`, `/assessments/:id/marks`, `/assessments/:id/publish`, `/assessments/:id/delete` | Teacher (own class and subject)                        |
-| GET              | `/results[?studentId=]`, `/results/report[?studentId=]`                                             | Student (self), parent (linked child) — published only |
+| Method           | Path                                                                                                | Who                                                     |
+| ---------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| GET              | `/health`, `/ready`                                                                                 | Public                                                  |
+| POST             | `/auth/login`, `/auth/refresh`, `/auth/logout`                                                      | Public / current session                                |
+| POST             | `/auth/forgot-password`, `/auth/reset-password`                                                     | Public (rate-limited)                                   |
+| GET              | `/auth/me`                                                                                          | Signed in                                               |
+| GET, PATCH       | `/profile`                                                                                          | Signed in                                               |
+| GET              | `/dashboard`                                                                                        | Signed in (role-scoped)                                 |
+| GET              | `/subjects`                                                                                         | Signed in                                               |
+| GET              | `/children`                                                                                         | Parent                                                  |
+| GET              | `/students/:id`                                                                                     | Student (self), parent (linked child)                   |
+| GET              | `/classes/:id/subjects/:code`                                                                       | Teacher (own assignment)                                |
+| GET              | `/sessions?from=&to=[&studentId=]`, `/sessions/:id`                                                 | Signed in (role-scoped)                                 |
+| POST             | `/sessions`, `/sessions/:id/cancel`                                                                 | Teacher (own class and subject)                         |
+| PATCH            | `/sessions/:id`                                                                                     | Teacher (own class and subject)                         |
+| GET              | `/attendance/roster?classId=&date=` or `?sessionId=`                                                | Teacher (own class / own session)                       |
+| PUT              | `/attendance/roster`                                                                                | Teacher (own class / own session)                       |
+| GET              | `/attendance/summary?from=&to=[&studentId=]`                                                        | Student (self), parent (linked child)                   |
+| GET              | `/attendance/class-summary?classId=&from=&to=`                                                      | Teacher (own class)                                     |
+| GET              | `/homework[?status=&studentId=]`, `/homework/:id`                                                   | Signed in (role-scoped)                                 |
+| POST, PATCH      | `/homework`, `/homework/:id`, `/homework/:id/remove`                                                | Teacher (own class and subject)                         |
+| PUT              | `/homework/:id/progress`                                                                            | Student (own progress)                                  |
+| GET, POST        | `/assessments`, `/assessments/:id`                                                                  | Teacher (own class and subject)                         |
+| PATCH, PUT, POST | `/assessments/:id`, `/assessments/:id/marks`, `/assessments/:id/publish`, `/assessments/:id/delete` | Teacher (own class and subject)                         |
+| GET              | `/results[?studentId=]`, `/results/report[?studentId=]`                                             | Student (self), parent (linked child) — published only  |
+| GET, POST        | `/announcements`                                                                                    | GET: role-scoped; POST: teacher (own class and subject) |
+| GET              | `/email/status`                                                                                     | Teacher (counts and quota only, no addresses)           |
 
 Request and response shapes, error codes and permissions are in [docs/API.md](docs/API.md).
 
@@ -319,7 +388,9 @@ Request and response shapes, error codes and permissions are in [docs/API.md](do
 | `npm.ps1 cannot be loaded because running scripts is disabled`   | Use `npm.cmd` instead of `npm` in PowerShell.                                                                                                                                               |
 | `Port 5173 is already in use` or `Unable to listen on port 4000` | The app is already running in another terminal. Stop that copy first (Ctrl+C).                                                                                                              |
 | Playwright: `Executable doesn't exist`                           | Set `$env:PLAYWRIGHT_CHANNEL = "chrome"`, or run `npx.cmd playwright install chromium`.                                                                                                     |
-| Forgot password shows an error                                   | Expected without SMTP settings (the API returns `503`). Add the `SMTP_*` and `MAIL_FROM` values to enable reset emails.                                                                     |
+| Forgot password shows an error                                   | Expected without email settings (the API returns `503`). See [Email (Gmail SMTP)](#email-gmail-smtp).                                                                                       |
+| `Gmail SMTP login failed (EAUTH 535 5.7.8)`                      | Gmail rejected the login. Use an App Password (not the normal password), check `SMTP_USER`, and make sure 2-Step Verification is still on.                                                  |
+| Emails stay `retrying` after `gmail_rate_limited`                | Gmail is throttling the account. Sending resumes automatically. Lower `EMAIL_DAILY_LIMIT` if it keeps happening.                                                                            |
 
 ## More documentation
 

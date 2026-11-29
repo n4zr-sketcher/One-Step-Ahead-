@@ -111,6 +111,7 @@ export function accountService(config, sendReset) {
       .then(() =>
         sendReset({
           to: user.email,
+          userId: user._id,
           link: config.APP_BASE_URL + "/reset-password#" + token,
         }),
       )

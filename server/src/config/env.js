@@ -11,6 +11,10 @@ const origin = z.url({ protocol: /^https?$/ }).refine((v) => {
   }
 });
 const flag = z.enum(["true", "false"]).transform((v) => v === "true");
+const optionalEmail = z
+  .union([z.literal(""), z.string().trim().toLowerCase().pipe(z.email())])
+  .optional()
+  .transform((v) => v || undefined);
 
 // "Label:minimum%" pairs, e.g. "A:80,B:60,C:40,D:0". Demo default only; the
 // school's real scale belongs in .env. Returns null when the text is invalid.
@@ -54,13 +58,60 @@ const schema = z
     CLIENT_ORIGIN: origin,
     JWT_ACCESS_SECRET: z.string().min(32),
     JWT_REFRESH_SECRET: z.string().min(32),
-    SMTP_HOST: z.string().optional(),
+    // Email (Gmail SMTP with an App Password). Off unless SMTP_ENABLED=true.
+    SMTP_ENABLED: flag.default(false),
+    SMTP_HOST: z
+      .string()
+      .trim()
+      .optional()
+      .transform((v) => v || "smtp.gmail.com"),
     SMTP_PORT: z
-      .union([z.literal(""), z.coerce.number().int().min(1).max(65535)])
-      .optional(),
-    SMTP_USER: z.string().optional(),
-    SMTP_PASS: z.string().optional(),
-    MAIL_FROM: z.union([z.literal(""), z.email()]).optional(),
+      .union([z.literal("").transform(() => 465), z.coerce.number().int()])
+      .pipe(z.number().int().min(1).max(65535))
+      .default(465),
+    SMTP_SECURE: z.union([z.literal(""), flag]).optional(),
+    SMTP_USER: z.string().trim().optional(),
+    // Google shows App Passwords in groups of four; spaces are removed.
+    SMTP_PASS: z
+      .string()
+      .optional()
+      .transform((v) => v?.replace(/\s+/g, "") || undefined),
+    SMTP_FROM_NAME: z
+      .string()
+      .trim()
+      .max(60)
+      .regex(/^[^<>"\r\n]*$/)
+      .default("One Step Ahead"),
+    SMTP_FROM_EMAIL: optionalEmail,
+    // Earlier name for the sender address; still read when SMTP_FROM_EMAIL is blank.
+    MAIL_FROM: optionalEmail,
+    // Only used by `npm run email:test`. Never a real student or parent.
+    SMTP_TEST_RECIPIENT: optionalEmail,
+    // Recipients per rolling 24 hours (application safety limit, not Gmail's).
+    EMAIL_DAILY_LIMIT: z.coerce.number().int().min(1).max(2000).default(400),
+    // Part of the daily limit kept free for password-reset email.
+    EMAIL_SECURITY_RESERVE: z.coerce.number().int().min(0).max(200).default(20),
+    EMAIL_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(10).default(5),
+    EMAIL_RETRY_BASE_SECONDS: z.coerce
+      .number()
+      .int()
+      .min(5)
+      .max(3600)
+      .default(60),
+    EMAIL_WORKER: flag.default(true),
+    EMAIL_WORKER_INTERVAL_SECONDS: z.coerce
+      .number()
+      .int()
+      .min(5)
+      .max(3600)
+      .default(30),
+    EMAIL_BATCH_SIZE: z.coerce.number().int().min(1).max(50).default(10),
+    // Pause between messages so Gmail doesn't see a burst.
+    EMAIL_SEND_GAP_MS: z.coerce.number().int().min(0).max(60000).default(1500),
+    // Reminder lead times in hours (0 turns the reminder off).
+    SESSION_REMINDER_HOURS: z.coerce.number().min(0).max(168).default(24),
+    HOMEWORK_REMINDER_HOURS: z.coerce.number().min(0).max(168).default(24),
+    REMINDER_SCAN_MINUTES: z.coerce.number().int().min(1).max(1440).default(15),
     APP_BASE_URL: origin,
     SCHOOL_TIMEZONE: z
       .string()

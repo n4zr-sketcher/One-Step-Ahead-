@@ -1,5 +1,19 @@
 # Decisions
 
+## Phase 09 (email)
+
+- Free personal Gmail over SMTP (Nodemailer, port 465, App Password). No paid provider, Workspace or extra accounts. Email is off unless `SMTP_ENABLED=true`; missing settings never stop the API.
+- The existing outbox is the source of events. The worker leases jobs, turns each into one `emailDeliveries` row per recipient (idempotency key = job key + user), and marks the job `done`, or `superseded` when a newer version of the record has its own job. Content comes from the record's current state at that point.
+- Each recipient gets their own message (no shared To/BCC), so addresses never leak and quota counts recipients.
+- `accepted` is the strongest state: Gmail SMTP acceptance is not inbox delivery, so there is no "delivered" state.
+- Rolling 24-hour application limit (default 400) is counted from `emailQuota` rows inside a transaction that bumps a lock document, so parallel workers can't overshoot. 20 are reserved for password reset.
+- Auth failures and Gmail rate limits pause the whole sender (`mailerState`) and keep emails queued; network and 4xx errors retry with exponential backoff; other 5xx fail permanently.
+- Emails carry no marks and no other family's data. Results emails only say results are ready. Absence emails name only the child.
+- Weekly series send one email. Reminders skip records changed within the reminder window (families were just told). Topic-only session edits don't email; reschedules do.
+- Password-reset email is sent immediately through the same service; its delivery row stores no body, so the reset link never sits in the database.
+- Reserved demo domains (`.invalid`, `.test`, `example.com`…) are skipped, so the seeded school can never spend Gmail quota.
+- Announcements are class-level (one class and subject, audience students/parents/both). Only those marked important are emailed.
+
 ## Phase 08
 
 - Two collections: `assessments` and `marks` (unique assessment + student). A marks row is the teacher's draft; no row means "not entered". Absent (`absent: true`, no score), zero (`score: 0`) and not entered are distinct everywhere, including totals.

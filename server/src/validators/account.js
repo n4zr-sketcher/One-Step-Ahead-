@@ -16,6 +16,16 @@ export const profileEdit = z
     name: z.string().trim().min(1).max(80).optional(),
     emailUpdates: z.boolean().optional(),
     inAppUpdates: z.boolean().optional(),
+    emailPreferences: z
+      .strictObject({
+        sessions: z.boolean().optional(),
+        homework: z.boolean().optional(),
+        attendance: z.boolean().optional(),
+        results: z.boolean().optional(),
+        messages: z.boolean().optional(),
+      })
+      .refine((v) => Object.keys(v).length > 0)
+      .optional(),
   })
   .refine((v) => Object.keys(v).length > 0);
 export const objectId = z.string().regex(/^[a-f\d]{24}$/i);

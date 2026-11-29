@@ -1,6 +1,13 @@
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
-import { TextField, Button, Alert } from "@mui/material";
+import {
+  TextField,
+  Button,
+  Alert,
+  FormControlLabel,
+  FormGroup,
+  Switch,
+} from "@mui/material";
 import { choices, useAppearance } from "../theme/Appearance.jsx";
 import { ChoiceField } from "../components/Controls.jsx";
 import { api } from "../services/api.js";
@@ -41,6 +48,119 @@ function AppearanceSection({ notify }) {
       helper="System follows your device's light or dark appearance."
       fullWidth
     />
+  );
+}
+
+const topics = [
+  [
+    "sessions",
+    "Classes and sessions",
+    "New, moved and cancelled classes, and reminders",
+  ],
+  ["homework", "Homework", "New or changed homework, and due-date reminders"],
+  ["attendance", "Attendance alerts", "Absences and low-attendance warnings"],
+  ["results", "Examination results", "When results are published or corrected"],
+  ["messages", "Teacher messages", "Messages your teacher marks as important"],
+];
+const deliveryNotice = {
+  disabled:
+    "The school has not turned on email yet. Your choices are saved for when it does.",
+  unavailable:
+    "School email is unavailable at the moment. Your choices are saved.",
+};
+
+export function EmailSettings({ notify }) {
+  const [data, setData] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    let live = true;
+    api
+      .get("/profile")
+      .then((res) => live && setData(res.data.profile))
+      .catch(() => live && setFailed(true));
+    return () => {
+      live = false;
+    };
+  }, []);
+  async function save(change, message) {
+    setSaving(true);
+    try {
+      const res = await api.patch("/profile", change);
+      setData(res.data.profile);
+      notify({ message });
+    } catch {
+      notify({ message: "Email settings were not saved. Try again." });
+    } finally {
+      setSaving(false);
+    }
+  }
+  if (failed)
+    return <Alert severity="error">Email settings could not be loaded.</Alert>;
+  if (!data) return <p role="status">Loading email settings…</p>;
+  if (data.role === "teacher")
+    return (
+      <p className="muted-line">
+        Teachers receive only security email, such as password reset links.
+      </p>
+    );
+  const on = data.emailUpdates !== false;
+  return (
+    <>
+      {deliveryNotice[data.emailDelivery] && (
+        <Alert severity="info" sx={{ mb: 2 }}>
+          {deliveryNotice[data.emailDelivery]}
+        </Alert>
+      )}
+      <FormControlLabel
+        control={
+          <Switch
+            checked={on}
+            disabled={saving}
+            onChange={(e) =>
+              save(
+                { emailUpdates: e.target.checked },
+                e.target.checked
+                  ? "Email notifications on."
+                  : "Email notifications off.",
+              )
+            }
+          />
+        }
+        label="Send me email notifications"
+      />
+      <FormGroup sx={{ pl: 2, mt: 1 }} aria-label="Email topics">
+        {topics.map(([key, label, hint]) => (
+          <FormControlLabel
+            key={key}
+            sx={{ alignItems: "flex-start", mb: 1 }}
+            control={
+              <Switch
+                size="small"
+                checked={on && data.emailPreferences?.[key] !== false}
+                disabled={saving || !on}
+                onChange={(e) =>
+                  save(
+                    { emailPreferences: { [key]: e.target.checked } },
+                    label + (e.target.checked ? " email on." : " email off."),
+                  )
+                }
+              />
+            }
+            label={
+              <span>
+                {label}
+                <br />
+                <small className="muted-line">{hint}</small>
+              </span>
+            }
+          />
+        ))}
+      </FormGroup>
+      <p className="muted-line" style={{ marginBottom: 0 }}>
+        Password reset and other security email is always sent.
+      </p>
+    </>
   );
 }
 
@@ -115,6 +235,10 @@ function AuthenticatedProfile({ notify }) {
             Save name
           </Button>
         </form>
+      </section>
+      <section className="panel settings-panel" style={{ marginTop: 20 }}>
+        <h2>Email notifications</h2>
+        <EmailSettings notify={notify} />
       </section>
       <section className="panel settings-panel" style={{ marginTop: 20 }}>
         <h2>Display preferences</h2>

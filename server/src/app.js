@@ -9,12 +9,22 @@ import { attendanceRoutes } from "./routes/attendance.js";
 import { homeworkRoutes } from "./routes/homework.js";
 import { resultsRoutes } from "./routes/results.js";
 import { accountService } from "./services/accounts.js";
-import { resetMailer } from "./adapters/resetMail.js";
+import { messageRoutes } from "./routes/messages.js";
+import { createEmailService } from "./services/email.js";
 import { HttpError } from "./utils/http.js";
 
-export function createApp(config, { sendReset = resetMailer(config) } = {}) {
+/**
+ * `email` is the shared email service (tests inject one with a mock transport).
+ * Password-reset email needs a ready email service; otherwise forgot-password
+ * answers 503.
+ */
+export function createApp(config, { email = createEmailService(config) } = {}) {
   const app = express();
+  const sendReset = email.available
+    ? (args) => email.sendPasswordReset(args)
+    : null;
   const accounts = accountService(config, sendReset);
+  app.locals.email = email;
   app.disable("x-powered-by");
   app.use(helmet());
   app.use(
@@ -37,6 +47,7 @@ export function createApp(config, { sendReset = resetMailer(config) } = {}) {
     attendanceRoutes(config, accounts),
     homeworkRoutes(config, accounts),
     resultsRoutes(config, accounts),
+    messageRoutes(config, accounts, email),
     accountRoutes(config, accounts),
   );
   app.use((_req, res) => res.status(404).json({ error: "not_found" }));

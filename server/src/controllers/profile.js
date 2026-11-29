@@ -6,11 +6,16 @@ import {
   authorizedAssignment,
 } from "../services/profile.js";
 import { validate, profileEdit, objectId } from "../validators/account.js";
+const delivery = (req) => req.app.locals.email?.state();
 export const readProfile = async (req, res) =>
-  res.json({ profile: await profile(req.account) });
+  res.json({ profile: await profile(req.account, delivery(req)) });
 export const saveProfile = async (req, res) =>
   res.json({
-    profile: await editProfile(req.account, validate(profileEdit, req.body)),
+    profile: await editProfile(
+      req.account,
+      validate(profileEdit, req.body),
+      delivery(req),
+    ),
   });
 export const listChildren = async (req, res) =>
   res.json({ children: await children(req.account) });

@@ -1,7 +1,8 @@
 import { User, Student, Teacher, Parent } from "../models/school.js";
 import { AuthSession } from "../models/security.js";
 export const activeUser = { active: { $ne: false } };
-export const accountFields = "_id name email role emailUpdates inAppUpdates";
+export const accountFields =
+  "_id name email role emailUpdates emailPreferences inAppUpdates";
 export function accountById(id) {
   return User.findOne({ _id: id, ...activeUser }).select(accountFields);
 }
