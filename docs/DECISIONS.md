@@ -1,5 +1,16 @@
 # Decisions
 
+## Phase 08
+
+- Two collections: `assessments` and `marks` (unique assessment + student). A marks row is the teacher's draft; no row means "not entered". Absent (`absent: true`, no score), zero (`score: 0`) and not entered are distinct everywhere, including totals.
+- Publishing copies the assessment details and every student's mark into `assessments.published` (a snapshot with its own version). Students and parents are served only from that snapshot — their query loads only `subjectCode` and `published`, so draft fields are never read. Draft edits after publishing set `unpublishedChanges` and stay hidden until the teacher publishes again. A republish audits exactly what changed (fields and per-student before/after) and queues `results.corrected`; the first publish queues `results.published` (delivery in Phase 09).
+- Publishing requires a mark or Absent for every student on the roster (`422 marks_incomplete` with the count). There is no unpublish; corrections are republished. Only never-published assessments can be deleted.
+- Scores must be between 0 and the maximum, with at most two decimals. Maximum marks are whole numbers from 1 to 1000; pass marks can't exceed the maximum, and the maximum can't drop below an entered score. Class and subject can't change after creation.
+- Results arithmetic: assessment % = score ÷ maximum; subject and overall % = Σ earned ÷ Σ maximum (weighted by maximum marks, so a 100-mark exam counts five times a 20-mark test), rounded to one decimal for display only. Absent assessments are left out by default (`RESULT_ABSENT_POLICY=exclude`) or counted as zero (`zero`). Pass: subject/overall % ≥ `RESULT_PASS_PERCENT` (demo 33); assessment: score ≥ its pass marks. Grade: first `GRADE_SCALE` band at or below the percentage. These are demo defaults, not an official school policy, and are explained to families in plain language on the page and report card.
+- The report card is a printable page of published results; "Print or save as PDF" uses the browser's print dialog, and print styles show only the card. It's scoped like results (own record or verified child); teachers get 403.
+- The trend chart is a single series (each published assessment's percentage, in date order) with a labelled pass-mark line, 2px line and 8px ringed markers, a crosshair tooltip on hover and arrow-key reading on focus. Its colours were checked with the dataviz palette validator against each theme's paper surface: the light theme's brand blue passes, the dark theme's `#9fc5ff` failed (too light, too little chroma) so the chart uses `#4f97f2` in dark mode. The subject tables are the chart's table view.
+- Marks entry is assessment-level versioned: saving marks or details bumps the version, and stale saves return `409 version_conflict`.
+
 ## Phase 07
 
 - Homework is two collections: `homeworks` (what the teacher set) and `homeworkProgress` (one row per student, unique on homework + student). A student's change updates only their row, so it can never affect another student. Progress rows are created for the class roster when homework is set; a student who joins later has no row and is treated as "to do" until they act, when their row is created.

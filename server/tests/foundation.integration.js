@@ -74,8 +74,13 @@ test("foundation on an isolated MongoDB replica set", async (t) => {
           ),
         );
       const first = await snapshot();
+      // Pass only plain settings back as environment variables; parsed
+      // structures such as GRADE_SCALE aren't text and would not round-trip.
+      const plain = Object.fromEntries(
+        Object.entries(config).filter(([, v]) => typeof v !== "object"),
+      );
       await promisify(execFile)(process.execPath, ["server/src/seeds/run.js"], {
-        env: { ...process.env, ...config, DEMO_SEED_PASSWORD: password },
+        env: { ...process.env, ...plain, DEMO_SEED_PASSWORD: password },
       });
       assert.deepEqual(await snapshot(), first);
       assert.deepEqual(

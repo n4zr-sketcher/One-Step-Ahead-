@@ -2,28 +2,30 @@
 
 ## Current State (29 November 2026)
 
-**Active Phase**: 08 — Marks, publication and results (not started; awaiting review of Phase 07)
+**Active Phase**: 09 — Messages, notifications, Google and email integrations (not started; awaiting review of Phase 08)
 
 **Last Agent**: Claude Code (Claude Opus 5.5), 29 November 2026
 
-## Phase 07 — completed
+## Phase 08 — completed
 
 Server:
 
-- `server/src/models/homework.js` — `Homework` (`homeworks`) and `HomeworkProgress` (`homeworkProgress`, unique homework + student)
-- `server/src/{repositories,services,controllers,routes,validators}/homework.js`
-- Dashboard adds `homeworkDue` for students and parents' children
-- Outbox job types added: `homework.created`, `homework.updated`, `homework.removed`, `homework.progress`
-- New setting `LOGIN_RATE_LIMIT` (default 20); `e2e/start.js` sets 500
-- `npm run test:integration` runs two files at a time
+- `server/src/models/results.js` — `Assessment` (`assessments`, with `published` snapshot) and `Mark` (`marks`)
+- `server/src/utils/results.js` — arithmetic (`assessmentResult`, `weightedTotal`, `gradeFor`)
+- `server/src/services/assessments.js` (teacher) and `server/src/services/results.js` (families, published snapshots only)
+- `server/src/{repositories,controllers,routes,validators}/results.js`
+- Config: `GRADE_SCALE`, `RESULT_PASS_PERCENT`, `RESULT_ABSENT_POLICY` (parsed in `config/env.js`)
+- Outbox job types added: `results.published`, `results.corrected`; dashboard adds `recentResults`
 
 Client:
 
-- `client/src/features/Homework.jsx` (teacher list/detail/remove; student and parent list with filters)
-- `client/src/features/homework/{HomeworkForm,parts}.jsx`; dashboard "homework to do" panel
+- `client/src/features/Results.jsx` (teacher assessment list) and `client/src/features/results/{AssessmentForm,MarksSheet,LearnerResults,SubjectTable,ReportCard,TrendChart,parts}.jsx`
+- Print styles in `theme/base.css` (`body.printing-report`)
 
-Tests: `server/tests/homework.integration.js`, `client/tests/homework.test.jsx`, `e2e/homework.spec.js`, plus a rate-limit test in `server/tests/auth.integration.js`.
-Results: lint 0, unit 52/52, integration 76/76 (twice), e2e 26/26 (twice, Chrome channel), build OK.
+Tests: `server/tests/results.test.js`, `server/tests/results.integration.js`, `client/tests/results.test.jsx`, `e2e/results.spec.js`.
+Results: lint 0, unit 62/62, integration 88/88 (twice), e2e 29/29 (twice, Chrome channel), build OK.
+
+Outbox jobs now waiting for the Phase 09 worker: `session.*`, `attendance.absent`, `attendance.low`, `homework.*`, `results.published`, `results.corrected`.
 
 ## Known notes
 
@@ -50,10 +52,11 @@ cd client; npm run dev    # Terminal 2
 
 First-run setup lives in `server/src/config/localDev.js` (development only).
 
-## Next Actions (Phase 08 — Marks & Results)
+## Next Actions (Phase 09 — Messaging & Integrations)
 
-1. Models: `assessments` (class, subject, category, name, date, max marks, pass marks, draft/published, published snapshot) and `marks` (unique assessment + student; score, absent, or not entered — absent and unentered are not zero)
-2. Teacher roster entry with score bounds, save draft, explicit publish; corrections keep the previous published snapshot visible until republished; audit every change
-3. Students and parents see only published results: per-subject marks, weighted total (sum earned ÷ sum maximum), configurable grade and pass rules (no hard-coded official policy), history and trend
-4. Report-card export (e.g. printable page/PDF) scoped to the student or verified child
-5. Tests: bounds, absent vs zero vs unentered, weighted calculation, no draft leak, publish/correction flow, export access, cross-class and cross-family scope
+1. Messages: teacher chooses authorized recipients (own classes' students/parents), preview and explicit Send; read state and history; no open chat
+2. Notifications collection + inbox (bell): deep links, read/unread, deduplication; built from outbox jobs
+3. Outbox worker (separate process): leases, retries with backoff, stale-job suppression, redacted errors; in-app delivery first
+4. SMTP adapter for email (mock in tests; real smoke test only with approved credentials — currently blocked)
+5. Google OAuth (Calendar for students/parents, Tasks for students): encrypted refresh tokens, one mapped event/task, update/cancel same IDs, Tasks polling; mock adapters in tests, real-account smoke tests only with approved test accounts
+6. Profile: email/in-app preferences already exist; add Google connect/disconnect and status

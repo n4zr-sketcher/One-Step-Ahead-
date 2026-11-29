@@ -8,6 +8,7 @@ import {
 import { assignments, children, profile } from "./profile.js";
 import { upcoming, visibleFilter } from "./sessions.js";
 import { homeworkDue } from "./homework.js";
+import { recentResults } from "./results.js";
 import { HttpError } from "../utils/http.js";
 
 const subjectOrder = Object.keys(subjects);
@@ -88,6 +89,7 @@ async function learnerView(students, now) {
         now,
       ),
       homeworkDue: await homeworkDue(s, now),
+      recentResults: await recentResults(s),
     })),
   );
 }

@@ -143,3 +143,32 @@ Homework object: `{id, schoolClass, subjectCode, subjectName, teacher, title, de
 | 422    | `invalid_input`                                    | Schema failure, unknown subject, bad id, extra fields or query parameters                                 |
 
 The dashboard adds `homeworkDue` (up to five unfinished items, soonest first, including overdue from the last 30 days) on `student` and on each parent's child.
+
+## Phase 08 marks and results
+
+| Method | Path                                          | Auth                                     | Description                                                                                                                              |
+| ------ | --------------------------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/api/v1/assessments[?classId=&subjectCode=]` | Teacher                                  | Own classes and subjects, newest first, with `entered` and `students` counts.                                                            |
+| POST   | `/api/v1/assessments`                         | Teacher + CSRF                           | Body `{classId, subjectCode, category, name, date, maxMarks, passMarks}`. Returns `201 {assessment}` (draft, with the roster).           |
+| GET    | `/api/v1/assessments/:id`                     | Teacher                                  | `{assessment}` with `students:[{id, name, score, absent, entered}]` and `summary:{students, entered, absent, average, highest, passed}`. |
+| PATCH  | `/api/v1/assessments/:id`                     | Teacher + CSRF                           | Body `{version, category?, name?, date?, maxMarks?, passMarks?}`.                                                                        |
+| PUT    | `/api/v1/assessments/:id/marks`               | Teacher + CSRF                           | Body `{version, entries:[{studentId, score                                                                                               | null, absent}]}`. `score: null, absent: false` clears back to not entered. |
+| POST   | `/api/v1/assessments/:id/publish`             | Teacher + CSRF                           | Body `{version}`. First publish or correction; requires every student entered.                                                           |
+| POST   | `/api/v1/assessments/:id/delete`              | Teacher + CSRF                           | Body `{version}`. Never-published drafts only. Returns `{id, deleted: true}`.                                                            |
+| GET    | `/api/v1/results[?studentId=]`                | Student (self) / parent (verified child) | Published results only. Returns `{results}`.                                                                                             |
+| GET    | `/api/v1/results/report[?studentId=]`         | Student / parent                         | Same data plus `generatedAt`, for the printable report card. Returns `{report}`.                                                         |
+
+Assessment (teacher): `{id, schoolClass, subjectCode, subjectName, category, categoryLabel, name, date, maxMarks, passMarks, version, status: "draft"|"published", unpublishedChanges, published:{version, at}|null}`.
+
+Results: `{student, policy:{passPercent, absent, gradeScale}, subjects:[{code, name, total, assessments:[{id, name, category, categoryLabel, date, maxMarks, passMarks, publishedAt, status: "scored"|"absent"|"not_entered", score, percentage, grade, passed}]}], overall:{earned, maximum, counted, percentage, grade, passed, allSubjectsPassed}, trend:[{id, date, name, subjectCode, percentage}]}`. Totals: `{earned, maximum, counted, percentage, grade, passed}`.
+
+| Status | `error`                                                         | When                                                                                                                       |
+| ------ | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| 403    | `forbidden`                                                     | Students/parents on assessment routes; teachers on results routes                                                          |
+| 404    | `not_found`                                                     | Assessment, assignment or child outside scope                                                                              |
+| 409    | `version_conflict` / `nothing_to_publish` / `already_published` | Stale save / no changes since last publish / deleting a published assessment                                               |
+| 422    | `marks_incomplete` (with `missing`)                             | Publishing before every student has a mark or Absent                                                                       |
+| 422    | `score_out_of_range` / `invalid_pass_marks` / `unknown_student` | Score above maximum (or maximum below a score) / pass above maximum / student not in class                                 |
+| 422    | `invalid_input`                                                 | Schema failure, absent with a score, more than two decimals, unknown category or subject, extra fields or query parameters |
+
+The dashboard adds `recentResults` (latest three published marks) on `student` and on each parent's child.

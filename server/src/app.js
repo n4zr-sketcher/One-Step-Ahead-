@@ -7,6 +7,7 @@ import { accountRoutes } from "./routes/accounts.js";
 import { sessionRoutes } from "./routes/sessions.js";
 import { attendanceRoutes } from "./routes/attendance.js";
 import { homeworkRoutes } from "./routes/homework.js";
+import { resultsRoutes } from "./routes/results.js";
 import { accountService } from "./services/accounts.js";
 import { resetMailer } from "./adapters/resetMail.js";
 import { HttpError } from "./utils/http.js";
@@ -35,6 +36,7 @@ export function createApp(config, { sendReset = resetMailer(config) } = {}) {
     sessionRoutes(config, accounts),
     attendanceRoutes(config, accounts),
     homeworkRoutes(config, accounts),
+    resultsRoutes(config, accounts),
     accountRoutes(config, accounts),
   );
   app.use((_req, res) => res.status(404).json({ error: "not_found" }));

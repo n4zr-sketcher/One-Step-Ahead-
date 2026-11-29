@@ -43,9 +43,16 @@
   progress; derived overdue and late completion; parent read-only; completion counts; dashboard
   "homework to do". 13 integration, 5 component and 3 browser tests (incl. axe).
 
+- **Phase 08 — Marks & Results**: `assessments` (with a frozen published snapshot) and `marks`
+  (unique assessment + student; absent, zero and not entered kept distinct). Teacher create/edit,
+  bounded draft marks entry, explicit publish (all students entered), corrections hidden until
+  republished, delete never-published drafts, audit of every change, `results.published` /
+  `results.corrected` outbox jobs. Families see published snapshots only: weighted subject and
+  overall totals, configurable grades and pass rules, trend chart, printable report card.
+  4 unit, 11 integration, 6 component and 3 browser tests (incl. axe).
+
 ## Pending
 
-- Phase 08 — Marks & Results
 - Phase 09 — Messaging & Integrations
 - Phase 10 — AI Assistant
 - Phase 11 — Animations & Skeleton Loaders

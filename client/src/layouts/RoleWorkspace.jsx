@@ -16,6 +16,7 @@ import { Profile } from "../features/Profile.jsx";
 import { Sessions } from "../features/Sessions.jsx";
 import { Attendance } from "../features/Attendance.jsx";
 import { Homework } from "../features/Homework.jsx";
+import { Results } from "../features/Results.jsx";
 import { logout as logoutAction } from "../app/store.js";
 
 function SectionLink({ entry, to, compact = false, onClick }) {
@@ -148,6 +149,8 @@ export default function RoleWorkspace({
             />
           ) : section === "sessions" && authenticated ? (
             <Sessions role={role} notify={setNotice} />
+          ) : section === "results" && authenticated ? (
+            <Results role={role} notify={setNotice} />
           ) : section === "homework" && authenticated ? (
             <Homework role={role} notify={setNotice} />
           ) : section === "attendance" && authenticated ? (

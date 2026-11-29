@@ -18,6 +18,33 @@ import {
 import { SessionCard } from "./sessions/parts.jsx";
 import { HomeworkCard } from "./homework/parts.jsx";
 
+/** Latest published marks (drafts never reach this list). */
+function RecentResults({ items = [], heading }) {
+  if (!items.length) return null;
+  return (
+    <section className="panel" aria-labelledby="recent-results">
+      <h2 id="recent-results">{heading}</h2>
+      <ul className="roster-list">
+        {items.map((r) => (
+          <li key={r.id} className="roster-row">
+            <div className="roster-name">
+              <strong>{r.name}</strong>
+              <span className="muted-line">{r.subjectName}</span>
+            </div>
+            <span className="result-figure">
+              {r.absent
+                ? "Absent"
+                : r.score === null
+                  ? "Not entered"
+                  : r.score + " / " + r.maxMarks + " (" + r.percentage + "%)"}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /** Unfinished homework, soonest first (today-first for young students). */
 function HomeworkDue({ items = [], heading }) {
   return (
@@ -161,6 +188,10 @@ function StudentDashboard({ data }) {
     <>
       <HomeworkDue items={data.student.homeworkDue} heading="Homework to do" />
       <NextClasses sessions={data.student.upcomingSessions} />
+      <RecentResults
+        items={data.student.recentResults}
+        heading="Latest results"
+      />
       <LearnerPanel learner={data.student} heading="My subjects" />
     </>
   );
@@ -186,6 +217,10 @@ function ParentDashboard({ data }) {
       <NextClasses
         sessions={child.upcomingSessions}
         heading={child.name + "'s next classes"}
+      />
+      <RecentResults
+        items={child.recentResults}
+        heading={child.name + "'s latest results"}
       />
       <LearnerPanel learner={child} heading={child.name + "'s subjects"} />
     </>
