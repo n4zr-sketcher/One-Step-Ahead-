@@ -13,6 +13,8 @@ import { messageRoutes } from "./routes/messages.js";
 import { createEmailService } from "./services/email.js";
 import { googleRoutes } from "./routes/google.js";
 import { googleService } from "./services/google.js";
+import { aiRoutes } from "./routes/ai.js";
+import { aiService } from "./services/ai.js";
 import { HttpError } from "./utils/http.js";
 
 /**
@@ -25,6 +27,7 @@ export function createApp(
   {
     google = googleService(config),
     email = createEmailService(config, { jobHooks: [google.enqueueForJob] }),
+    ai = aiService(config),
   } = {},
 ) {
   const app = express();
@@ -57,6 +60,7 @@ export function createApp(
     resultsRoutes(config, accounts),
     messageRoutes(config, accounts, email),
     googleRoutes(config, accounts, google),
+    aiRoutes(config, accounts, ai),
     accountRoutes(config, accounts),
   );
   app.use((_req, res) => res.status(404).json({ error: "not_found" }));

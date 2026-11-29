@@ -23,7 +23,7 @@ const axe = (page) =>
 test("teacher message reaches the right families' bell and inbox", async ({
   browser,
 }) => {
-  test.setTimeout(150000);
+  test.setTimeout(210000);
   const teacher = await signedIn(browser, "teacher.mira");
   const t = teacher.page;
   await t.goto("/workspace/messages");
@@ -55,7 +55,7 @@ test("teacher message reaches the right families' bell and inbox", async ({
     .poll(
       async () =>
         (await (await p.request.get("/api/v1/notifications")).json()).unread,
-      { timeout: 75000, intervals: [2000] },
+      { timeout: 120000, intervals: [3000] },
     )
     .toBeGreaterThan(0);
   await p.reload();

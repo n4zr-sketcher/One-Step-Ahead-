@@ -26,6 +26,9 @@ const env = {
   GOOGLE_CLIENT_SECRET: "e2e-not-a-secret",
   GOOGLE_REDIRECT_URI: "http://127.0.0.1:4319/api/v1/google/callback",
   TOKEN_ENCRYPTION_KEY: randomBytes(32).toString("base64"),
+  // Browser tests never call a real AI provider.
+  GEMINI_API_KEY: "",
+  NVIDIA_API_KEY: "",
 };
 // Seed asynchronously: a blocking spawnSync would stop this process from
 // draining the in-process replica's output, which can stall mongod.

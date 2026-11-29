@@ -2,9 +2,19 @@
 
 ## Current State (29 November 2026)
 
-**Active Phase**: 09 — Messages, notifications, Google and email integrations (built; waiting on the real-account Google sign-in smoke test)
+**Active Phase**: 10 — Authorized AI assistance (built; real-provider smoke tests need keys). Phase 09's real-account Google consent is still outstanding.
 
 **Last Agent**: Claude Code (Claude Opus 5.5), 29 November 2026
+
+## Phase 10 — AI assistant
+
+- `adapters/ai.js` (Gemini and NVIDIA over fetch, `AiError`, `stripThinking`), `services/aiContext.js` (authorized, minimized records via existing services), `services/ai.js` (prompts, fence, citations, quota, timeouts, error mapping, rewrite), `models/ai.js` (`aiUsage`), `repositories/ai.js`, `validators/ai.js`, `controllers/ai.js`, `routes/ai.js`
+- Config: `GEMINI_API_KEY`, `GEMINI_MODEL`, `NVIDIA_API_KEY`, `NVIDIA_MODEL`, `NVIDIA_BASE_URL`, `AI_TIMEOUT_MS`, `AI_DAILY_LIMIT`, `AI_RATE_LIMIT`, `AI_MAX_OUTPUT_TOKENS`
+- Client: `features/Assistant.jsx` (also exports `useAiStatus`), Improve with AI in `features/Messages.jsx`
+- Tests: `server/tests/ai.test.js`, `server/tests/ai.integration.js`, `client/tests/assistant.test.jsx`, `e2e/assistant.spec.js`
+- `scripts/replica.js` deletes temporary test databases after stopping
+
+**To close Phase 10:** put a Gemini key and model (and an NVIDIA key and model) in `.env`, restart `npm.cmd start`, then as `student.anu` ask "What do I need to do?" and a homework question, and as `teacher.mira` summarize 8A MAT and use Improve with AI. Check that answers cite real records and invent nothing. Record the results in TEST_REPORT.
 
 ## Phase 09 — Google Calendar and Tasks
 
@@ -16,7 +26,7 @@
 - `e2e/start.js` uses a fake Google client so tests never reach Google
 - Tests: `server/tests/google.test.js`, `server/tests/google.integration.js` + `fakeGoogle.js`, `client/tests/google.test.jsx`, `e2e/google.spec.js`. Results: lint 0, unit 94/94, integration 125/125, e2e 36/36 (twice), build OK; `npm run google:check` passed against Google.
 
-**Real-account smoke test (to do, with an approved Google test account):**
+**Real-account smoke test (outstanding; everything up to Google's consent page was checked in the running app on 29 November):**
 
 1. In Google Cloud → Google Auth Platform → Audience, add the test Google account under Test users. Calendar and Tasks APIs must be enabled.
 2. `npm.cmd start` (API on port 4000, matching `GOOGLE_REDIRECT_URI`) and `npm.cmd run dev`.

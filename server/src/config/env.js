@@ -11,6 +11,18 @@ const origin = z.url({ protocol: /^https?$/ }).refine((v) => {
   }
 });
 const flag = z.enum(["true", "false"]).transform((v) => v === "true");
+const optionalText = z
+  .string()
+  .trim()
+  .optional()
+  .transform((v) => v || undefined);
+// e.g. "gemini-2.5-flash" or "nvidia/llama-3.3-nemotron-super-49b-v1".
+const modelId = z
+  .string()
+  .trim()
+  .regex(/^[A-Za-z0-9._\-/:]*$/)
+  .optional()
+  .transform((v) => v || undefined);
 const optionalEmail = z
   .union([z.literal(""), z.string().trim().toLowerCase().pipe(z.email())])
   .optional()
@@ -151,6 +163,25 @@ const schema = z
       .min(1)
       .max(366)
       .default(90),
+    // AI assistant (Phase 10). A provider is on when its key and model are set.
+    GEMINI_API_KEY: optionalText,
+    GEMINI_MODEL: modelId,
+    NVIDIA_API_KEY: optionalText,
+    NVIDIA_MODEL: modelId,
+    NVIDIA_BASE_URL: z
+      .url({ protocol: /^https$/ })
+      .default("https://integrate.api.nvidia.com/v1"),
+    AI_TIMEOUT_MS: z.coerce.number().int().min(2000).max(120000).default(20000),
+    // Assistant requests per address per minute (burst limit).
+    AI_RATE_LIMIT: z.coerce.number().int().min(1).max(10000).default(10),
+    // Assistant requests per person per day (school time zone).
+    AI_DAILY_LIMIT: z.coerce.number().int().min(1).max(1000).default(40),
+    AI_MAX_OUTPUT_TOKENS: z.coerce
+      .number()
+      .int()
+      .min(64)
+      .max(4096)
+      .default(700),
     SESSION_REMINDER_HOURS: z.coerce.number().min(0).max(168).default(24),
     HOMEWORK_REMINDER_HOURS: z.coerce.number().min(0).max(168).default(24),
     REMINDER_SCAN_MINUTES: z.coerce.number().int().min(1).max(1440).default(15),

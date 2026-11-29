@@ -204,3 +204,18 @@ Students and parents only (teachers get 403). When Google isn't configured, stat
 | GET    | `/api/v1/google/callback?state&code      | error`                                                                                                                                                                                                                                                                  | Path taken from `GOOGLE_REDIRECT_URI`. Always answers 303 to `/workspace/profile?google=<result>`: `connected`, `denied`, `no_access` (Calendar and Tasks unticked), `expired` (unknown, used or older than 10 minutes), `invalid` (cookie or user mismatch), `signed_out`, `failed`, `unavailable`. |
 | POST   | `/api/v1/integrations/google/resync`     | Re-sends everything, including items deleted in Google. 404 `not_connected`; 409 `reconnect_required`.                                                                                                                                                                  |
 | POST   | `/api/v1/integrations/google/disconnect` | Deletes the app's calendar and task list in Google, revokes access, removes the stored connection. Harmless when not connected.                                                                                                                                         |
+
+## AI assistant (Phase 10)
+
+Teachers and students only (parents 403). Writes need the CSRF headers. Burst limit `AI_RATE_LIMIT` per minute; daily per-person limit `AI_DAILY_LIMIT`.
+
+| Method | Path                   | Body                                                                       | Response                                                                                 |
+| ------ | ---------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| GET    | `/api/v1/ai/status`    | —                                                                          | `{ai: {available, providers: [{id, label, model}], dailyLimit, usedToday}}` (never keys) |
+| POST   | `/api/v1/ai/chat`      | `{provider: "gemini"\|"nvidia", message (1–1000), classId?, subjectCode?}` | `{result: {answer, sources: [{ref, label, link, type}], provider, model, recordsUsed}}`  |
+| POST   | `/api/v1/ai/summarize` | `{provider, classId?, subjectCode?}`                                       | same as chat                                                                             |
+| POST   | `/api/v1/ai/rewrite`   | `{provider, draft (1–2000)}` — teachers only                               | `{result: {draft, provider, model}}`; nothing is saved or sent                           |
+
+Teachers must give `classId` and `subjectCode` for one of their own assignments (another class or subject → 404; missing → 422). Students must not send them (422).
+
+Errors: 503 `ai_unavailable` (no provider configured); 422 `unknown_provider` (not configured), `ai_blocked` (provider safety block) or `invalid_input`; 429 `ai_quota` with `dailyLimit`; 504 `ai_timeout`; 503 `ai_busy` (provider rate limit); 502 `ai_provider_error`. Provider errors include `{provider, alternatives}` so the client can offer the other model. Failed requests don't count towards the daily limit.

@@ -14,6 +14,7 @@ The app is built in 12 phases. Phases 01–08 are complete. See the [phase track
 - [Environment variables](#environment-variables)
 - [Email (Gmail SMTP)](#email-gmail-smtp)
 - [Google Calendar and Tasks](#google-calendar-and-tasks)
+- [AI assistant](#ai-assistant)
 - [npm scripts](#npm-scripts)
 - [Testing](#testing)
 - [Project structure](#project-structure)
@@ -24,18 +25,19 @@ The app is built in 12 phases. Phases 01–08 are complete. See the [phase track
 
 ## What works today
 
-| Phase | Area                                                                                                                             | Status  |
-| ----- | -------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| 01    | Workspace, MongoDB replica set, health and readiness checks, synthetic school seed                                               | Done    |
-| 02    | Branding, light/dark/system theme, responsive role navigation (sidebar, bottom bar, More)                                        | Done    |
-| 03    | Sign in, sign out, session refresh, forgot/reset password, role and record access, profile                                       | Done    |
-| 04    | Role dashboards and subject catalogue                                                                                            | Done    |
-| 05    | Classes and sessions: schedule, weekly repeats, conflicts, reschedule, cancel, calendar views                                    | Done    |
-| 06    | Attendance: daily and per-session registers, corrections with audit, summaries, percentages                                      | Done    |
-| 07    | Homework: set, edit, remove, link to a class; each student's own progress; overdue                                               | Done    |
-| 08    | Marks & results: draft marks, explicit publish, corrections, weighted totals, grades, trend, report card                         | Done    |
-| 09    | Email (Gmail SMTP, verified), teacher messages, notification bell, Google Calendar and Tasks (real-account sign-in test pending) | Built   |
-| 10–12 | AI, polish, QA                                                                                                                   | Pending |
+| Phase | Area                                                                                                                                   | Status  |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| 01    | Workspace, MongoDB replica set, health and readiness checks, synthetic school seed                                                     | Done    |
+| 02    | Branding, light/dark/system theme, responsive role navigation (sidebar, bottom bar, More)                                              | Done    |
+| 03    | Sign in, sign out, session refresh, forgot/reset password, role and record access, profile                                             | Done    |
+| 04    | Role dashboards and subject catalogue                                                                                                  | Done    |
+| 05    | Classes and sessions: schedule, weekly repeats, conflicts, reschedule, cancel, calendar views                                          | Done    |
+| 06    | Attendance: daily and per-session registers, corrections with audit, summaries, percentages                                            | Done    |
+| 07    | Homework: set, edit, remove, link to a class; each student's own progress; overdue                                                     | Done    |
+| 08    | Marks & results: draft marks, explicit publish, corrections, weighted totals, grades, trend, report card                               | Done    |
+| 09    | Email (Gmail SMTP, verified), teacher messages, notification bell, Google Calendar and Tasks (real-account sign-in test pending)       | Built   |
+| 10    | AI assistant: Gemini and NVIDIA Nemotron adapters, authorized summaries and questions, Improve with AI (real-provider tests need keys) | Built   |
+| 11–12 | Polish, QA                                                                                                                             | Pending |
 
 After signing in, each role's **Overview** shows real data from MongoDB:
 
@@ -74,6 +76,8 @@ Each Overview also lists the next five classes.
 **Email notifications** (free personal Gmail SMTP, see [Email (Gmail SMTP)](#email-gmail-smtp)): new, moved and cancelled classes; class reminders; new and changed homework; homework due-soon reminders (only to students who haven't finished, and their parents); absences; low-attendance warnings; results published and published marks corrected (no marks in the email); important teacher messages; password reset. Students and parents choose topics under **Profile → Notifications**. Password-reset email is always sent.
 
 **Google Calendar and Tasks** (optional, see [Google Calendar and Tasks](#google-calendar-and-tasks)): in Profile, students and parents can connect their own Google account (separate from school sign-in). Classes then appear in a "One Step Ahead" calendar, and moves and cancellations update the same event. Students also get each homework as a task in a "One Step Ahead" task list; ticking it done in Google Tasks or in the app updates both. Parents get Calendar only, and nothing about marks or attendance is shared.
+
+**AI Assistant** (optional, see [AI assistant](#ai-assistant)): students ask about their own homework, deadlines, classes and teacher messages; teachers summarize one of their classes and can use **Improve with AI** for a message draft they then review and send themselves.
 
 **Notification bell**: the same events also appear in each student's and parent's in-app inbox (the bell in the top bar, with an unread count). Opening one marks it read and goes to the right page; **Mark all as read** clears the count. It works even when email is off, and can be turned off in Profile. Each person sees only their own notifications.
 
@@ -305,6 +309,39 @@ GOOGLE_REDIRECT_URI=http://127.0.0.1:4000/api/v1/google/callback
 - **Failures:** Google problems (rate limits, outages) are retried with backoff, and the app keeps working without Google.
 - **Privacy:** calendar entries never include marks, attendance, email addresses or children's names.
 
+## AI assistant
+
+Teachers and students get an **AI Assistant** page. Parents don't have one in this version. It works with **Gemini** and/or **NVIDIA Nemotron**. Each person can choose the model when both are set up.
+
+| Who     | What they can do                                                                                                                                                    |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Student | "What do I need to do?" summary, or questions about their own homework, deadlines, upcoming classes and teacher messages                                            |
+| Teacher | Summary of one of their own classes (homework completion, overdue work, classes, attendance totals) and questions about it; **Improve with AI** in the message form |
+
+**Set up** (keys stay on the server, never in the web app):
+
+```env
+# Google AI Studio (aistudio.google.com/apikey)
+GEMINI_API_KEY=...
+GEMINI_MODEL=gemini-2.5-flash
+# NVIDIA (build.nvidia.com): optional second provider
+NVIDIA_API_KEY=...
+NVIDIA_MODEL=nvidia/llama-3.3-nemotron-super-49b-v1
+```
+
+Use any model ID your account can access; the examples above may change. A provider is on when both its key and model are set. Restart `npm.cmd start` after editing `.env`.
+
+**Safeguards**
+
+- **Authorized data only:** before each request the server collects only records the person may already see, through the same checks as the rest of the app. Students get their own homework, the next two weeks of classes and recent teacher messages. Teachers get one of their own class–subject pairs, as totals. No student names, email addresses or database IDs are sent to the AI provider.
+- **Prompt injection:** school records are sent as data inside a fence they can't close, and the AI is told never to follow instructions found inside them. It has no tools, so it can't change records or send anything.
+- **No invented records:** answers cite the records they use (for example `[H1]`), and each citation becomes a link to that page. Citations of records that weren't provided are removed.
+- **Improve with AI:** produces a suggested wording only. The teacher chooses **Use this wording** or **Keep mine**, and nothing is sent until they press **Send message**.
+- **Limits:** a request is stopped after `AI_TIMEOUT_MS` (default 20 seconds). Each person gets `AI_DAILY_LIMIT` requests a day (default 40); failed requests aren't counted. There's also a short burst limit (`AI_RATE_LIMIT`, 10 a minute).
+- **When it fails:** a timeout or provider error is explained, with **Try again** and, if the other model is set up, **Try** _other model_ (fallback only when the user asks).
+- **Privacy:** prompts and answers are not stored; only usage counts are audited. Without keys, the page says the assistant isn't set up and everything else works as usual.
+- **Before real data:** use the synthetic demo school until the school has approved sending its data to an external AI provider. On free tiers, providers may use prompts to improve their services.
+
 ## npm scripts
 
 Run from the project root. Inside the folders, `server` has `npm start`, `npm run dev` and `npm run seed`, and `client` has `npm run dev` and `npm run build`.
@@ -344,7 +381,7 @@ npm.cmd run test:e2e
 
 - Integration and browser tests start their **own temporary** replica sets. They never touch your development data in `.local/mongo`.
 - Browser tests seed a throwaway demo school with a random password. They need ports **4319** and **5189** free.
-- Latest results (Phase 09 Google): lint clean, 94 unit/component tests, 125 integration tests and 36 browser tests, all passing. Email and Google tests use a mocked SMTP transport and a fake Google. Details are in the [test report](docs/TEST_REPORT.md).
+- Latest results (Phase 10): lint clean, 108 unit/component tests, 135 integration tests and 39 browser tests, all passing. Email, Google and AI tests use a mocked SMTP transport, a fake Google and fake AI providers. Details are in the [test report](docs/TEST_REPORT.md).
 
 Before committing, run `npm run format` and `npm run lint`.
 
@@ -411,6 +448,7 @@ All endpoints are under `/api/v1`. During development, Vite forwards `/api` from
 | GET, POST        | `/notifications[?status=unread]`, `/notifications/:id/read`, `/notifications/read-all`              | Signed in (own notifications only)                      |
 | GET, POST        | `/integrations/google/status`, `/authorize`, `/disconnect`, `/resync`                               | Student, parent (own connection)                        |
 | GET              | `/google/callback` (Google redirects here)                                                          | One-time state + browser cookie                         |
+| GET, POST        | `/ai/status`, `/ai/chat`, `/ai/summarize`, `/ai/rewrite`                                            | Teacher, student (own data; rewrite: teacher)           |
 
 Request and response shapes, error codes and permissions are in [docs/API.md](docs/API.md).
 
@@ -438,6 +476,8 @@ Request and response shapes, error codes and permissions are in [docs/API.md](do
 | Playwright: `Executable doesn't exist`                           | Set `$env:PLAYWRIGHT_CHANNEL = "chrome"`, or run `npx.cmd playwright install chromium`.                                                                                                     |
 | Forgot password shows an error                                   | Expected without email settings (the API returns `503`). See [Email (Gmail SMTP)](#email-gmail-smtp).                                                                                       |
 | Google: `Error 400: redirect_uri_mismatch`                       | `GOOGLE_REDIRECT_URI` must match the URI in Google Cloud → Clients exactly (including `http://127.0.0.1:4000`).                                                                             |
+| AI Assistant says "not set up yet"                               | Set `GEMINI_API_KEY` and `GEMINI_MODEL` (and/or the NVIDIA pair) in `.env`, then restart `npm.cmd start`.                                                                                   |
+| Tests fail with `available disk space ... less than required`    | Old temporary test databases filled the disk. Close test runs, then in PowerShell: `Remove-Item "$env:TEMP\mongo-mem-*" -Recurse -Force`.                                                   |
 | Google: "Access blocked: app has not completed verification"     | Add the Google account under Google Auth Platform → Audience → Test users.                                                                                                                  |
 | Profile says "Reconnect needed"                                  | Google stopped accepting the saved access (revoked, password change, or the 7-day limit for apps in Testing). Choose Reconnect.                                                             |
 | `Gmail SMTP login failed (EAUTH 535 5.7.8)`                      | Gmail rejected the login. Use an App Password (not the normal password), check `SMTP_USER`, and make sure 2-Step Verification is still on.                                                  |

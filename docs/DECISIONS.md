@@ -1,5 +1,22 @@
 # Decisions
 
+## Phase 10 (AI assistant)
+
+- Two adapters over plain HTTPS (`fetch`, no SDK): Gemini `generateContent` with the key in the `x-goog-api-key` header (never the URL), and NVIDIA's OpenAI-compatible `/chat/completions` with a Bearer key. Model IDs come from `.env` (no built-in defaults, because model names change). `<think>` blocks from reasoning models are removed.
+- Retrieval goes only through the existing services (`listHomework`, `listSessions`, `listAnnouncements`, `classSummary`, `authorizedAssignment`), so the AI sees exactly what the person could open in the app. Students: own homework (with their status), the next 14 days of classes and the last 30 days of teacher messages. Teachers: one own class–subject, with homework completion as counts and attendance as class totals. No names, emails or IDs are sent, and long texts are clipped.
+- Records go to the model as JSON inside `<school_records>`, with `<` escaped so text can't close the fence. The system prompt says records are data, not instructions. The model has no tools.
+- Answers cite refs (H homework, S class, M message, A attendance). Unknown refs are removed and known ones become source links. Temperature 0.2.
+- Improve with AI returns a suggestion only. No announcement or outbox job is created; the teacher picks the wording and still sends through the normal preview and Send.
+- Quota is per person per school day in `aiUsage` (atomic conditional upsert). Failed calls are given back. Timeouts use `AbortSignal.timeout`.
+- Fallback is explicit: errors return `alternatives` and the UI offers "Try <other model>"; the server never silently switches provider.
+- Only usage is audited (`ai.chat` / `ai.summarize` / `ai.rewrite` with the provider); prompts and answers are not stored.
+- Parents get no assistant (403), matching the confirmed initial navigation.
+
+## Test infrastructure (29 November)
+
+- `scripts/replica.js` now deletes a throwaway replica's `%TEMP%\mongo-mem-*` folder after stopping it, retrying for up to about 15 seconds. On Windows the library's own clean-up often ran while mongod still held the files, and 68 leftover folders (about 13.7 GB) had filled the disk. Persistent replicas (`db:dev`) are never touched. Playwright force-kills its test server on Windows, so one folder per browser run can remain; README shows how to remove them.
+- Browser tests force `SMTP_ENABLED=false`, a fake Google client and empty AI keys, whatever the developer's `.env` holds.
+
 ## Phase 09 (Google Calendar and Tasks)
 
 - Official per-API client libraries (`google-auth-library`, `@googleapis/calendar`, `@googleapis/tasks`) instead of the full `googleapis` bundle: same project and API, a fraction of the size.

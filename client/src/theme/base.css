@@ -1365,3 +1365,9 @@ div.session-card {
 .google-facts dd {
   margin: 0;
 }
+.assistant-sources {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 4px;
+}

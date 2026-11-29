@@ -75,9 +75,14 @@
   `npm run google:check`. 8 unit, 18 integration, 4 component and 4 browser tests.
   Real-account sign-in test pending.
 
+- **Phase 10 — AI assistant**: Gemini and NVIDIA Nemotron adapters (server-only keys, configurable
+  models), authorized minimized retrieval through existing services, fenced untrusted records,
+  cited sources, student questions and summaries, teacher class summaries, Improve with AI
+  (suggestion only, explicit Send), timeouts, per-person daily quota, explicit fallback, usage audit.
+  10 unit, 10 integration, 4 component and 3 browser tests. Real-provider smoke tests need keys.
+
 ## Pending
 
 - Phase 09 — remaining: real-account Google sign-in smoke test
-- Phase 10 — AI Assistant
 - Phase 11 — Animations & Skeleton Loaders
 - Phase 12 — QA & Deployment

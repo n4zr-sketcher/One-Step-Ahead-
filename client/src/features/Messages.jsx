@@ -14,6 +14,7 @@ import {
 import { Mail, Plus } from "lucide-react";
 import { ChoiceField, EmptyState } from "../components/Controls.jsx";
 import { api } from "../services/api.js";
+import { useAiStatus } from "./Assistant.jsx";
 
 const audienceLabel = {
   everyone: "Students and parents",
@@ -66,6 +67,70 @@ const blank = {
   audience: "everyone",
   important: false,
 };
+
+/** "Improve with AI": a suggested wording the teacher may use or ignore. */
+function ImproveWithAi({ body, onUse }) {
+  const { ai } = useAiStatus();
+  const [busy, setBusy] = useState(false);
+  const [suggestion, setSuggestion] = useState(null);
+  const [problem, setProblem] = useState("");
+  if (!ai?.available) return null;
+  async function improve() {
+    setBusy(true);
+    setProblem("");
+    setSuggestion(null);
+    try {
+      const { data } = await api.post(
+        "/ai/rewrite",
+        { provider: ai.providers[0].id, draft: body.trim() },
+        { timeout: 60000 },
+      );
+      setSuggestion(data.result.draft);
+    } catch (error) {
+      setProblem(
+        error.response?.data?.error === "ai_quota"
+          ? "You've used all of today's AI requests."
+          : "The assistant couldn't suggest wording right now.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div style={{ display: "grid", gap: 8 }}>
+      <Button
+        variant="outlined"
+        onClick={improve}
+        disabled={busy || !body.trim()}
+        sx={{ justifySelf: "start" }}
+      >
+        {busy ? "Improving…" : "Improve with AI"}
+      </Button>
+      {problem && <Alert severity="warning">{problem}</Alert>}
+      {suggestion && (
+        <div className="panel" role="region" aria-label="Suggested wording">
+          <p className="muted-line" style={{ marginTop: 0 }}>
+            Suggested wording. Check it before using; nothing is sent until you
+            press Send message.
+          </p>
+          <p style={{ whiteSpace: "pre-line" }}>{suggestion}</p>
+          <div style={{ display: "flex", gap: 8 }}>
+            <Button
+              variant="contained"
+              onClick={() => {
+                onUse(suggestion);
+                setSuggestion(null);
+              }}
+            >
+              Use this wording
+            </Button>
+            <Button onClick={() => setSuggestion(null)}>Keep mine</Button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 function Compose({ open, assignments, onClose, onSent, notify }) {
   const [values, setValues] = useState(blank);
@@ -190,6 +255,7 @@ function Compose({ open, assignments, onClose, onSent, notify }) {
               minRows={4}
               fullWidth
             />
+            <ImproveWithAi body={values.body} onUse={set("body")} />
             <FormControlLabel
               control={
                 <Checkbox

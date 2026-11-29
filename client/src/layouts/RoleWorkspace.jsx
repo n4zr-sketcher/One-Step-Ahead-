@@ -18,6 +18,7 @@ import { Attendance } from "../features/Attendance.jsx";
 import { Homework } from "../features/Homework.jsx";
 import { Results } from "../features/Results.jsx";
 import { Messages } from "../features/Messages.jsx";
+import { Assistant } from "../features/Assistant.jsx";
 import { Notifications, useUnreadCount } from "../features/Notifications.jsx";
 import { logout as logoutAction } from "../app/store.js";
 
@@ -184,6 +185,8 @@ export default function RoleWorkspace({
             <Attendance role={role} notify={setNotice} />
           ) : section === "notifications" && authenticated ? (
             <Notifications notify={setNotice} />
+          ) : section === "assistant" && authenticated && role !== "parent" ? (
+            <Assistant role={role} />
           ) : section === "messages" && authenticated ? (
             <Messages role={role} notify={setNotice} />
           ) : section === "profile" ? (

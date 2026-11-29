@@ -6,6 +6,7 @@ import { mailSettings } from "./adapters/mailTransport.js";
 import { createEmailService } from "./services/email.js";
 import { googleService } from "./services/google.js";
 import { googleSettings } from "./adapters/google.js";
+import { aiProviders } from "./adapters/ai.js";
 import { describeEmail, startEmailWorker } from "./jobs/emailWorker.js";
 import {
   connectLocal,
@@ -57,6 +58,12 @@ async function main() {
       : "Google Calendar and Tasks are off (missing " +
           g.missing.join(", ") +
           ").",
+  );
+  const ai = Object.values(aiProviders(config));
+  console.info(
+    ai.length
+      ? "AI assistant: " + ai.map((p) => p.label).join(" and ") + " configured."
+      : "AI assistant is off (set GEMINI_API_KEY and GEMINI_MODEL, or NVIDIA_API_KEY and NVIDIA_MODEL).",
   );
   if (config.EMAIL_WORKER)
     worker = startEmailWorker(email, config, console, google);
