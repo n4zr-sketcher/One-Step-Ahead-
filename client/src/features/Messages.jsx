@@ -3,6 +3,7 @@ import {
   Alert,
   Button,
   Checkbox,
+  Chip,
   Dialog,
   DialogActions,
   DialogContent,
@@ -11,11 +12,7 @@ import {
   TextField,
 } from "@mui/material";
 import { Mail, Plus } from "lucide-react";
-import {
-  ChoiceField,
-  EmptyState,
-  StatusChip,
-} from "../components/Controls.jsx";
+import { ChoiceField, EmptyState } from "../components/Controls.jsx";
 import { api } from "../services/api.js";
 
 const audienceLabel = {
@@ -38,7 +35,14 @@ export function MessageCard({ message, teacher = false }) {
     <article className="panel" style={{ marginBottom: 16 }}>
       <div className="section-line">
         <h2 style={{ margin: 0, fontSize: "1.1rem" }}>{message.title}</h2>
-        {message.important && <StatusChip label="Important" color="warning" />}
+        {message.important && (
+          // Fixed colours keep this readable (AA) in light and dark themes.
+          <Chip
+            size="small"
+            label="Important"
+            sx={{ bgcolor: "#fde7c4", color: "#5c3900", fontWeight: 700 }}
+          />
+        )}
       </div>
       <p className="muted-line">
         {[

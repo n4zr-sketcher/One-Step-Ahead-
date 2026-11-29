@@ -87,6 +87,19 @@ export function notificationService(config) {
   ) {
     return families.map(({ user, role, kids }) => {
       const content = build({ user, role, kids });
+      // The bell entry: shown unless the person turned in-app updates off.
+      const inApp =
+        user.inAppUpdates === false
+          ? null
+          : {
+              key: keyBase + ":" + user._id,
+              userId: user._id,
+              category,
+              event,
+              title: plain(content.subject, 200),
+              body: plain(content.intro, 500),
+              link: new URL(content.action.url).pathname,
+            };
       const doc = {
         key: keyBase + ":" + user._id,
         category,
@@ -102,7 +115,7 @@ export function notificationService(config) {
         : undeliverable(user.email)
           ? "undeliverable_address"
           : null;
-      if (skip) return { ...doc, status: "skipped", reason: skip };
+      if (skip) return { ...doc, status: "skipped", reason: skip, inApp };
       const { html, text } = renderEmail({
         ...content,
         greeting: "Hello " + plain(user.name, 80) + ",",
@@ -114,7 +127,7 @@ export function notificationService(config) {
           " You can turn this kind of email off in your profile.",
         settingsUrl,
       });
-      return { ...doc, html, text };
+      return { ...doc, html, text, inApp };
     });
   }
 

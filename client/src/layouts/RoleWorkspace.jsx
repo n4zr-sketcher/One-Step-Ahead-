@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
-import { Button, Drawer, IconButton } from "@mui/material";
+import { Badge, Button, Drawer, IconButton } from "@mui/material";
 import { Bell, BookOpen, Ellipsis, LogOut, X } from "lucide-react";
 import { SchoolBrand } from "../components/SchoolBrand.jsx";
 import {
@@ -18,6 +18,7 @@ import { Attendance } from "../features/Attendance.jsx";
 import { Homework } from "../features/Homework.jsx";
 import { Results } from "../features/Results.jsx";
 import { Messages } from "../features/Messages.jsx";
+import { Notifications, useUnreadCount } from "../features/Notifications.jsx";
 import { logout as logoutAction } from "../app/store.js";
 
 function SectionLink({ entry, to, compact = false, onClick }) {
@@ -46,6 +47,7 @@ export default function RoleWorkspace({
   const { pathname } = useLocation();
   const main = useRef(null);
   const sections = sectionsFor(role);
+  const unread = useUnreadCount(authenticated);
   const entry =
     section === inbox.id ? inbox : sections.find((item) => item.id === section);
   const RoleIcon = roles[role].icon;
@@ -127,10 +129,34 @@ export default function RoleWorkspace({
             <IconButton
               component={Link}
               to={linkTo("notifications")}
-              aria-label="Notifications"
+              aria-label={
+                unread
+                  ? "Notifications, " +
+                    (unread > 99 ? "99+" : unread) +
+                    " unread"
+                  : "Notifications"
+              }
               aria-current={section === "notifications" ? "page" : undefined}
             >
-              <Bell size={21} />
+              {unread ? (
+                // The visible count is part of the label ("…, 3 unread").
+                <Badge
+                  badgeContent={unread}
+                  max={99}
+                  overlap="circular"
+                  sx={{
+                    "& .MuiBadge-badge": {
+                      bgcolor: "#b42318",
+                      color: "#ffffff",
+                      fontWeight: 700,
+                    },
+                  }}
+                >
+                  <Bell size={21} />
+                </Badge>
+              ) : (
+                <Bell size={21} />
+              )}
             </IconButton>
           </div>
         </header>
@@ -156,6 +182,8 @@ export default function RoleWorkspace({
             <Homework role={role} notify={setNotice} />
           ) : section === "attendance" && authenticated ? (
             <Attendance role={role} notify={setNotice} />
+          ) : section === "notifications" && authenticated ? (
+            <Notifications notify={setNotice} />
           ) : section === "messages" && authenticated ? (
             <Messages role={role} notify={setNotice} />
           ) : section === "profile" ? (

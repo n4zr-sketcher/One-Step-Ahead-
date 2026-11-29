@@ -1,5 +1,23 @@
 # Test report
 
+## Phase 09 (part) in-app notification bell
+
+Run on 29 November 2026.
+
+| Command                    | Result                                                                   |
+| -------------------------- | ------------------------------------------------------------------------ |
+| `npm run lint`             | 0 problems                                                               |
+| `npm test`                 | 13 files, 82 tests passed (adds `client/tests/notifications.test.jsx` 3) |
+| `npm run test:integration` | 107 tests passed (adds an inbox test to `notifications.integration.js`)  |
+| `npm run build`            | Built                                                                    |
+| `npm run test:e2e`         | 32 passed (adds `e2e/messages.spec.js`: 1 journey, 2 axe checks)         |
+
+Integration evidence: every event so far reached Anu's bell, newest first, with app-path links and no addresses. Dev still got the homework bell entry after turning homework email off. A parents-only message reached Kavi's bell but not the students'. Mira (teacher) and Ila (8B) have empty inboxes. Marking one read twice lowers the unread count once; the unread filter matches. Kavi marking Anu's notification gets 404; a malformed id, an unknown `status` or an extra query parameter gets 422; no cookie 401; missing CSRF headers 403. Read-all clears only Anu's count. With `inAppUpdates` off, Dev gets no new entry while Anu does, and re-running the outbox job adds no duplicate. With SMTP disabled or unavailable, the bell still receives the new homework.
+
+Browser evidence: Mira posts an important message to 8A (preview, then send) and is told email is unavailable (browser tests force SMTP off). Kavi's bell shows the unread count; opening the entry marks it read and goes to Messages. Leela (8B) sees no message and no notification. Messages, Notifications and Profile pass axe (WCAG 2.1 AA) at 390px in light and dark.
+
+Fixed during verification: the "Important" chip and the unselected inbox filter were below 4.5:1; the grey hint under read-only Profile fields (2.67:1, from Phase 03) now uses the muted text colour; the bell badge stayed in the page with a hidden "0", which broke the visible-label rule on other pages' axe checks.
+
 ## Phase 09 (part) Gmail SMTP email notifications
 
 Run on 29 November 2026 (Windows 10, Node 26.10, MongoDB 9.0.4 system binary).
@@ -18,7 +36,7 @@ Automated email tests use a mocked Nodemailer transport; nothing was sent to any
 
 Integration evidence (mock transport, real replica set): verification passes with good credentials and reports `EAUTH 535 5.7.8` (kind `auth`, no password in the result) with bad ones. A new MAT session for 8A emails exactly Anu, Dev and Kavi (Anu's parent), not 8B's students or Leela. The topic `Fractions <b>& ratios</b>` appears escaped, the logo is a CID attachment, the button and text fallback link to `/workspace/sessions`, times read "9:00 AM – 9:45 AM", and no other address appears in the body. Re-running the same outbox job adds no email (idempotency keys). A topic-only edit sends nothing; a reschedule sends "Class moved" with new and old times; a cancel sends the reason. A four-week series sends one email per person. Turning off Dev's homework topic skips Dev (`preference_off`, no body stored) and invalid preference keys return 422; Kavi's master switch off leaves only Anu. An absence emails Anu and Kavi only. Published results email says results are ready and contains no score. A plain message emails nobody; an important parents-only message emails Kavi only, with the body escaped and line breaks kept. Ravi gets 404 and students 403 when posting to 8A; students and parents see only their own classes' messages for their audience. A timeout retries after about one base delay, backs off, and is accepted on the third attempt with a three-entry log. `550 5.1.1` fails permanently; three socket errors end as `max_attempts`. `550 5.4.5` pauses sending for more than 5 hours and keeps the email queued; `535` pauses for 30 minutes, then sending resumes. With a limit two above current use, two emails go and the third waits with `app_daily_limit` until a slot frees; no row is ever `delivered`. Session reminders reach Anu, Dev and Kavi once; homework reminders reach only Dev (Anu finished); a second scan sends nothing. Password reset reaches a parent who turned email off, the token is in the link fragment, the delivery row stores no body or token, the link works once, and an unknown address gets the same 202 with no email. Teachers can read sender status (no addresses); students and parents get 403. With SMTP disabled or credentials missing, homework still saves (201), its notifications are logged `skipped` with `email_disabled` / `email_unavailable`, nothing is sent, forgot-password returns 503, and profile and status report the state.
 
-Remaining: The new Messages page has component tests but no browser or axe test yet.
+Remaining: The new Messages page has component tests but no browser or axe test yet (added the same day in `e2e/messages.spec.js`, see the bell section above).
 
 ## Phase 08 marks and results
 

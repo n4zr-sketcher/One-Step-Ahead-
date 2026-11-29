@@ -12,6 +12,9 @@
 - Weekly series send one email. Reminders skip records changed within the reminder window (families were just told). Topic-only session edits don't email; reschedules do.
 - Password-reset email is sent immediately through the same service; its delivery row stores no body, so the reset link never sits in the database.
 - Reserved demo domains (`.invalid`, `.test`, `example.com`…) are skipped, so the seeded school can never spend Gmail quota.
+- The bell reuses the email pipeline: each event produces an in-app entry in `notifications` with the same idempotency key as its email, so it appears once per person. In-app entries ignore email topic choices and SMTP state, and respect `inAppUpdates`. Links are app paths only (`/workspace/<section>`). Kept for 180 days.
+- The bell badge only renders when there are unread notifications, and the button's label includes the count, so the visible number is always part of its accessible name.
+- Browser tests force `SMTP_ENABLED=false`, whatever the developer's `.env` holds.
 - Announcements are class-level (one class and subject, audience students/parents/both). Only those marked important are emailed.
 
 ## Phase 08

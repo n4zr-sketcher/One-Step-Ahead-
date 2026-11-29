@@ -107,6 +107,24 @@ export function EmailSettings({ notify }) {
   const on = data.emailUpdates !== false;
   return (
     <>
+      <FormControlLabel
+        control={
+          <Switch
+            checked={data.inAppUpdates !== false}
+            disabled={saving}
+            onChange={(e) =>
+              save(
+                { inAppUpdates: e.target.checked },
+                e.target.checked
+                  ? "In-app notifications on."
+                  : "In-app notifications off.",
+              )
+            }
+          />
+        }
+        label="Show notifications in the app (the bell)"
+      />
+      <h3 style={{ margin: "16px 0 8px", fontSize: "1rem" }}>Email</h3>
       {deliveryNotice[data.emailDelivery] && (
         <Alert severity="info" sx={{ mb: 2 }}>
           {deliveryNotice[data.emailDelivery]}
@@ -237,7 +255,7 @@ function AuthenticatedProfile({ notify }) {
         </form>
       </section>
       <section className="panel settings-panel" style={{ marginTop: 20 }}>
-        <h2>Email notifications</h2>
+        <h2>Notifications</h2>
         <EmailSettings notify={notify} />
       </section>
       <section className="panel settings-panel" style={{ marginTop: 20 }}>

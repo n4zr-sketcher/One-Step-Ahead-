@@ -8,10 +8,12 @@ import {
   EmailDelivery,
   EmailQuota,
   MailerState,
+  Notification,
 } from "../models/notifications.js";
 import { activeUser } from "./accounts.js";
 
-const contactFields = "name email role emailUpdates emailPreferences";
+const contactFields =
+  "name email role emailUpdates emailPreferences inAppUpdates";
 
 /* ── Recipients ─────────────────────────────────────────────────────── */
 
@@ -125,6 +127,59 @@ export async function deliveryCounts() {
     { $group: { _id: "$status", n: { $sum: 1 } } },
   ]);
   return Object.fromEntries(rows.map((r) => [r._id, r.n]));
+}
+
+/* ── In-app notifications ───────────────────────────────────────── */
+
+/** Insert notifications; an existing key is left untouched (idempotency). */
+export async function queueNotifications(docs) {
+  if (!docs.length) return 0;
+  const result = await Notification.bulkWrite(
+    docs.map((doc) => ({
+      updateOne: {
+        filter: { key: doc.key },
+        update: { $setOnInsert: doc },
+        upsert: true,
+      },
+    })),
+    { ordered: false },
+  );
+  return result.upsertedCount;
+}
+
+export function notificationsFor(
+  userId,
+  { unreadOnly = false, limit = 50 } = {},
+) {
+  const filter = { userId };
+  if (unreadOnly) filter.readAt = null;
+  return Notification.find(filter)
+    .select("category event title body link readAt createdAt")
+    .sort({ createdAt: -1, _id: -1 })
+    .limit(limit)
+    .lean();
+}
+
+export function unreadCount(userId) {
+  return Notification.countDocuments({ userId, readAt: null });
+}
+
+/** Mark one of the user's notifications read; null when it isn't theirs. */
+export async function markRead(userId, id, now) {
+  await Notification.updateOne(
+    { _id: id, userId, readAt: null },
+    { $set: { readAt: now } },
+  );
+  return Notification.findOne({ _id: id, userId })
+    .select("category event title body link readAt createdAt")
+    .lean();
+}
+
+export function markAllRead(userId, now) {
+  return Notification.updateMany(
+    { userId, readAt: null },
+    { $set: { readAt: now } },
+  );
 }
 
 /* ── Rolling 24-hour quota ──────────────────────────────────────────── */

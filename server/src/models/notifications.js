@@ -108,3 +108,34 @@ export const MailerState = mongoose.model(
   ),
   "mailerState",
 );
+
+/**
+ * In-app notification (the bell). Same idempotency key as the matching email,
+ * so an event appears once per person. Kept for 180 days.
+ */
+const notificationSchema = new Schema(
+  {
+    key: { type: String, required: true, unique: true },
+    userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    category: { type: String, required: true },
+    event: { type: String, required: true },
+    title: { type: String, required: true, maxlength: 200 },
+    body: { type: String, default: "", maxlength: 500 },
+    // App path such as /workspace/homework (never an external URL).
+    link: { type: String, required: true, match: /^\/workspace\/[a-z]+$/ },
+    readAt: { type: Date, default: null },
+    expireAt: {
+      type: Date,
+      default: () => new Date(Date.now() + 180 * 86400000),
+      expires: 0,
+    },
+  },
+  { timestamps: { createdAt: true, updatedAt: false } },
+);
+notificationSchema.index({ userId: 1, createdAt: -1 });
+notificationSchema.index({ userId: 1, readAt: 1 });
+export const Notification = mongoose.model(
+  "Notification",
+  notificationSchema,
+  "notifications",
+);

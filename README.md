@@ -23,18 +23,18 @@ The app is built in 12 phases. Phases 01–08 are complete. See the [phase track
 
 ## What works today
 
-| Phase | Area                                                                                                                               | Status      |
-| ----- | ---------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| 01    | Workspace, MongoDB replica set, health and readiness checks, synthetic school seed                                                 | Done        |
-| 02    | Branding, light/dark/system theme, responsive role navigation (sidebar, bottom bar, More)                                          | Done        |
-| 03    | Sign in, sign out, session refresh, forgot/reset password, role and record access, profile                                         | Done        |
-| 04    | Role dashboards and subject catalogue                                                                                              | Done        |
-| 05    | Classes and sessions: schedule, weekly repeats, conflicts, reschedule, cancel, calendar views                                      | Done        |
-| 06    | Attendance: daily and per-session registers, corrections with audit, summaries, percentages                                        | Done        |
-| 07    | Homework: set, edit, remove, link to a class; each student's own progress; overdue                                                 | Done        |
-| 08    | Marks & results: draft marks, explicit publish, corrections, weighted totals, grades, trend, report card                           | Done        |
-| 09    | Email notifications (Gmail SMTP, verified with a real send) and teacher messages done; in-app inbox, Google Calendar/Tasks pending | Partly done |
-| 10–12 | AI, polish, QA                                                                                                                     | Pending     |
+| Phase | Area                                                                                                                                 | Status      |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
+| 01    | Workspace, MongoDB replica set, health and readiness checks, synthetic school seed                                                   | Done        |
+| 02    | Branding, light/dark/system theme, responsive role navigation (sidebar, bottom bar, More)                                            | Done        |
+| 03    | Sign in, sign out, session refresh, forgot/reset password, role and record access, profile                                           | Done        |
+| 04    | Role dashboards and subject catalogue                                                                                                | Done        |
+| 05    | Classes and sessions: schedule, weekly repeats, conflicts, reschedule, cancel, calendar views                                        | Done        |
+| 06    | Attendance: daily and per-session registers, corrections with audit, summaries, percentages                                          | Done        |
+| 07    | Homework: set, edit, remove, link to a class; each student's own progress; overdue                                                   | Done        |
+| 08    | Marks & results: draft marks, explicit publish, corrections, weighted totals, grades, trend, report card                             | Done        |
+| 09    | Email (Gmail SMTP, verified with a real send), teacher messages and the in-app notification bell done; Google Calendar/Tasks pending | Partly done |
+| 10–12 | AI, polish, QA                                                                                                                       | Pending     |
 
 After signing in, each role's **Overview** shows real data from MongoDB:
 
@@ -70,7 +70,9 @@ Each Overview also lists the next five classes.
 
 **Messages**: teachers write to one of their own classes (students, parents or both), preview, then press **Send message**. Students and parents see messages for their own classes only. A message marked **Important** is also emailed.
 
-**Email notifications** (free personal Gmail SMTP, see [Email (Gmail SMTP)](#email-gmail-smtp)): new, moved and cancelled classes; class reminders; new and changed homework; homework due-soon reminders (only to students who haven't finished, and their parents); absences; low-attendance warnings; results published and published marks corrected (no marks in the email); important teacher messages; password reset. Students and parents choose topics under **Profile → Email notifications**. Password-reset email is always sent.
+**Email notifications** (free personal Gmail SMTP, see [Email (Gmail SMTP)](#email-gmail-smtp)): new, moved and cancelled classes; class reminders; new and changed homework; homework due-soon reminders (only to students who haven't finished, and their parents); absences; low-attendance warnings; results published and published marks corrected (no marks in the email); important teacher messages; password reset. Students and parents choose topics under **Profile → Notifications**. Password-reset email is always sent.
+
+**Notification bell**: the same events also appear in each student's and parent's in-app inbox (the bell in the top bar, with an unread count). Opening one marks it read and goes to the right page; **Mark all as read** clears the count. It works even when email is off, and can be turned off in Profile. Each person sees only their own notifications.
 
 ## Tech stack
 
@@ -299,7 +301,7 @@ npm.cmd run test:e2e
 
 - Integration and browser tests start their **own temporary** replica sets. They never touch your development data in `.local/mongo`.
 - Browser tests seed a throwaway demo school with a random password. They need ports **4319** and **5189** free.
-- Latest results (Phase 09 email): lint clean, 79 unit/component tests, 106 integration tests and 29 browser tests, all passing. Automated email tests use a mocked SMTP transport. Details are in the [test report](docs/TEST_REPORT.md).
+- Latest results (Phase 09 email and bell): lint clean, 82 unit/component tests, 107 integration tests and 32 browser tests, all passing. Automated email tests use a mocked SMTP transport. Details are in the [test report](docs/TEST_REPORT.md).
 
 Before committing, run `npm run format` and `npm run lint`.
 
@@ -363,6 +365,7 @@ All endpoints are under `/api/v1`. During development, Vite forwards `/api` from
 | GET              | `/results[?studentId=]`, `/results/report[?studentId=]`                                             | Student (self), parent (linked child) — published only  |
 | GET, POST        | `/announcements`                                                                                    | GET: role-scoped; POST: teacher (own class and subject) |
 | GET              | `/email/status`                                                                                     | Teacher (counts and quota only, no addresses)           |
+| GET, POST        | `/notifications[?status=unread]`, `/notifications/:id/read`, `/notifications/read-all`              | Signed in (own notifications only)                      |
 
 Request and response shapes, error codes and permissions are in [docs/API.md](docs/API.md).
 

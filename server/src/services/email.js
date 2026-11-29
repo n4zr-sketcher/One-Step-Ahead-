@@ -13,6 +13,7 @@ import {
   leaseOutboxJob,
   mailerState,
   queueDeliveries,
+  queueNotifications,
   quotaUsed,
   reserveQuota,
   saveMailerState,
@@ -139,7 +140,14 @@ export function createEmailService(config, options = {}) {
 
   /* ── Outbox → delivery queue ─────────────────────────────────────── */
 
-  async function queue(docs) {
+  /** Store the bell entries, then queue the emails (in-app works without SMTP). */
+  async function queue(all) {
+    await queueNotifications(all.map((d) => d.inApp).filter(Boolean));
+    const docs = all.map((d) => {
+      const email = { ...d };
+      delete email.inApp;
+      return email;
+    });
     // When email is off, record what would have been sent as skipped.
     const prepared = ready
       ? docs
@@ -184,8 +192,7 @@ export function createEmailService(config, options = {}) {
   }
 
   async function scanReminders() {
-    if (!ready) return 0;
-    return queueDeliveries(await notifications.reminders(clock()));
+    return queue(await notifications.reminders(clock()));
   }
 
   /* ── Delivery queue → Gmail ──────────────────────────────────────── */

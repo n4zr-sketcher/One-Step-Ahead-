@@ -753,6 +753,133 @@ test("Gmail SMTP notifications on an isolated replica set", async (t) => {
     assert.equal((await get("parent.kavi", "/email/status")).status, 403);
   });
 
+  await t.test(
+    "in-app notifications: own inbox, read state, preferences",
+    async () => {
+      // Every event so far reached Anu's bell, newest first.
+      let res = await get("student.anu", "/notifications");
+      assert.equal(res.status, 200);
+      const list = res.body.notifications;
+      assert.ok(list.length >= 8);
+      assert.equal(res.body.unread, list.length);
+      assert.ok(list.some((n) => /^New class: Mathematics/.test(n.title)));
+      assert.ok(list.some((n) => /^Results published/.test(n.title)));
+      assert.ok(list.every((n) => /^\/workspace\/[a-z]+$/.test(n.link)));
+      assert.ok(!JSON.stringify(res.body).includes("@"), "no addresses");
+      // Dev turned homework email off earlier, but still got the bell entry.
+      const devList = (await get("student.dev", "/notifications")).body
+        .notifications;
+      assert.ok(devList.some((n) => /^New homework/.test(n.title)));
+      // A parents-only message reached Kavi but not the students.
+      assert.ok(!list.some((n) => /^Important: Trip forms/.test(n.title)));
+      const kavi = (await get("parent.kavi", "/notifications")).body
+        .notifications;
+      assert.ok(kavi.some((n) => /^Important: Trip forms/.test(n.title)));
+      // Teachers and families of other classes see nothing of 8A.
+      assert.equal(
+        (await get("teacher.mira", "/notifications")).body.notifications.length,
+        0,
+      );
+      assert.equal(
+        (await get("student.ila", "/notifications")).body.notifications.length,
+        0,
+      );
+
+      // Mark one read (twice is harmless); unread drops by one.
+      const first = list[0];
+      res = await post(
+        "student.anu",
+        "/notifications/" + first.id + "/read",
+        {},
+      );
+      assert.equal(res.status, 200);
+      assert.equal(res.body.notification.read, true);
+      assert.equal(res.body.unread, list.length - 1);
+      res = await post(
+        "student.anu",
+        "/notifications/" + first.id + "/read",
+        {},
+      );
+      assert.equal(res.body.unread, list.length - 1);
+      res = await get("student.anu", "/notifications?status=unread");
+      assert.equal(res.body.notifications.length, list.length - 1);
+      // Someone else's notification is not found; bad input is rejected.
+      assert.equal(
+        (
+          await post(
+            "parent.kavi",
+            "/notifications/" + list[1].id + "/read",
+            {},
+          )
+        ).status,
+        404,
+      );
+      assert.equal(
+        (await post("student.anu", "/notifications/nope/read", {})).status,
+        422,
+      );
+      assert.equal(
+        (await get("student.anu", "/notifications?status=bogus")).status,
+        422,
+      );
+      assert.equal(
+        (await get("student.anu", "/notifications?x=1")).status,
+        422,
+      );
+      assert.equal(
+        (await request(app).get("/api/v1/notifications")).status,
+        401,
+      );
+      const noCsrf = await request(app)
+        .post("/api/v1/notifications/read-all")
+        .set("Cookie", await cookie("student.anu"));
+      assert.equal(noCsrf.status, 403);
+      // Mark all read.
+      res = await post("student.anu", "/notifications/read-all", {});
+      assert.equal(res.status, 200);
+      assert.equal((await get("student.anu", "/notifications")).body.unread, 0);
+      assert.ok(list.length > 1);
+      // Kavi's notifications are untouched by Anu's read-all.
+      assert.ok((await get("parent.kavi", "/notifications")).body.unread > 0);
+
+      // In-app updates off: no new bell entries for Dev.
+      res = await patch("student.dev", "/profile", { inAppUpdates: false });
+      assert.equal(res.body.profile.inAppUpdates, false);
+      const before = (await get("student.dev", "/notifications")).body
+        .notifications.length;
+      res = await post("teacher.mira", "/homework", {
+        classId: classA,
+        subjectCode: "MAT",
+        title: "Bell check",
+        dueDate: day(9),
+      });
+      assert.equal(res.status, 201);
+      await drain();
+      assert.equal(
+        (await get("student.dev", "/notifications")).body.notifications.length,
+        before,
+      );
+      assert.ok(
+        (await get("student.anu", "/notifications")).body.notifications.some(
+          (n) => n.title === "New homework: Mathematics – Bell check",
+        ),
+      );
+      // Re-running the job adds no duplicate bell entry.
+      await OutboxJob.updateMany(
+        { type: "homework.created" },
+        { status: "pending" },
+      );
+      await drain();
+      const titles = (
+        await get("student.anu", "/notifications")
+      ).body.notifications.filter(
+        (n) => n.title === "New homework: Mathematics – Bell check",
+      );
+      assert.equal(titles.length, 1);
+      await patch("student.dev", "/profile", { inAppUpdates: true });
+    },
+  );
+
   await t.test("the app keeps working when SMTP is unavailable", async () => {
     for (const [env, state] of [
       [{}, "disabled"],
@@ -788,6 +915,13 @@ test("Gmail SMTP notifications on an isolated replica set", async (t) => {
       assert.ok(
         rows.every(
           (r) => r.status === "skipped" && r.reason === "email_" + state,
+        ),
+      );
+      // The bell still works without SMTP.
+      const bell = await get("student.anu", "/notifications", offApp);
+      assert.ok(
+        bell.body.notifications.some((n) =>
+          n.title.endsWith("Offline " + state),
         ),
       );
       const forgot = await request(offApp)

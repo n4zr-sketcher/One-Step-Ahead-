@@ -62,9 +62,14 @@
   teacher compose, preview and send; `npm run email:test` and `npm run email:worker`.
   12 unit, 18 integration and 5 component tests. Not yet verified with a real Gmail send.
 
+- **Phase 09 (part) — In-app notification bell**: `notifications` collection fed by the same
+  outbox events and idempotency keys as email; unread badge in the top bar; inbox with
+  All/Unread, open-to-read with deep links and Mark all as read; `inAppUpdates` switch in Profile;
+  works without SMTP. 1 integration, 3 component and 3 browser tests (incl. axe).
+
 ## Pending
 
-- Phase 09 — remaining: real Gmail test send, in-app notification inbox, Google Calendar and Tasks
+- Phase 09 — remaining: Google Calendar and Tasks
 - Phase 10 — AI Assistant
 - Phase 11 — Animations & Skeleton Loaders
 - Phase 12 — QA & Deployment

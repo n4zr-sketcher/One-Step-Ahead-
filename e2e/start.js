@@ -13,6 +13,12 @@ const env = {
   DEMO_SEED_PASSWORD: process.env.E2E_SEED_PASSWORD,
   // The suite signs in many times from one address; keep the limit on, just higher.
   LOGIN_RATE_LIMIT: "500",
+  // Browser tests never send real email, whatever the developer's .env holds.
+  SMTP_ENABLED: "false",
+  SMTP_USER: "",
+  SMTP_PASS: "",
+  // Run the notification worker often so the bell updates during tests.
+  EMAIL_WORKER_INTERVAL_SECONDS: "5",
 };
 // Seed asynchronously: a blocking spawnSync would stop this process from
 // draining the in-process replica's output, which can stall mongod.

@@ -182,3 +182,13 @@ The dashboard adds `recentResults` (latest three published marks) on `student` a
 | GET    | `/api/v1/email/status`  | Teacher                         | `{email: {state, reason, paused, pausedUntil, pauseReason, lastVerifiedAt, lastVerifyResult, quota: {used, limit, securityReserve, windowHours}, deliveries: {status: count}}}`. No addresses.                   |
 
 `GET/PATCH /api/v1/profile` also returns `emailPreferences` (`sessions`, `homework`, `attendance`, `results`, `messages`) and `emailDelivery` (`ready`, `disabled` or `unavailable`). PATCH accepts a partial `emailPreferences` object; unknown keys return 422.
+
+### Notifications (the bell)
+
+| Method | Path                                         | Who       | Notes                                                                                                                                                      |
+| ------ | -------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/api/v1/notifications[?status=all\|unread]` | Signed in | Own notifications, newest 50: `{notifications: [{id, category, title, body, link, read, createdAt}], unread}`. Other query values return 422.              |
+| POST   | `/api/v1/notifications/:id/read`             | Signed in | Marks one of your own notifications read (repeat calls are harmless). Someone else's id returns 404; a malformed id 422. Returns `{notification, unread}`. |
+| POST   | `/api/v1/notifications/read-all`             | Signed in | Marks all your notifications read. Returns `{unread: 0}`.                                                                                                  |
+
+`PATCH /api/v1/profile` with `{inAppUpdates: false}` stops new bell entries. Both POST routes need the CSRF headers and allow 120 requests a minute.

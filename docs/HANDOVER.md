@@ -2,9 +2,17 @@
 
 ## Current State (29 November 2026)
 
-**Active Phase**: 09 — Messages, notifications, Google and email integrations (in progress: Gmail SMTP email and teacher messages done; real send, in-app inbox and Google pending)
+**Active Phase**: 09 — Messages, notifications, Google and email integrations (in progress: email, messages and in-app bell done; Google Calendar/Tasks pending)
 
 **Last Agent**: Claude Code (Claude Opus 5.5), 29 November 2026
+
+## Phase 09 — In-app notification bell
+
+- `models/notifications.js`: `Notification` (`notifications`, TTL 180 days); `services/notifications.js` adds an `inApp` entry to every delivery; `services/email.js` `queue()` stores bell entries first (works without SMTP); reminders feed the bell too
+- `services/inbox.js`, `controllers/inbox.js`; routes in `routes/messages.js`: `GET /notifications`, `POST /notifications/:id/read`, `POST /notifications/read-all`
+- Client: `features/Notifications.jsx` (inbox + `useUnreadCount`), bell badge in `layouts/RoleWorkspace.jsx`, in-app switch in Profile
+- `e2e/start.js` forces `SMTP_ENABLED=false` and a 5-second worker interval
+- Tests: inbox block in `notifications.integration.js`, `client/tests/notifications.test.jsx`, `e2e/messages.spec.js`. Results: lint 0, unit 82/82, integration 107/107, e2e 32/32, build OK.
 
 ## Phase 09 — Gmail SMTP email (built; not yet verified with a real send)
 
@@ -73,7 +81,7 @@ First-run setup lives in `server/src/config/localDev.js` (development only).
 
 1. Done: Gmail SMTP verified with a real send (29 November 2026)
 2. Messages: done (class-level announcements with preview and explicit Send). Still open: read state
-3. Notifications collection + inbox (bell): deep links, read/unread, deduplication; add an in-app handler beside the email handler in `services/notifications.js` (the outbox worker, leases, retries and stale-job suppression already exist)
-4. Browser and axe test for the Messages page
+3. Done: in-app notification bell
+4. Done: browser and axe test for the Messages page (`e2e/messages.spec.js`)
 5. Google OAuth (Calendar for students/parents, Tasks for students): encrypted refresh tokens, one mapped event/task, update/cancel same IDs, Tasks polling; mock adapters in tests, real-account smoke tests only with approved test accounts
 6. Profile: email/in-app preferences already exist; add Google connect/disconnect and status
