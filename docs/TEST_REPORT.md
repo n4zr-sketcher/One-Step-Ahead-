@@ -1,5 +1,19 @@
 # Test report
 
+## Phase 09 real-account Google test (29 November 2026)
+
+Run against the owner's running app (API on :4000, web app on :5173, `one_step_ahead_demo` on :27018) with the owner's approved Google test account. Checked in the database; no tokens were printed.
+
+| Step                                                                          | Result                                                                                                                                                                                                                        |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Owner signs in as `student.anu` in their own browser                          | New session recorded at 16:18:50 UTC                                                                                                                                                                                          |
+| Profile → Connect Google account → Google consent                             | Connection stored: status `connected`, Calendar and Tasks granted, refresh token encrypted (`v1.`), no error; the linked Google account was shown masked                                                                      |
+| A class and a homework for 8A created as `teacher.mira` (synthetic demo data) | Within one worker cycle the app created the "One Step Ahead" calendar and task list in the Google account. Event and task mappings: `synced`, no errors. The owner confirmed both appear in Google Calendar and Google Tasks. |
+| App → Google: homework marked done in the app (16:30:24)                      | Same Google task updated to `completed` at 16:30:42                                                                                                                                                                           |
+| Google → app: task unticked in Google Tasks                                   | Picked up by the 5-minute poll at 16:33:41; Anu's homework reopened at 16:33:42, audited `homework.reopen` with `source:google`                                                                                               |
+
+**Phase 09 real-account smoke test: passed.**
+
 ## Home page sign-in fix (29 November 2026)
 
 The signed-out home page at `/` still showed the Phase 02 screen "Choose a layout to preview" with no way to sign in, and its Teacher/Student/Parent cards opened data-free previews that never reach the API. This is why the owner's browser sessions never appeared in the database during the Google test. The page now leads with a **Sign in** button, the previews sit below as "Layout previews" (sample screens, no school data), and preview screens have a Sign in button next to the "Layout preview" chip.

@@ -2,7 +2,7 @@
 
 ## Current State (29 November 2026)
 
-**Active Phase**: 10 — Authorized AI assistance (built; real-provider smoke tests need keys). Phase 09's real-account Google consent is still outstanding.
+**Active Phase**: 10 — Authorized AI assistance (built; real-provider smoke tests need keys). Phase 09 passed, including the real-account Google test, on 29 November 2026.
 
 **Last Agent**: Claude Code (Claude Opus 5.5), 29 November 2026
 
@@ -26,7 +26,7 @@
 - `e2e/start.js` uses a fake Google client so tests never reach Google
 - Tests: `server/tests/google.test.js`, `server/tests/google.integration.js` + `fakeGoogle.js`, `client/tests/google.test.jsx`, `e2e/google.spec.js`. Results: lint 0, unit 94/94, integration 125/125, e2e 36/36 (twice), build OK; `npm run google:check` passed against Google.
 
-**Real-account smoke test (outstanding; everything up to Google's consent page was checked in the running app on 29 November):**
+**Real-account smoke test: passed on 29 November 2026** (see TEST_REPORT). Steps, for repeating it:
 
 1. In Google Cloud → Google Auth Platform → Audience, add the test Google account under Test users. Calendar and Tasks APIs must be enabled.
 2. `npm.cmd start` (API on port 4000, matching `GOOGLE_REDIRECT_URI`) and `npm.cmd run dev`.

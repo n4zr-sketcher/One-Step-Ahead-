@@ -35,7 +35,7 @@ The app is built in 12 phases. Phases 01–08 are complete. See the [phase track
 | 06    | Attendance: daily and per-session registers, corrections with audit, summaries, percentages                                            | Done    |
 | 07    | Homework: set, edit, remove, link to a class; each student's own progress; overdue                                                     | Done    |
 | 08    | Marks & results: draft marks, explicit publish, corrections, weighted totals, grades, trend, report card                               | Done    |
-| 09    | Email (Gmail SMTP, verified), teacher messages, notification bell, Google Calendar and Tasks (real-account sign-in test pending)       | Built   |
+| 09    | Email (Gmail SMTP), teacher messages, notification bell, Google Calendar and Tasks, all verified with real accounts                    | Done    |
 | 10    | AI assistant: Gemini and NVIDIA Nemotron adapters, authorized summaries and questions, Improve with AI (real-provider tests need keys) | Built   |
 | 11–12 | Polish, QA                                                                                                                             | Pending |
 
