@@ -14,11 +14,18 @@ import {
   seedIfEmpty,
 } from "./config/localDev.js";
 
+// Render sets RENDER=true. Hosted servers never create .env, start a local
+// database or seed: they need MONGODB_URI and the other values from the host.
+const hosted = process.env.RENDER === "true";
+
 async function main() {
-  ensureLocalEnv();
+  if (!hosted) ensureLocalEnv();
   const config = loadConfig();
+  const production = config.NODE_ENV === "production" || hosted;
   // In development this also starts the local replica set if it isn't running.
-  const stopDatabase = await connectLocal(config, connectDatabase);
+  const stopDatabase = production
+    ? await connectDatabase(config.MONGODB_URI).then(() => async () => {})
+    : await connectLocal(config, connectDatabase);
   const google = googleService(config);
   const email = createEmailService(config, {
     jobHooks: [google.enqueueForJob],
@@ -30,12 +37,12 @@ async function main() {
     await stopDatabase();
   };
   try {
-    if (config.NODE_ENV !== "production") await seedIfEmpty(config);
+    if (!production) await seedIfEmpty(config);
   } catch (error) {
     await shutdown();
     throw error;
   }
-  const host = config.NODE_ENV === "production" ? "0.0.0.0" : "127.0.0.1";
+  const host = production ? "0.0.0.0" : "127.0.0.1";
   // Express 5 also calls this callback with the error when listening fails.
   console.info(describeEmail(email, mailSettings(config).missing));
   if (email.available)
