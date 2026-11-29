@@ -1371,3 +1371,18 @@ div.session-card {
   display: grid;
   gap: 4px;
 }
+/* The home page's one main action, readable on the navy cover in both themes. */
+.welcome-cover .welcome-signin.MuiButton-root {
+  margin-top: 24px;
+  min-width: 160px;
+  background: #ffffff;
+  color: #152e53;
+  font-size: 1.05rem;
+}
+.welcome-cover .welcome-signin.MuiButton-root:hover {
+  background: #e8eef7;
+}
+.welcome-cover .welcome-signin.MuiButton-root:focus-visible {
+  outline: 3px solid #f7931e;
+  outline-offset: 3px;
+}

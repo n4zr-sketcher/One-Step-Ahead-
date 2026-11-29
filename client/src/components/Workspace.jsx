@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@mui/material";
 import {
   ChevronRight,
+  LogIn,
   CircleCheck,
   CircleAlert,
   RefreshCw,
@@ -41,12 +42,29 @@ export function Workspace() {
         <section className="planner-cover welcome-cover">
           <div>
             <h1>School workspace</h1>
-            <p>Explore the layouts for teachers, students and parents.</p>
+            <p>
+              Sign in to see your classes, homework, attendance, results and
+              messages.
+            </p>
+            <Button
+              component={Link}
+              to="/login"
+              variant="contained"
+              size="large"
+              className="welcome-signin"
+              startIcon={<LogIn aria-hidden="true" />}
+            >
+              Sign in
+            </Button>
           </div>
           <DayStamp date={schoolDay()} />
         </section>
         <section className="choose-section" aria-labelledby="choose-title">
-          <h2 id="choose-title">Choose a layout to preview</h2>
+          <h2 id="choose-title">Layout previews</h2>
+          <p className="muted-line" style={{ marginBottom: 16 }}>
+            Sample screens with no school data, to see how each role's workspace
+            looks. To use the app, sign in.
+          </p>
           <div className="role-grid">
             {Object.entries(roles).map(([key, role]) => (
               <Link

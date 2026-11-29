@@ -126,7 +126,19 @@ export default function RoleWorkspace({
             {roles[role].label} workspace
           </div>
           <div className="topbar-end">
-            {!authenticated && <StatusChip label="Layout preview" />}
+            {!authenticated && (
+              <>
+                <StatusChip label="Layout preview" />
+                <Button
+                  component={Link}
+                  to="/login"
+                  size="small"
+                  variant="contained"
+                >
+                  Sign in
+                </Button>
+              </>
+            )}
             <IconButton
               component={Link}
               to={linkTo("notifications")}

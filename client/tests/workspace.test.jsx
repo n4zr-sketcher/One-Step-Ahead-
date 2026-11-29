@@ -39,3 +39,20 @@ test("announces the pending connection and prevents duplicate checks", async () 
   expect(screen.getByRole("status").textContent).toMatch(/Checking/);
   expect(screen.getByRole("button").disabled).toBe(true);
 });
+test("the signed-out home page leads with Sign in; previews are labelled as samples", () => {
+  vi.spyOn(api, "get").mockImplementation(() => new Promise(() => {}));
+  render(
+    <Provider store={createStore()}>
+      <MemoryRouter>
+        <Workspace />
+      </MemoryRouter>
+    </Provider>,
+  );
+  const signIn = screen.getByRole("link", { name: "Sign in" });
+  expect(signIn.getAttribute("href")).toBe("/login");
+  expect(screen.getByRole("heading", { name: "Layout previews" })).toBeTruthy();
+  expect(screen.getByText(/Sample screens with no school data/)).toBeTruthy();
+  expect(
+    screen.getByRole("link", { name: /Student/ }).getAttribute("href"),
+  ).toMatch(/^\/preview\//);
+});

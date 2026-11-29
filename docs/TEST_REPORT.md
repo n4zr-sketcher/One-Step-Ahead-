@@ -1,5 +1,16 @@
 # Test report
 
+## Home page sign-in fix (29 November 2026)
+
+The signed-out home page at `/` still showed the Phase 02 screen "Choose a layout to preview" with no way to sign in, and its Teacher/Student/Parent cards opened data-free previews that never reach the API. This is why the owner's browser sessions never appeared in the database during the Google test. The page now leads with a **Sign in** button, the previews sit below as "Layout previews" (sample screens, no school data), and preview screens have a Sign in button next to the "Layout preview" chip.
+
+| Check                                                 | Result                                                                                                                                                   |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run lint`, Prettier, `npm run build`             | Clean / built                                                                                                                                            |
+| `npx vitest run --maxWorkers=1`                       | 17 files, 109 passed (adds a home-page sign-in test). The default parallel run ran out of memory on this machine (about 1 GB free)                       |
+| Running app (127.0.0.1:5173), headless Chromium + axe | Home page 0 violations in light at 1280px and dark at 390px; a preview in dark at 390px 0 violations; both Sign in buttons open `/login`                 |
+| `npm run test:e2e`                                    | **Not completed.** Its separate test web server ran out of memory twice ("Zone Allocation failed"). The last full run, before this change, passed 39/39. |
+
 ## Phase 10 AI assistant
 
 Run on 29 November 2026.
