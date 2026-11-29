@@ -486,6 +486,7 @@ Request and response shapes, error codes and permissions are in [docs/API.md](do
 ## More documentation
 
 - [Phase tracker](docs/PHASE_TRACKER.md): status of all 12 phases
+- [Deploy to Vercel + Render + MongoDB Atlas](docs/DEPLOY_VERCEL_RENDER.md): hosting for examiners
 - [Handover](docs/HANDOVER.md): where development stopped and the next steps
 - [API reference](docs/API.md): endpoints, shapes and error codes
 - [Decisions](docs/DECISIONS.md): design and architecture choices

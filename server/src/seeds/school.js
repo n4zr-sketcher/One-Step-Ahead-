@@ -20,12 +20,23 @@ const holidays = [
   ["2027-01-26", "Republic Day"],
 ];
 
+/**
+ * Hosted demo (e.g. MongoDB Atlas for examiners): allowed only with the exact
+ * confirmation ALLOW_HOSTED_DEMO_SEED=synthetic-demo-only, only for a database
+ * named one_step_ahead_demo, run from a developer machine (not NODE_ENV=production).
+ * It loads the same synthetic school (fake @example.invalid accounts) only.
+ */
+export const hostedDemoSeed = () =>
+  process.env.ALLOW_HOSTED_DEMO_SEED === "synthetic-demo-only";
+
 export function checkSeedTarget(config, password) {
   const uri = new URL(config.MONGODB_URI);
+  const local =
+    uri.protocol === "mongodb:" &&
+    ["localhost", "127.0.0.1", "[::1]"].includes(uri.hostname);
   if (
     config.NODE_ENV === "production" ||
-    uri.protocol !== "mongodb:" ||
-    !["localhost", "127.0.0.1", "[::1]"].includes(uri.hostname) ||
+    !(local || hostedDemoSeed()) ||
     uri.pathname !== "/one_step_ahead_demo"
   ) {
     throw new Error(
@@ -53,11 +64,12 @@ const fixtures = [
 export async function seedSchool(config, password) {
   checkSeedTarget(config, password);
   const target = new URL(config.MONGODB_URI);
-  if (
-    mongoose.connection.name !== "one_step_ahead_demo" ||
-    mongoose.connection.host !== target.hostname ||
-    mongoose.connection.port !== Number(target.port || 27017)
-  ) {
+  // Atlas (mongodb+srv) connects to member hosts, so only the name is checked there.
+  const sameServer =
+    hostedDemoSeed() ||
+    (mongoose.connection.host === target.hostname &&
+      mongoose.connection.port === Number(target.port || 27017));
+  if (mongoose.connection.name !== "one_step_ahead_demo" || !sameServer) {
     throw new Error(
       "Seed connection does not match the configured demo database.",
     );

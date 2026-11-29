@@ -1,0 +1,55 @@
+# Render Blueprint for the API (New → Blueprint, pick this repository).
+# Values marked sync: false are entered in the Render dashboard, never in Git.
+services:
+  - type: web
+    name: one-step-ahead-api
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/v1/ready
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: SCHOOL_TIMEZONE
+        value: Asia/Kolkata
+      - key: TRUST_PROXY
+        value: "2"
+      # MongoDB Atlas connection string, database name one_step_ahead_demo.
+      - key: MONGODB_URI
+        sync: false
+      # Both are the Vercel address, e.g. https://one-step-ahead.vercel.app
+      - key: CLIENT_ORIGIN
+        sync: false
+      - key: APP_BASE_URL
+        sync: false
+      # Render generates these (random 256-bit, base64). Never reuse local ones.
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: TOKEN_ENCRYPTION_KEY
+        generateValue: true
+      # Optional: email, Google, AI (same names as .env.example).
+      - key: SMTP_ENABLED
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM_EMAIL
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      # https://<vercel address>/api/v1/google/callback (add it in Google Cloud too)
+      - key: GOOGLE_REDIRECT_URI
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        sync: false

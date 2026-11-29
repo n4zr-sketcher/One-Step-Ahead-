@@ -127,8 +127,8 @@ const schema = z
       .trim()
       .optional()
       .refine(
-        (v) => !v || Buffer.from(v, "base64").length === 32,
-        "must be 32 random bytes, base64",
+        (v) => !v || Buffer.from(v, "base64").length === 32 || v.length >= 32,
+        "must be 32 random bytes in base64, or a secret of 32+ characters",
       )
       .transform((v) => v || undefined),
     GOOGLE_CLIENT_ID: z
@@ -198,6 +198,9 @@ const schema = z
         }
       }),
     BCRYPT_COST: z.coerce.number().int().min(10).max(15).default(12),
+    // Proxy hops in front of the API (Render + Vercel = 2), so rate limits see
+    // the visitor's address. 0 locally.
+    TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
     // Sign-in attempts per address per 15 minutes. Raise only for automated test servers.
     LOGIN_RATE_LIMIT: z.coerce.number().int().min(1).max(10000).default(20),
     // Attendance policy (demo defaults; set to the school's real policy).

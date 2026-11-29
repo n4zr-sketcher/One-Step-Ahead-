@@ -37,6 +37,7 @@ export function createApp(
   const accounts = accountService(config, sendReset);
   app.locals.email = email;
   app.disable("x-powered-by");
+  if (config.TRUST_PROXY) app.set("trust proxy", config.TRUST_PROXY);
   app.use(helmet());
   app.use(
     cors({
