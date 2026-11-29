@@ -23,18 +23,18 @@ The app is built in 12 phases. Phases 01–08 are complete. See the [phase track
 
 ## What works today
 
-| Phase | Area                                                                                                                     | Status      |
-| ----- | ------------------------------------------------------------------------------------------------------------------------ | ----------- |
-| 01    | Workspace, MongoDB replica set, health and readiness checks, synthetic school seed                                       | Done        |
-| 02    | Branding, light/dark/system theme, responsive role navigation (sidebar, bottom bar, More)                                | Done        |
-| 03    | Sign in, sign out, session refresh, forgot/reset password, role and record access, profile                               | Done        |
-| 04    | Role dashboards and subject catalogue                                                                                    | Done        |
-| 05    | Classes and sessions: schedule, weekly repeats, conflicts, reschedule, cancel, calendar views                            | Done        |
-| 06    | Attendance: daily and per-session registers, corrections with audit, summaries, percentages                              | Done        |
-| 07    | Homework: set, edit, remove, link to a class; each student's own progress; overdue                                       | Done        |
-| 08    | Marks & results: draft marks, explicit publish, corrections, weighted totals, grades, trend, report card                 | Done        |
-| 09    | Email notifications (Gmail SMTP) and teacher messages done; real-Gmail test, in-app inbox, Google Calendar/Tasks pending | Partly done |
-| 10–12 | AI, polish, QA                                                                                                           | Pending     |
+| Phase | Area                                                                                                                               | Status      |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| 01    | Workspace, MongoDB replica set, health and readiness checks, synthetic school seed                                                 | Done        |
+| 02    | Branding, light/dark/system theme, responsive role navigation (sidebar, bottom bar, More)                                          | Done        |
+| 03    | Sign in, sign out, session refresh, forgot/reset password, role and record access, profile                                         | Done        |
+| 04    | Role dashboards and subject catalogue                                                                                              | Done        |
+| 05    | Classes and sessions: schedule, weekly repeats, conflicts, reschedule, cancel, calendar views                                      | Done        |
+| 06    | Attendance: daily and per-session registers, corrections with audit, summaries, percentages                                        | Done        |
+| 07    | Homework: set, edit, remove, link to a class; each student's own progress; overdue                                                 | Done        |
+| 08    | Marks & results: draft marks, explicit publish, corrections, weighted totals, grades, trend, report card                           | Done        |
+| 09    | Email notifications (Gmail SMTP, verified with a real send) and teacher messages done; in-app inbox, Google Calendar/Tasks pending | Partly done |
+| 10–12 | AI, polish, QA                                                                                                                     | Pending     |
 
 After signing in, each role's **Overview** shows real data from MongoDB:
 

@@ -49,7 +49,7 @@ Outbox jobs now waiting for the Phase 09 worker: `session.*`, `attendance.absent
   or run `npx.cmd playwright install chromium`.
 - `docs/TEST_REPORT.md` and `docs/API.md` contain a duplicated Phase 03 section/table from an
   earlier agent. Left in place; tidy when convenient.
-- Real Gmail delivery is still unverified: add SMTP settings and `SMTP_TEST_RECIPIENT` to `.env`, then run `npm.cmd run email:test`. Only mark Gmail SMTP verified after Gmail accepts that message and it arrives.
+- Gmail SMTP: real test email accepted by Gmail (`SMTP 250`) on 29 November 2026. The owner confirmed it arrived: Gmail SMTP is verified. `npm run email:test` needs the local database ready (start it with `npm run db:dev` or `npm start`).
 - Playwright Chromium was installed on 29 November 2026, so `npm run test:e2e` now works without `PLAYWRIGHT_CHANNEL`.
 
 ## Environment Requirements
@@ -71,7 +71,7 @@ First-run setup lives in `server/src/config/localDev.js` (development only).
 
 ## Next Actions (Phase 09 — Messaging & Integrations)
 
-1. Real Gmail smoke test with approved credentials (`npm run email:test`) and record the result in TEST_REPORT
+1. Done: Gmail SMTP verified with a real send (29 November 2026)
 2. Messages: done (class-level announcements with preview and explicit Send). Still open: read state
 3. Notifications collection + inbox (bell): deep links, read/unread, deduplication; add an in-app handler beside the email handler in `services/notifications.js` (the outbox worker, leases, retries and stale-job suppression already exist)
 4. Browser and axe test for the Messages page
