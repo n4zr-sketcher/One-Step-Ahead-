@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import express from "express";
 import helmet from "helmet";
 import cors from "cors";
@@ -64,6 +66,15 @@ export function createApp(
     aiRoutes(config, accounts, ai),
     accountRoutes(config, accounts),
   );
+  // Hosted on one service (e.g. Render): serve the built web app from the
+  // same origin as the API, with the single-page app's index.html as fallback.
+  const webApp = fileURLToPath(new URL("../../client/dist", import.meta.url));
+  if (config.NODE_ENV === "production" && existsSync(webApp + "/index.html")) {
+    app.use(express.static(webApp, { index: false, maxAge: "1h" }));
+    app.get(/^\/(?!api\/).*/, (_req, res) =>
+      res.sendFile(webApp + "/index.html"),
+    );
+  }
   app.use((_req, res) => res.status(404).json({ error: "not_found" }));
   app.use((err, _req, res, _next) => {
     if (err instanceof HttpError)

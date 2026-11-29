@@ -1,0 +1,10 @@
+# Never upload secrets or local data to Vercel.
+.env
+.env.*
+!.env.example
+.local
+node_modules
+test-results
+playwright-report
+*.docx
+.claude
