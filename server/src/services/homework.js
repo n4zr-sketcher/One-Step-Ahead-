@@ -376,7 +376,17 @@ export async function removeHomework(user, id, { version }, now) {
 
 /* ── Student progress ──────────────────────────────────────────────── */
 
-export async function setProgress(user, id, { status, version }, now) {
+/**
+ * A student's own completion. `source: "google"` marks changes read from
+ * Google Tasks (audited as such, and not pushed back to Google).
+ */
+export async function setProgress(
+  user,
+  id,
+  { status, version },
+  now,
+  { source = "app" } = {},
+) {
   if (user.role !== "student") throw new HttpError(403, "forbidden");
   const learner = await targetStudent(user);
   const hw = await homeworkById(id);
@@ -416,6 +426,7 @@ export async function setProgress(user, id, { status, version }, now) {
             homeworkId: String(hw._id),
             studentId: learner.id,
             status,
+            source,
           }),
         ],
         session,
@@ -427,7 +438,8 @@ export async function setProgress(user, id, { status, version }, now) {
             status === "completed" ? "homework.complete" : "homework.reopen",
           entityType: "homeworkProgress",
           entityId: saved._id,
-          fields: ["status"],
+          fields:
+            source === "app" ? ["status"] : ["status", "source:" + source],
         },
         session,
       );

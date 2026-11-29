@@ -1353,3 +1353,15 @@ div.session-card {
 .settings-panel .MuiFormHelperText-root.Mui-disabled {
   color: var(--muted);
 }
+.google-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 16px;
+  margin: 0;
+}
+.google-facts dt {
+  color: var(--muted);
+}
+.google-facts dd {
+  margin: 0;
+}

@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { startReplica } from "../scripts/replica.js";
 
 const replica = await startReplica();
@@ -19,6 +20,12 @@ const env = {
   SMTP_PASS: "",
   // Run the notification worker often so the bell updates during tests.
   EMAIL_WORKER_INTERVAL_SECONDS: "5",
+  // A fake Google client: the Connect button works, but tests never reach
+  // Google with the developer's real OAuth client.
+  GOOGLE_CLIENT_ID: "e2e-client.apps.googleusercontent.com",
+  GOOGLE_CLIENT_SECRET: "e2e-not-a-secret",
+  GOOGLE_REDIRECT_URI: "http://127.0.0.1:4319/api/v1/google/callback",
+  TOKEN_ENCRYPTION_KEY: randomBytes(32).toString("base64"),
 };
 // Seed asynchronously: a blocking spawnSync would stop this process from
 // draining the in-process replica's output, which can stall mongod.

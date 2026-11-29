@@ -11,6 +11,8 @@ import { resultsRoutes } from "./routes/results.js";
 import { accountService } from "./services/accounts.js";
 import { messageRoutes } from "./routes/messages.js";
 import { createEmailService } from "./services/email.js";
+import { googleRoutes } from "./routes/google.js";
+import { googleService } from "./services/google.js";
 import { HttpError } from "./utils/http.js";
 
 /**
@@ -18,7 +20,13 @@ import { HttpError } from "./utils/http.js";
  * Password-reset email needs a ready email service; otherwise forgot-password
  * answers 503.
  */
-export function createApp(config, { email = createEmailService(config) } = {}) {
+export function createApp(
+  config,
+  {
+    google = googleService(config),
+    email = createEmailService(config, { jobHooks: [google.enqueueForJob] }),
+  } = {},
+) {
   const app = express();
   const sendReset = email.available
     ? (args) => email.sendPasswordReset(args)
@@ -48,6 +56,7 @@ export function createApp(config, { email = createEmailService(config) } = {}) {
     homeworkRoutes(config, accounts),
     resultsRoutes(config, accounts),
     messageRoutes(config, accounts, email),
+    googleRoutes(config, accounts, google),
     accountRoutes(config, accounts),
   );
   app.use((_req, res) => res.status(404).json({ error: "not_found" }));

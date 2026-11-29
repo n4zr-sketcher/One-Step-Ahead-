@@ -15,6 +15,9 @@ const generated = {
   JWT_ACCESS_SECRET: () => randomBytes(48).toString("hex"),
   JWT_REFRESH_SECRET: () => randomBytes(48).toString("hex"),
   DEMO_SEED_PASSWORD: () => randomBytes(12).toString("base64url"),
+  // Encrypts stored Google tokens. Filled only when empty: changing it later
+  // makes existing Google connections unreadable (users must reconnect).
+  TOKEN_ENCRYPTION_KEY: () => randomBytes(32).toString("base64"),
 };
 
 /** Create the root .env from the template, or fill empty generated keys. */

@@ -4,6 +4,8 @@ import { loadConfig } from "./config/env.js";
 import { connectDatabase } from "./config/database.js";
 import { mailSettings } from "./adapters/mailTransport.js";
 import { createEmailService } from "./services/email.js";
+import { googleService } from "./services/google.js";
+import { googleSettings } from "./adapters/google.js";
 import { describeEmail, startEmailWorker } from "./jobs/emailWorker.js";
 import {
   connectLocal,
@@ -16,7 +18,10 @@ async function main() {
   const config = loadConfig();
   // In development this also starts the local replica set if it isn't running.
   const stopDatabase = await connectLocal(config, connectDatabase);
-  const email = createEmailService(config);
+  const google = googleService(config);
+  const email = createEmailService(config, {
+    jobHooks: [google.enqueueForJob],
+  });
   let worker = null;
   const shutdown = async () => {
     await worker?.stop();
@@ -45,8 +50,17 @@ async function main() {
                 "). Emails stay queued until this is fixed.",
         ),
       );
-  if (config.EMAIL_WORKER) worker = startEmailWorker(email, config);
-  const server = createApp(config, { email }).listen(
+  const g = googleSettings(config);
+  console.info(
+    g.available
+      ? "Google Calendar and Tasks: configured."
+      : "Google Calendar and Tasks are off (missing " +
+          g.missing.join(", ") +
+          ").",
+  );
+  if (config.EMAIL_WORKER)
+    worker = startEmailWorker(email, config, console, google);
+  const server = createApp(config, { email, google }).listen(
     config.PORT,
     host,
     (error) => {

@@ -2,15 +2,23 @@
  * Runs the email pipeline on timers: outbox → delivery queue → Gmail, plus the
  * reminder scan. Leases make it safe to run in several processes at once.
  */
-export function startEmailWorker(service, config, log = console) {
+export function startEmailWorker(
+  service,
+  config,
+  log = console,
+  google = null,
+) {
   let busy = false;
   let stopped = false;
   async function cycle() {
     if (busy || stopped) return;
     busy = true;
     try {
-      await service.dispatchOutbox();
+      // Clear a backlog in one go (each job is quick); email itself is still
+      // limited by EMAIL_BATCH_SIZE and the send gap.
+      await service.dispatchOutbox(200);
       await service.processQueue();
+      if (google?.available) await google.processPending();
     } catch {
       log.error("Email worker cycle failed; it will try again.");
     } finally {
@@ -25,9 +33,18 @@ export function startEmailWorker(service, config, log = console) {
       log.error("Reminder scan failed; it will try again.");
     }
   }
+  async function pollGoogle() {
+    if (stopped || !google?.available) return;
+    try {
+      await google.pollTasks();
+    } catch {
+      log.error("Google Tasks check failed; it will try again.");
+    }
+  }
   const timers = [
     setInterval(cycle, config.EMAIL_WORKER_INTERVAL_SECONDS * 1000),
     setInterval(reminders, config.REMINDER_SCAN_MINUTES * 60 * 1000),
+    setInterval(pollGoogle, config.GOOGLE_TASKS_POLL_MINUTES * 60 * 1000),
   ];
   for (const t of timers) t.unref?.();
   const first = setTimeout(() => reminders().then(cycle), 2000);

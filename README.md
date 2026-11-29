@@ -13,6 +13,7 @@ The app is built in 12 phases. Phases 01–08 are complete. See the [phase track
 - [Demo accounts](#demo-accounts)
 - [Environment variables](#environment-variables)
 - [Email (Gmail SMTP)](#email-gmail-smtp)
+- [Google Calendar and Tasks](#google-calendar-and-tasks)
 - [npm scripts](#npm-scripts)
 - [Testing](#testing)
 - [Project structure](#project-structure)
@@ -23,18 +24,18 @@ The app is built in 12 phases. Phases 01–08 are complete. See the [phase track
 
 ## What works today
 
-| Phase | Area                                                                                                                                 | Status      |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
-| 01    | Workspace, MongoDB replica set, health and readiness checks, synthetic school seed                                                   | Done        |
-| 02    | Branding, light/dark/system theme, responsive role navigation (sidebar, bottom bar, More)                                            | Done        |
-| 03    | Sign in, sign out, session refresh, forgot/reset password, role and record access, profile                                           | Done        |
-| 04    | Role dashboards and subject catalogue                                                                                                | Done        |
-| 05    | Classes and sessions: schedule, weekly repeats, conflicts, reschedule, cancel, calendar views                                        | Done        |
-| 06    | Attendance: daily and per-session registers, corrections with audit, summaries, percentages                                          | Done        |
-| 07    | Homework: set, edit, remove, link to a class; each student's own progress; overdue                                                   | Done        |
-| 08    | Marks & results: draft marks, explicit publish, corrections, weighted totals, grades, trend, report card                             | Done        |
-| 09    | Email (Gmail SMTP, verified with a real send), teacher messages and the in-app notification bell done; Google Calendar/Tasks pending | Partly done |
-| 10–12 | AI, polish, QA                                                                                                                       | Pending     |
+| Phase | Area                                                                                                                             | Status  |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| 01    | Workspace, MongoDB replica set, health and readiness checks, synthetic school seed                                               | Done    |
+| 02    | Branding, light/dark/system theme, responsive role navigation (sidebar, bottom bar, More)                                        | Done    |
+| 03    | Sign in, sign out, session refresh, forgot/reset password, role and record access, profile                                       | Done    |
+| 04    | Role dashboards and subject catalogue                                                                                            | Done    |
+| 05    | Classes and sessions: schedule, weekly repeats, conflicts, reschedule, cancel, calendar views                                    | Done    |
+| 06    | Attendance: daily and per-session registers, corrections with audit, summaries, percentages                                      | Done    |
+| 07    | Homework: set, edit, remove, link to a class; each student's own progress; overdue                                               | Done    |
+| 08    | Marks & results: draft marks, explicit publish, corrections, weighted totals, grades, trend, report card                         | Done    |
+| 09    | Email (Gmail SMTP, verified), teacher messages, notification bell, Google Calendar and Tasks (real-account sign-in test pending) | Built   |
+| 10–12 | AI, polish, QA                                                                                                                   | Pending |
 
 After signing in, each role's **Overview** shows real data from MongoDB:
 
@@ -71,6 +72,8 @@ Each Overview also lists the next five classes.
 **Messages**: teachers write to one of their own classes (students, parents or both), preview, then press **Send message**. Students and parents see messages for their own classes only. A message marked **Important** is also emailed.
 
 **Email notifications** (free personal Gmail SMTP, see [Email (Gmail SMTP)](#email-gmail-smtp)): new, moved and cancelled classes; class reminders; new and changed homework; homework due-soon reminders (only to students who haven't finished, and their parents); absences; low-attendance warnings; results published and published marks corrected (no marks in the email); important teacher messages; password reset. Students and parents choose topics under **Profile → Notifications**. Password-reset email is always sent.
+
+**Google Calendar and Tasks** (optional, see [Google Calendar and Tasks](#google-calendar-and-tasks)): in Profile, students and parents can connect their own Google account (separate from school sign-in). Classes then appear in a "One Step Ahead" calendar, and moves and cancellations update the same event. Students also get each homework as a task in a "One Step Ahead" task list; ticking it done in Google Tasks or in the app updates both. Parents get Calendar only, and nothing about marks or attendance is shared.
 
 **Notification bell**: the same events also appear in each student's and parent's in-app inbox (the bell in the top bar, with an unread count). Opening one marks it read and goes to the right page; **Mark all as read** clears the count. It works even when email is off, and can be turned off in Profile. Each person sees only their own notifications.
 
@@ -263,6 +266,45 @@ The script first logs in to Gmail without sending, then sends one message and re
 - Without email settings the app works normally. Notifications are logged as `skipped`, the profile says email is unavailable, and teachers are told when an important message wasn't emailed. Teachers can check sender status, quota and counts at `GET /api/v1/email/status`.
 - Delivery logs are kept for 180 days.
 
+## Google Calendar and Tasks
+
+Students and parents can connect their own Google account in **Profile**. This is separate from school sign-in and is optional.
+
+| Who     | Google Calendar                                        | Google Tasks                                                           |
+| ------- | ------------------------------------------------------ | ---------------------------------------------------------------------- |
+| Student | Their class's sessions, in a "One Step Ahead" calendar | Each homework as a task in a "One Step Ahead" list, two-way completion |
+| Parent  | Their children's classes                               | —                                                                      |
+| Teacher | —                                                      | —                                                                      |
+
+**Set up the Google OAuth client** (free; no billing is needed for these APIs):
+
+1. In [Google Cloud Console](https://console.cloud.google.com), create a project and enable **Google Calendar API** and **Google Tasks API**.
+2. In **Google Auth Platform**, set up the consent screen (External audience, Testing status), and add each Google account you will test with under **Audience → Test users**.
+3. Under **Clients**, create a **Web application** client. Add the authorized redirect URI `http://127.0.0.1:4000/api/v1/google/callback`.
+4. Put the values in the root `.env`:
+
+```env
+GOOGLE_CLIENT_ID=....apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=...
+GOOGLE_REDIRECT_URI=http://127.0.0.1:4000/api/v1/google/callback
+# TOKEN_ENCRYPTION_KEY is generated on first start if empty. Keep it.
+```
+
+5. Run `npm.cmd run google:check`. It asks Google whether it accepts the client ID, redirect URI and secret, without signing anyone in.
+
+**How it works**
+
+- **Least access:** the app asks only for calendars it creates (`calendar.app.created`), Google Tasks for students, and the account's email address so the profile can show which account is linked.
+- **Secure sign-in:** sign-in uses Google's authorization code flow with PKCE. The one-time state expires after 10 minutes and must come back to the same user, sign-in session and browser.
+- **Tokens:** tokens are encrypted at rest (AES-256-GCM) and never sent to the browser. Refreshed tokens are saved automatically. If Google stops accepting them (revoked, password change, or the 7-day limit for apps in Testing), the profile and the bell ask the person to **Reconnect**. Nothing is lost while waiting.
+- **Same event, updated:** a moved or cancelled class updates the same event; cancelled classes stay visible with no reminders. Reminders follow each person's own Google settings.
+- **Homework tasks:** each task holds the due date. Google Tasks has no due time, so the exact time is written in the task notes.
+- **Two-way completion:** ticking done in either place updates the student's own record. Tasks are checked every `GOOGLE_TASKS_POLL_MINUTES` (default 5), and the latest change wins; on a tie the school record wins. Edits to the title or date in Google are put back.
+- **Deleting in Google:** a task deleted in Google stays deleted and the homework is untouched. **Sync again** brings it back.
+- **Disconnect** removes the One Step Ahead calendar and task list from the Google account and revokes access.
+- **Failures:** Google problems (rate limits, outages) are retried with backoff, and the app keeps working without Google.
+- **Privacy:** calendar entries never include marks, attendance, email addresses or children's names.
+
 ## npm scripts
 
 Run from the project root. Inside the folders, `server` has `npm start`, `npm run dev` and `npm run seed`, and `client` has `npm run dev` and `npm run build`.
@@ -283,6 +325,7 @@ Run from the project root. Inside the folders, `server` has `npm start`, `npm ru
 | `npm run test:e2e`         | Browser tests with Playwright                                       |
 | `npm run email:test`       | Checks the Gmail login and sends one email to `SMTP_TEST_RECIPIENT` |
 | `npm run email:worker`     | Runs the email queue as its own process                             |
+| `npm run google:check`     | Checks the Google OAuth client against Google (no sign-in)          |
 
 ## Testing
 
@@ -301,7 +344,7 @@ npm.cmd run test:e2e
 
 - Integration and browser tests start their **own temporary** replica sets. They never touch your development data in `.local/mongo`.
 - Browser tests seed a throwaway demo school with a random password. They need ports **4319** and **5189** free.
-- Latest results (Phase 09 email and bell): lint clean, 82 unit/component tests, 107 integration tests and 32 browser tests, all passing. Automated email tests use a mocked SMTP transport. Details are in the [test report](docs/TEST_REPORT.md).
+- Latest results (Phase 09 Google): lint clean, 94 unit/component tests, 125 integration tests and 36 browser tests, all passing. Email and Google tests use a mocked SMTP transport and a fake Google. Details are in the [test report](docs/TEST_REPORT.md).
 
 Before committing, run `npm run format` and `npm run lint`.
 
@@ -366,6 +409,8 @@ All endpoints are under `/api/v1`. During development, Vite forwards `/api` from
 | GET, POST        | `/announcements`                                                                                    | GET: role-scoped; POST: teacher (own class and subject) |
 | GET              | `/email/status`                                                                                     | Teacher (counts and quota only, no addresses)           |
 | GET, POST        | `/notifications[?status=unread]`, `/notifications/:id/read`, `/notifications/read-all`              | Signed in (own notifications only)                      |
+| GET, POST        | `/integrations/google/status`, `/authorize`, `/disconnect`, `/resync`                               | Student, parent (own connection)                        |
+| GET              | `/google/callback` (Google redirects here)                                                          | One-time state + browser cookie                         |
 
 Request and response shapes, error codes and permissions are in [docs/API.md](docs/API.md).
 
@@ -392,6 +437,9 @@ Request and response shapes, error codes and permissions are in [docs/API.md](do
 | `Port 5173 is already in use` or `Unable to listen on port 4000` | The app is already running in another terminal. Stop that copy first (Ctrl+C).                                                                                                              |
 | Playwright: `Executable doesn't exist`                           | Set `$env:PLAYWRIGHT_CHANNEL = "chrome"`, or run `npx.cmd playwright install chromium`.                                                                                                     |
 | Forgot password shows an error                                   | Expected without email settings (the API returns `503`). See [Email (Gmail SMTP)](#email-gmail-smtp).                                                                                       |
+| Google: `Error 400: redirect_uri_mismatch`                       | `GOOGLE_REDIRECT_URI` must match the URI in Google Cloud → Clients exactly (including `http://127.0.0.1:4000`).                                                                             |
+| Google: "Access blocked: app has not completed verification"     | Add the Google account under Google Auth Platform → Audience → Test users.                                                                                                                  |
+| Profile says "Reconnect needed"                                  | Google stopped accepting the saved access (revoked, password change, or the 7-day limit for apps in Testing). Choose Reconnect.                                                             |
 | `Gmail SMTP login failed (EAUTH 535 5.7.8)`                      | Gmail rejected the login. Use an App Password (not the normal password), check `SMTP_USER`, and make sure 2-Step Verification is still on.                                                  |
 | Emails stay `retrying` after `gmail_rate_limited`                | Gmail is throttling the account. Sending resumes automatically. Lower `EMAIL_DAILY_LIMIT` if it keeps happening.                                                                            |
 

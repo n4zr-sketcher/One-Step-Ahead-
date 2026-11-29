@@ -46,6 +46,8 @@ export function createEmailService(config, options = {}) {
     options.sleep || ((ms) => new Promise((r) => setTimeout(r, ms)));
   const log = options.log || console;
   const notifications = notificationService(config);
+  // Other channels fed by the same outbox jobs (Google Calendar/Tasks).
+  const jobHooks = options.jobHooks || [];
   const from = settings.from;
   const ready = settings.state === "configured" && Boolean(transport);
   const leaseMs = 2 * minute;
@@ -174,6 +176,7 @@ export function createEmailService(config, options = {}) {
       try {
         const docs = await notifications.forJob(job, now);
         if (docs) await queue(docs);
+        for (const hook of jobHooks) await hook(job);
         await finishOutboxJob(job._id, {
           status: docs ? "done" : "superseded",
           lastError: null,

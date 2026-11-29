@@ -1,5 +1,18 @@
 # Decisions
 
+## Phase 09 (Google Calendar and Tasks)
+
+- Official per-API client libraries (`google-auth-library`, `@googleapis/calendar`, `@googleapis/tasks`) instead of the full `googleapis` bundle: same project and API, a fraction of the size.
+- Scopes: `calendar.app.created` (only calendars this app creates) for students and parents, `tasks` for students, plus `openid email` to show which Google account is linked. Parents are never asked for Tasks.
+- OAuth: authorization code with PKCE. The state is random, stored hashed, single use and valid for 10 minutes, and is bound to the user, their sign-in session and an HttpOnly SameSite=Lax browser cookie. Lax is needed because school cookies are SameSite=Strict and are not sent on the redirect back from Google. The callback path comes from `GOOGLE_REDIRECT_URI`.
+- Refresh and access tokens are AES-256-GCM encrypted with `TOKEN_ENCRYPTION_KEY`, which is generated into `.env` on first start only when empty. Refreshed or rotated tokens are saved encrypted. A changed key, `invalid_grant`, 401 or a missing scope marks the connection `reconnect_required` and posts one bell notification a day. Nothing is lost while waiting.
+- Sync is desired-state: each outbox job marks `externalMappings` rows (unique user + kind + record) `pending`, and the worker writes the record's current state. A hash of the last write skips unchanged records without an API call.
+- Events use a fixed ID (`osa` + session id), so a retried create gets 409 and becomes an update. Cancelled classes stay as "Cancelled: …" with no reminders. Reminders follow each person's own Google settings. If the calendar is deleted in Google, a new one is made and refilled.
+- Tasks: one per student per homework. The due date only (Google Tasks has no time); the exact time is in the notes. A create whose response was lost (`uncertain`) is looked up by its `Ref: osa-<homeworkId>` line before creating again.
+- Two-way completion: polling every `GOOGLE_TASKS_POLL_MINUTES` with `updatedMin` (2-minute overlap), all pages, completed, hidden and deleted. The later change wins; on a tie the school record wins. Google-made changes go through the normal progress service (version check, audit `source:google`) and aren't pushed back. Title, notes and date edits in Google are put back. A task deleted in Google stays deleted (homework untouched) until Resync. Teacher removal deletes the task.
+- Disconnect deletes the app's own calendar and task list, then revokes the grant. Reconnecting the same Google account keeps the calendar and list, so nothing is duplicated.
+- Calendar invitations for people who haven't connected are not sent (the master prompt makes them optional), so no one ever gets both a copy and an invite.
+
 ## Phase 09 (email)
 
 - Free personal Gmail over SMTP (Nodemailer, port 465, App Password). No paid provider, Workspace or extra accounts. Email is off unless `SMTP_ENABLED=true`; missing settings never stop the API.

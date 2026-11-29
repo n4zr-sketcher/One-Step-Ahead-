@@ -109,6 +109,48 @@ const schema = z
     // Pause between messages so Gmail doesn't see a burst.
     EMAIL_SEND_GAP_MS: z.coerce.number().int().min(0).max(60000).default(1500),
     // Reminder lead times in hours (0 turns the reminder off).
+    // Google Calendar and Tasks (optional; all four values turn it on).
+    TOKEN_ENCRYPTION_KEY: z
+      .string()
+      .trim()
+      .optional()
+      .refine(
+        (v) => !v || Buffer.from(v, "base64").length === 32,
+        "must be 32 random bytes, base64",
+      )
+      .transform((v) => v || undefined),
+    GOOGLE_CLIENT_ID: z
+      .string()
+      .trim()
+      .optional()
+      .transform((v) => v || undefined),
+    GOOGLE_CLIENT_SECRET: z
+      .string()
+      .trim()
+      .optional()
+      .transform((v) => v || undefined),
+    GOOGLE_REDIRECT_URI: z
+      .union([z.literal(""), z.url({ protocol: /^https?$/ })])
+      .optional()
+      .refine(
+        (v) => !v || new URL(v).pathname.startsWith("/api/v1/"),
+        "must point at /api/v1/...",
+      )
+      .transform((v) => v || undefined),
+    // How often connected students' Google Tasks are checked for completions.
+    GOOGLE_TASKS_POLL_MINUTES: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(1440)
+      .default(5),
+    // How far ahead classes are copied to Google Calendar when someone connects.
+    GOOGLE_CALENDAR_DAYS_AHEAD: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(366)
+      .default(90),
     SESSION_REMINDER_HOURS: z.coerce.number().min(0).max(168).default(24),
     HOMEWORK_REMINDER_HOURS: z.coerce.number().min(0).max(168).default(24),
     REMINDER_SCAN_MINUTES: z.coerce.number().int().min(1).max(1440).default(15),

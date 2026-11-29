@@ -67,9 +67,17 @@
   All/Unread, open-to-read with deep links and Mark all as read; `inAppUpdates` switch in Profile;
   works without SMTP. 1 integration, 3 component and 3 browser tests (incl. axe).
 
+- **Phase 09 (part) — Google Calendar and Tasks**: OAuth (PKCE, state bound to user, session
+  and browser), encrypted tokens with refresh/rotation and reconnect, one event per person per
+  class in a dedicated calendar, one task per student per homework in a dedicated list,
+  two-way completion by polling with a deterministic tie-break, remote-deletion handling,
+  retries, uncertain-create reconciliation, Resync and Disconnect; Profile section;
+  `npm run google:check`. 8 unit, 18 integration, 4 component and 4 browser tests.
+  Real-account sign-in test pending.
+
 ## Pending
 
-- Phase 09 — remaining: Google Calendar and Tasks
+- Phase 09 — remaining: real-account Google sign-in smoke test
 - Phase 10 — AI Assistant
 - Phase 11 — Animations & Skeleton Loaders
 - Phase 12 — QA & Deployment

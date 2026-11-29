@@ -2,9 +2,29 @@
 
 ## Current State (29 November 2026)
 
-**Active Phase**: 09 — Messages, notifications, Google and email integrations (in progress: email, messages and in-app bell done; Google Calendar/Tasks pending)
+**Active Phase**: 09 — Messages, notifications, Google and email integrations (built; waiting on the real-account Google sign-in smoke test)
 
 **Last Agent**: Claude Code (Claude Opus 5.5), 29 November 2026
+
+## Phase 09 — Google Calendar and Tasks
+
+- `adapters/google.js` (real Google: OAuth with PKCE, Calendar, Tasks; error classes), `models/google.js` (`googleConnections`, `oauthStates`, `externalMappings`), `repositories/google.js`, `services/google.js` (connect, backfill, outbox hook, sync worker, Tasks polling, token refresh/reconnect), `utils/tokenCipher.js` (AES-256-GCM)
+- `controllers/google.js`, `routes/google.js` (status/authorize/disconnect/resync and the callback at the `GOOGLE_REDIRECT_URI` path)
+- `services/email.js` takes `jobHooks`; `jobs/emailWorker.js` runs `google.processPending()` each cycle and `google.pollTasks()` every `GOOGLE_TASKS_POLL_MINUTES`; `setProgress` takes `{source}`
+- `config/localDev.js` generates `TOKEN_ENCRYPTION_KEY` only when empty; `jobs/googleCheck.js` = `npm run google:check`
+- Client: `features/GoogleConnection.jsx` in Profile (students and parents)
+- `e2e/start.js` uses a fake Google client so tests never reach Google
+- Tests: `server/tests/google.test.js`, `server/tests/google.integration.js` + `fakeGoogle.js`, `client/tests/google.test.jsx`, `e2e/google.spec.js`. Results: lint 0, unit 94/94, integration 125/125, e2e 36/36 (twice), build OK; `npm run google:check` passed against Google.
+
+**Real-account smoke test (to do, with an approved Google test account):**
+
+1. In Google Cloud → Google Auth Platform → Audience, add the test Google account under Test users. Calendar and Tasks APIs must be enabled.
+2. `npm.cmd start` (API on port 4000, matching `GOOGLE_REDIRECT_URI`) and `npm.cmd run dev`.
+3. Sign in as `student.anu@example.invalid` → Profile → Connect Google account → choose the test account → allow Calendar and Tasks.
+4. Back in Profile: Status "Up to date" within a minute. In Google Calendar a "One Step Ahead" calendar shows 8A classes; in Google Tasks a "One Step Ahead" list shows 8A homework.
+5. Tick a task done in Google Tasks; within `GOOGLE_TASKS_POLL_MINUTES` the app shows it done. Then reschedule a class as `teacher.mira` and see the same event move.
+6. Optionally repeat 3–4 as `parent.kavi@example.invalid` (Calendar only), then Disconnect.
+   Record the results in TEST_REPORT. Only then mark Phase 09 passed.
 
 ## Phase 09 — In-app notification bell
 
@@ -83,5 +103,5 @@ First-run setup lives in `server/src/config/localDev.js` (development only).
 2. Messages: done (class-level announcements with preview and explicit Send). Still open: read state
 3. Done: in-app notification bell
 4. Done: browser and axe test for the Messages page (`e2e/messages.spec.js`)
-5. Google OAuth (Calendar for students/parents, Tasks for students): encrypted refresh tokens, one mapped event/task, update/cancel same IDs, Tasks polling; mock adapters in tests, real-account smoke tests only with approved test accounts
-6. Profile: email/in-app preferences already exist; add Google connect/disconnect and status
+5. Done (built and tested with a fake Google; real-account sign-in test pending): Google OAuth, Calendar and Tasks
+6. Done: Profile has Google connect, status, Resync and Disconnect

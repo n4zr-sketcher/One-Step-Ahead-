@@ -11,6 +11,7 @@ import {
 import { choices, useAppearance } from "../theme/Appearance.jsx";
 import { ChoiceField } from "../components/Controls.jsx";
 import { api } from "../services/api.js";
+import { GoogleConnection } from "./GoogleConnection.jsx";
 
 function AppearanceSection({ notify }) {
   const { preference, apply } = useAppearance();
@@ -258,6 +259,18 @@ function AuthenticatedProfile({ notify }) {
         <h2>Notifications</h2>
         <EmailSettings notify={notify} />
       </section>
+      {(user.role === "student" || user.role === "parent") && (
+        <section
+          className="panel settings-panel"
+          style={{ marginTop: 20 }}
+          aria-labelledby="google-heading"
+        >
+          <h2 id="google-heading">
+            Google Calendar{user.role === "student" ? " and Tasks" : ""}
+          </h2>
+          <GoogleConnection role={user.role} notify={notify} />
+        </section>
+      )}
       <section className="panel settings-panel" style={{ marginTop: 20 }}>
         <h2>Display preferences</h2>
         <AppearanceSection notify={notify} />

@@ -24,7 +24,8 @@
     "test:e2e": "playwright test",
     "build": "npm run build --workspace client",
     "email:test": "npm run email:test --workspace server",
-    "email:worker": "npm run email:worker --workspace server"
+    "email:worker": "npm run email:worker --workspace server",
+    "google:check": "npm run google:check --workspace server"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

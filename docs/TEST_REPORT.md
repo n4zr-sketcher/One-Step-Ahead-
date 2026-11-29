@@ -1,5 +1,32 @@
 # Test report
 
+## Phase 09 Google Calendar and Tasks
+
+Run on 29 November 2026.
+
+| Command                                                       | Result                                                                                                                                                                                                                                                                                         |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run lint`                                                | 0 problems                                                                                                                                                                                                                                                                                     |
+| `npm test`                                                    | 15 files, 94 tests passed (adds `server/tests/google.test.js` 8, `client/tests/google.test.jsx` 4)                                                                                                                                                                                             |
+| `npm run test:integration`                                    | 125 tests passed (adds `server/tests/google.integration.js` 18, using the fake Google in `server/tests/fakeGoogle.js`)                                                                                                                                                                         |
+| `npm run build`                                               | Built                                                                                                                                                                                                                                                                                          |
+| `npm run test:e2e`                                            | 36 passed, twice in a row (adds `e2e/google.spec.js`: 2 journeys, 2 axe checks). Two earlier full runs, made while the machine was short of memory and running slowly (5.4–5.9 min instead of 3.2), timed out once in the bell journey. The worker now clears up to 200 outbox jobs per cycle. |
+| Live: `npm run google:check` with the configured OAuth client | Google accepted the authorization request (302 to its sign-in page) and the client ID and secret (a made-up code was rejected with `invalid_grant`, not `invalid_client`). Nothing secret was printed.                                                                                         |
+| **Real-account sign-in test**                                 | **Not run yet.** It needs a person to finish Google's consent screen with an approved test account. See the steps in HANDOVER.                                                                                                                                                                 |
+
+Integration evidence (fake Google, real replica set):
+
+- **Access:** teachers get 403. Without configuration, status reports `available: false` and authorize returns 503. Missing CSRF headers get 403, and no cookie 401.
+- **OAuth:** parents aren't asked for Tasks. The state is stored hashed, with an encrypted PKCE verifier that reaches the code exchange. A missing or wrong browser cookie, reuse, an unknown or expired state, a denied consent, a bad code and a signed-out session are each refused with their own result. Unticking Calendar and Tasks revokes the grant and stores nothing.
+- **Connecting:** tokens are stored only encrypted (`v1.`), and status shows the Google email but no tokens. Existing sessions and homework are copied in. Anu and Kavi (8A) get the event and Leela (8B) does not. Only students get tasks.
+- **Calendar:** event IDs are fixed, times carry the Asia/Kolkata zone, reminders use Google defaults, and descriptions have no addresses or child names. A reschedule moves the same event for both student and parent. Re-running every job makes no API call. Cancelling keeps the event as "Cancelled: …" with the reason and no reminders.
+- **Tasks:** teacher edits and app completion or reopening update the same task (`completed` cleared on reopen). Completing in Google updates only Anu's progress, audited `source:google`, and isn't pushed back. A second poll changes nothing. An older Google reopen loses to the school record, which is restored. An edited title is put back. A task deleted in Google never deletes homework, isn't recreated by edits, and comes back with Resync. Teacher removal deletes the task.
+- **Tokens:** refreshed and rotated tokens are saved encrypted.
+- **Failures:** a 429 retries with backoff and then syncs. A 503 after a successful create is reconciled to one task. A calendar deleted in Google is recreated and refilled. A revoked grant marks the connection `reconnect_required`, posts a bell notification, keeps work pending and makes Resync return 409; reconnecting reuses the same task list with no duplicates. A changed encryption key forces a reconnect without crashing.
+- **Disconnect:** removes the calendar and list, revokes the token and deletes the connection and mappings. School data is untouched, and a repeat disconnect is harmless.
+
+Browser evidence: a student's Connect sends the browser to Google (intercepted, so nothing left the machine) with the configured client and redirect, `response_type=code`, `access_type=offline`, PKCE S256, a 43-character state and exactly the four scopes. The OAuth cookie is HttpOnly and Lax. A forged return shows the "took too long or was already used" message. Parents are asked for Calendar only, and teachers see no Google section. Profile passes axe at 390px in light and dark.
+
 ## Phase 09 (part) in-app notification bell
 
 Run on 29 November 2026.
