@@ -1,5 +1,25 @@
 # Test report
 
+## Phase 11 animation and accessible loading states (30 November 2026)
+
+**Passed.**
+
+| Check                            | Result                                                                                                                                                                                                                                              |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run lint`, Prettier         | 0 problems                                                                                                                                                                                                                                          |
+| `npm test`                       | 18 files, 117 tests passed (adds `client/tests/loading.test.jsx`: skeleton status regions, every shape, page loader, thinking dots, bell ring and announcements)                                                                                    |
+| `npm run build`                  | Built                                                                                                                                                                                                                                               |
+| `npm run test:e2e` (first run)   | 34 passed, 5 failed. Four were axe colour-contrast and overflow failures, one a snackbar position check (details below)                                                                                                                             |
+| `npm run test:e2e` (after fixes) | 41 of 42 passed. The one failure was the message journey hitting its 210-second limit while the notification worker caught up on a slow run (7.6 min against 4.2); the same flake is noted under Phase 10. Run alone, `messages.spec.js` passed 3/3 |
+| `e2e/motion.spec.js` (new)       | 3 passed: a held homework request shows a skeleton status region with 0 axe violations, then the list; pages animate in (`osa-rise`) and not at all with reduced motion; a rising unread count rings the bell and announces "2 new notifications"   |
+
+What the first run found, and the fixes:
+
+- **320px top-bar overflow (existing bug):** on preview pages the "Layout preview" chip, Sign in and the bell were 47px wider than a 320px screen. Restoring the pre-Phase 11 files showed the same failure, so it came from the 29 November sign-in fix, which was only checked at 390px. At 375px and below the chip is now screen-reader-only.
+- **Contrast read mid-animation:** axe measured session cards while they were still fading in. The sessions checks now wait for finite animations to finish (`settled` helper).
+- **Snackbar position:** the Undo notice was measured while sliding up; the check now waits for it to settle.
+- The bell's announcer is an `aria-live` region rather than `role="status"`, because tests (and pages) treat "no status region" as "loading finished".
+
 ## Phase 10 real Gemini smoke test (30 November 2026)
 
 **Passed with Gemini only.** At the owner's instruction Phase 10 closes without an NVIDIA test (no NVIDIA key); the NVIDIA adapter stays covered by the mocked unit and integration tests.

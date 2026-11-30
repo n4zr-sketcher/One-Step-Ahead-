@@ -5,7 +5,7 @@ A school communication and academic tracking web app for one school. Teachers, s
 - **Roles:** teacher, student, parent
 - **Subjects:** Mathematics (`MAT`), Science (`SCI`), Social Science (`SST`), English (`ENG`), Tamil (`TAM`)
 - **Live demo:** <https://one-step-ahead-5xj8.vercel.app> (backup: <https://one-step-ahead-1.onrender.com>). The free server sleeps when idle, so the first visit can take up to a minute.
-- **Status:** phases 01–10 passed, 11 (animation and loading states) in progress, 12 (final QA) pending. See the [phase tracker](docs/PHASE_TRACKER.md).
+- **Status:** phases 01–11 passed; 12 (final QA, rehearsal and deployment review) is next. See the [phase tracker](docs/PHASE_TRACKER.md).
 
 ## Features
 

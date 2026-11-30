@@ -14,7 +14,7 @@ Build and verify one phase at a time. Review the evidence at each gate before be
 | 08    | Marks, publication and results                                 | Passed               |
 | 09    | Messages, notifications, Google and email integrations         | Passed               |
 | 10    | Authorized AI assistance                                       | Passed (Gemini only) |
-| 11    | Animation and accessible loading states                        | In progress          |
+| 11    | Animation and accessible loading states                        | Passed               |
 | 12    | Full QA, operational rehearsal and deployment review           | Pending              |
 
 Phase 01 plan: establish a locked npm workspace, implement the two service probes, seed the school relationships in a transaction, and verify the clean install against a real isolated replica set and browser.
@@ -24,3 +24,5 @@ Phases 01 and 02 passed their local gates on 28 November 2026. Phase 03 passed i
 Phase 10 was built on 29 November 2026 (108 unit/component, 135 integration, 39 browser tests passing). It closes after smoke tests against both configured providers once `GEMINI_*` and `NVIDIA_*` are set. Phase 09 passed its real-account Google test the same day.
 
 Phase 10 passed on 30 November 2026 with a real Gemini smoke test (`gemini-3.5-flash`). At the owner's instruction it closed without an NVIDIA test. The run found and fixed answers being cut short by Gemini's thinking tokens (new `GEMINI_THINKING_LEVEL` setting). See the [test report](TEST_REPORT.md).
+
+Phase 11 passed on 30 November 2026: skeleton loaders, page loader, button spinners, entrance motion, sliding snackbars, the bell ring with a spoken announcement, and reduced-motion support (117 unit/component tests; 42 browser tests, the one slow-run timeout passing on its own). See the [test report](TEST_REPORT.md).
