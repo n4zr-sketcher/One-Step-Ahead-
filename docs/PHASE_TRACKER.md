@@ -15,7 +15,7 @@ Build and verify one phase at a time. Review the evidence at each gate before be
 | 09    | Messages, notifications, Google and email integrations         | Passed               |
 | 10    | Authorized AI assistance                                       | Passed (Gemini only) |
 | 11    | Animation and accessible loading states                        | Passed               |
-| 12    | Full QA, operational rehearsal and deployment review           | Pending              |
+| 12    | Full QA, operational rehearsal and deployment review           | In progress          |
 
 Phase 01 plan: establish a locked npm workspace, implement the two service probes, seed the school relationships in a transaction, and verify the clean install against a real isolated replica set and browser.
 
@@ -26,3 +26,5 @@ Phase 10 was built on 29 November 2026 (108 unit/component, 135 integration, 39 
 Phase 10 passed on 30 November 2026 with a real Gemini smoke test (`gemini-3.5-flash`). At the owner's instruction it closed without an NVIDIA test. The run found and fixed answers being cut short by Gemini's thinking tokens (new `GEMINI_THINKING_LEVEL` setting). See the [test report](TEST_REPORT.md).
 
 Phase 11 passed on 30 November 2026: skeleton loaders, page loader, button spinners, entrance motion, sliding snackbars, the bell ring with a spoken announcement, and reduced-motion support (117 unit/component tests; 42 browser tests, the one slow-run timeout passing on its own). See the [test report](TEST_REPORT.md).
+
+Phase 12 started on 30 November 2026. Full local regression passed (117 unit/component, 141 integration, 42 browser tests; audit clean), backup and restore were rehearsed with the new `db:backup`/`db:restore` tools, a CI workflow was added and the hosted demo passed read-only smoke checks. It closes after the owner-only steps in the [test report](TEST_REPORT.md): the first CI run, the hosted real-account walk-through, Gemini key rotation, a real Atlas backup and explicit deploy approval.

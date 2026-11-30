@@ -26,6 +26,8 @@
     "seed": "node src/seeds/run.js",
     "email:test": "node src/jobs/emailTest.js",
     "email:worker": "node src/jobs/emailWorkerMain.js",
-    "google:check": "node src/jobs/googleCheck.js"
+    "google:check": "node src/jobs/googleCheck.js",
+    "db:backup": "node src/jobs/dbBackup.js",
+    "db:restore": "node src/jobs/dbRestore.js"
   }
 }

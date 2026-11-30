@@ -71,12 +71,54 @@ Open the Vercel address → **Sign in** → `student.anu@example.invalid` with t
 | Pages load but `/api` calls fail                                | Render is asleep or down, or `vercel.json` points to the wrong Render address.                    |
 | AI answers stop mid-sentence or time out                        | Set `GEMINI_THINKING_LEVEL=minimal`, or pick a model that isn't overloaded.                       |
 
-## Before real school use (Phase 12)
+## Backup and restore
+
+`npm run db:backup` and `npm run db:restore` use the MongoDB driver directly (no `mongodump` needed). A backup is a folder of Extended JSON files (one per collection, types preserved) plus `manifest.json` with counts, index definitions and a SHA-256 per file. All documents are read in one snapshot, so a backup taken while the app runs is consistent. Restore checks every checksum before it changes anything.
+
+Backups hold password hashes and school records. `backups/` is ignored by Git; keep copies in encrypted storage with restricted access, and delete old ones on a schedule.
+
+**Back up Atlas** (PowerShell, project folder):
+
+```powershell
+$env:MONGODB_URI = (Select-String -Path .env -Pattern '^HOSTED_MONGODB_URI=(.*)$').Matches[0].Groups[1].Value
+npm.cmd run db:backup            # writes backups\one_step_ahead_demo-<time>\
+Remove-Item Env:MONGODB_URI
+```
+
+**Restore** (stop the API first: Render → service → **Suspend**):
+
+```powershell
+$env:MONGODB_URI = "<connection string of the target database>"
+npm.cmd run db:restore -- --from backups\one_step_ahead_demo-<time> --confirm one_step_ahead_demo --replace
+Remove-Item Env:MONGODB_URI
+```
+
+`--confirm` must repeat the target database name. Without `--replace`, restore refuses a database that already holds data. Resume the Render service afterwards and run the checks in step 5.
+
+Rehearsal: `server/tests/backup.integration.js` (part of `npm run test:integration`) seeds a throwaway replica set, backs it up, drops the database, restores it and proves that every document, the unique indexes and sign-in survive, and that a damaged backup is rejected. The command-line tools were also rehearsed end to end; see the [test report](TEST_REPORT.md).
+
+Atlas M0 (free) has no automatic backups, so take one before every release and at least weekly while real data is held. A paid tier adds scheduled snapshots with point-in-time restore.
+
+## Release and rollback
+
+A push to `main` deploys to production (Render and Vercel both auto-deploy), so it needs the owner's explicit approval.
+
+1. **Before:** CI is green on the commit (`.github/workflows/ci.yml`: lint, format, unit, build, audit, integration, browser). Take a backup (above) and note the current production commit (`git rev-parse origin/main`).
+2. **Deploy:** push the approved commit to `main`. Watch the Render deploy log until `/api/v1/ready` returns `{"status":"ready"}`, and the Vercel deployment until it is **Ready**.
+3. **Smoke test** with approved accounts: sign in as a teacher, a student and a parent; check the Overview, one record each role should and should not see, sign-out, and (if enabled) one email and the Google connection.
+4. **Roll back on failure:**
+   - Web app: Vercel → **Deployments** → previous Ready deployment → **Promote to Production** (instant).
+   - API: Render → **Events** → previous successful deploy → **Rollback**.
+   - Code: `git revert <bad commit>` and push, so the next deploy doesn't bring the fault back. Don't force-push `main`.
+   - Data: only if the release changed or damaged records, restore the pre-release backup (above). The schema has no migrations, so older code reads current data.
+5. Record the outcome (commit, time, checks, any rollback) in the [test report](TEST_REPORT.md).
+
+## Before real school use
 
 The current hosting is a demo with synthetic data. Before real data:
 
 - get the school's privacy approval, including for sending data to an AI provider;
-- rehearse a backup and restore of the database, and write down the rollback steps;
-- rotate any secret that has been shared outside the host (for example, an API key pasted into a chat);
-- keep development, staging and production databases separate, with real data only in production;
-- check cookies, CSRF, role isolation and the email worker on the hosted site with real accounts.
+- rotate any secret that has been shared outside the host (the Gemini key was pasted into a chat: create a new key, set it on Render, delete the old one);
+- keep development, staging and production databases separate, with real data only in production (a staging Atlas database plus a second Render service would serve as staging);
+- check cookies, CSRF, role isolation and the email worker on the hosted site with real accounts;
+- move off free tiers that sleep or lack backups if the school relies on the service.

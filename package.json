@@ -25,7 +25,9 @@
     "build": "npm run build --workspace client",
     "email:test": "npm run email:test --workspace server",
     "email:worker": "npm run email:worker --workspace server",
-    "google:check": "npm run google:check --workspace server"
+    "google:check": "npm run google:check --workspace server",
+    "db:backup": "npm run db:backup --workspace server --",
+    "db:restore": "npm run db:restore --workspace server --"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

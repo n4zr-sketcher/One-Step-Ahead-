@@ -10,3 +10,5 @@ playwright-report/
 *.log
 *.pem
 *.key
+# Database backups hold password hashes and school records.
+backups/

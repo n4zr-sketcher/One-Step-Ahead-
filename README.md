@@ -136,20 +136,22 @@ NVIDIA Nemotron can be added as a second provider (`NVIDIA_API_KEY`, `NVIDIA_MOD
 
 Run from the project root.
 
-| Command                    | What it does                                         |
-| -------------------------- | ---------------------------------------------------- |
-| `npm start`                | API on port 4000 (with first-run setup)              |
-| `npm run dev`              | Web app on port 5173                                 |
-| `npm run dev:all`          | Both in one terminal                                 |
-| `npm run build`            | Builds the web app into `client/dist/`               |
-| `npm run seed`             | Loads the demo school by hand (normally automatic)   |
-| `npm run lint`             | ESLint, zero warnings allowed                        |
-| `npm run format`           | Prettier                                             |
-| `npm test`                 | Unit and component tests                             |
-| `npm run test:integration` | API tests against a temporary MongoDB replica set    |
-| `npm run test:e2e`         | Browser tests (Playwright) with accessibility checks |
-| `npm run email:test`       | Sends one test email                                 |
-| `npm run google:check`     | Checks the Google OAuth client                       |
+| Command                    | What it does                                                                |
+| -------------------------- | --------------------------------------------------------------------------- |
+| `npm start`                | API on port 4000 (with first-run setup)                                     |
+| `npm run dev`              | Web app on port 5173                                                        |
+| `npm run dev:all`          | Both in one terminal                                                        |
+| `npm run build`            | Builds the web app into `client/dist/`                                      |
+| `npm run seed`             | Loads the demo school by hand (normally automatic)                          |
+| `npm run lint`             | ESLint, zero warnings allowed                                               |
+| `npm run format`           | Prettier                                                                    |
+| `npm test`                 | Unit and component tests                                                    |
+| `npm run test:integration` | API tests against a temporary MongoDB replica set                           |
+| `npm run test:e2e`         | Browser tests (Playwright) with accessibility checks                        |
+| `npm run email:test`       | Sends one test email                                                        |
+| `npm run google:check`     | Checks the Google OAuth client                                              |
+| `npm run db:backup`        | Backs up the database in `MONGODB_URI` to `backups/`                        |
+| `npm run db:restore`       | Restores a backup (see [deployment](docs/DEPLOYMENT.md#backup-and-restore)) |
 
 Run `npm run format` and `npm run lint` before committing. Integration and browser tests use their own temporary databases and never touch your data. Results for each phase are in the [test report](docs/TEST_REPORT.md).
 
