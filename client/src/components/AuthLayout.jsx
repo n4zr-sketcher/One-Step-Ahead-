@@ -15,27 +15,14 @@ const features = [
   { icon: MessagesSquare, text: "Messages between school and home" },
 ];
 
-/** Split-screen frame for sign in and password pages: a navy brand panel
+/** Split-screen frame for sign in and password pages: a light brand panel
  *  (wide screens only) beside the form card. */
 export function AuthLayout({ title, lead, children }) {
   return (
     <div className="auth-shell">
       <aside className="auth-aside" aria-label="About One Step Ahead">
-        {/* Decorative floating shapes. */}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-16 right-[12%] -z-10 size-56 rounded-full bg-[radial-gradient(circle,rgb(47_125_255/0.55),transparent_70%)] blur-md motion-safe:animate-float-slow"
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-[18%] right-[8%] -z-10 size-24 rotate-12 rounded-3xl border border-white/15 bg-white/5 backdrop-blur-sm motion-safe:animate-float"
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute left-[46%] top-[42%] -z-10 size-3 rounded-full bg-accent motion-safe:animate-float"
-        />
         <Link to="/" aria-label="School workspace" className="self-start">
-          <SchoolBrand surface="dark" />
+          <SchoolBrand />
         </Link>
         <div>
           <h2>Every class, task and result, one step ahead.</h2>

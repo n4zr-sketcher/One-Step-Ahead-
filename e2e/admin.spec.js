@@ -148,3 +148,18 @@ test("other roles can't open the admin API", async ({ page }) => {
   });
   expect(status).toBe(403);
 });
+
+// Regression: a global stylesheet rule once collapsed every MUI text field.
+test("text fields keep their full height", async ({ page }) => {
+  await page.goto("/login");
+  for (const label of ["Email", "Password"]) {
+    const box = await page.getByLabel(label).locator("..").boundingBox();
+    expect(box.height, label).toBeGreaterThanOrEqual(48);
+  }
+  await signIn(page, "admin.office@example.invalid");
+  const search = await page
+    .getByLabel("Search by name or email")
+    .locator("..")
+    .boundingBox();
+  expect(search.height).toBeGreaterThanOrEqual(36);
+});

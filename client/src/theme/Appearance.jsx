@@ -25,26 +25,26 @@ export function useAppearance() {
    Brand blue, navy and orange come from the school logo. */
 export const palettes = {
   light: {
-    brand: "#1d5fd6",
-    brandStrong: "#174bb0",
-    navy: "#0e1e45",
+    brand: "#2457e6",
+    brandStrong: "#1a44c2",
+    navy: "#1d2033",
     accent: "#f7891e",
-    bg: "#f4f7fc",
+    bg: "#f4f5f8",
     surface: "#ffffff",
-    ink: "#0f1b33",
-    muted: "#4b5a72",
-    line: "#e1e8f2",
+    ink: "#1d2033",
+    muted: "#575c72",
+    line: "#e5e7ee",
   },
   dark: {
-    brand: "#86afff",
-    brandStrong: "#a9c6ff",
-    navy: "#0b1630",
+    brand: "#7ea2ff",
+    brandStrong: "#a3bdff",
+    navy: "#0b1020",
     accent: "#ff9f45",
-    bg: "#070d1a",
-    surface: "#0f1a2e",
-    ink: "#eaf0fa",
-    muted: "#a7b4c9",
-    line: "#22314b",
+    bg: "#0e1117",
+    surface: "#161a23",
+    ink: "#e8ebf2",
+    muted: "#a5acbd",
+    line: "#2a3040",
   },
 };
 
@@ -104,21 +104,17 @@ export function AppearanceProvider({ children }) {
           styleOverrides: {
             root: {
               minHeight: 44,
-              borderRadius: 12,
-              paddingInline: 18,
+              // Pill-shaped buttons.
+              borderRadius: 999,
+              paddingInline: 20,
               transition:
                 "background-color 160ms ease, box-shadow 200ms ease, transform 160ms ease",
               "&:active": { transform: "translateY(1px)" },
             },
+            // Flat buttons: colour, not shadow, shows the action.
             contained: {
-              boxShadow: dark
-                ? "none"
-                : "0 1px 2px rgb(14 30 69 / 0.12), 0 6px 16px -6px rgb(29 95 214 / 0.55)",
-              "&:hover": {
-                boxShadow: dark
-                  ? "0 0 0 4px rgb(134 175 255 / 0.18)"
-                  : "0 2px 4px rgb(14 30 69 / 0.14), 0 10px 22px -8px rgb(29 95 214 / 0.65)",
-              },
+              boxShadow: "none",
+              "&:hover": { boxShadow: "none", backgroundColor: p.brandStrong },
             },
             outlined: { borderColor: p.line },
           },

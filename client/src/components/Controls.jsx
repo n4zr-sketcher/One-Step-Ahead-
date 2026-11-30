@@ -28,9 +28,14 @@ export function ChoiceField({
   const note = error || helper;
   return (
     <FormControl error={Boolean(error)} size="small" {...props}>
-      <InputLabel htmlFor={id}>{label}</InputLabel>
+      {/* A native select always shows an option, so the label stays raised
+          (otherwise an empty-value option like "Everyone" sits under it). */}
+      <InputLabel htmlFor={id} shrink>
+        {label}
+      </InputLabel>
       <Select
         native
+        notched
         label={label}
         value={value}
         onChange={(e) => onChange(e.target.value)}

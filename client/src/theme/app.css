@@ -7,6 +7,16 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 @import "./base.css" layer(components);
 
+/* Global box-sizing sits in the lowest layer so MUI's own sizing (text
+   inputs use content-box) still wins inside its components. */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    box-sizing: border-box;
+  }
+}
+
 /* Dark mode follows the Appearance setting (system, light or dark),
    which AppearanceProvider writes to <html data-theme>. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));

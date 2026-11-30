@@ -1,33 +1,32 @@
 /* One Step Ahead — design system (loaded into the `components` layer by
-   app.css). Direction from the ui-ux-pro-max skill: trust blue + orange
-   accent from the logo, soft glass surfaces, Plus Jakarta Sans, 8px grid.
+   app.css). Clean, job-portal style: light grey page, flat white cards with
+   thin borders, one bright blue for actions, dark navy text, small orange
+   touches from the logo. Plus Jakarta Sans, 8px grid.
    Keep colour values in step with `palettes` in Appearance.jsx. */
 
 /* ── Tokens ───────────────────────────────────────────────────────── */
 :root {
-  --bg: #f4f7fc;
+  --bg: #f4f5f8;
   --surface: #ffffff;
-  --surface-2: #f1f5fb;
-  --glass: rgb(255 255 255 / 0.72);
-  --ink: #0f1b33;
-  --muted: #4b5a72;
-  --line: #e1e8f2;
-  --brand: #1d5fd6;
-  --brand-strong: #174bb0;
-  --brand-soft: #e8f0fd;
+  --surface-2: #f7f8fa;
+  --glass: #ffffff;
+  --ink: #1d2033;
+  --muted: #575c72;
+  --line: #e5e7ee;
+  --brand: #2457e6;
+  --brand-strong: #1a44c2;
+  --brand-soft: #edf2fe;
   --on-brand: #ffffff;
-  --navy: #0e1e45;
-  --navy-2: #163a86;
+  --navy: #1d2033;
+  --navy-2: #1a44c2;
   --accent: #f7891e;
   --accent-soft: #fff1e3;
   --accent-ink: #a8430b;
   --mint-soft: #e2f5ee;
   --mint-ink: #19684f;
   --focus: #f7891e;
-  --shadow-soft:
-    0 1px 2px rgb(14 30 69 / 0.05), 0 8px 24px -12px rgb(14 30 69 / 0.14);
-  --shadow-lift:
-    0 2px 6px rgb(14 30 69 / 0.06), 0 18px 40px -16px rgb(29 95 214 / 0.32);
+  --shadow-soft: 0 1px 2px rgb(16 24 40 / 0.04);
+  --shadow-lift: 0 6px 16px -4px rgb(16 24 40 / 0.1);
   --motion-fast: 160ms;
   --motion-base: 260ms;
   --motion-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -37,48 +36,32 @@
   font-synthesis: none;
 }
 [data-theme="dark"] {
-  --bg: #070d1a;
-  --surface: #0f1a2e;
-  --surface-2: #14213a;
-  --glass: rgb(15 26 46 / 0.72);
-  --ink: #eaf0fa;
-  --muted: #a7b4c9;
-  --line: #22314b;
-  --brand: #86afff;
-  --brand-strong: #a9c6ff;
-  --brand-soft: #16264a;
-  --on-brand: #07101f;
-  --navy: #0b1630;
-  --navy-2: #13306e;
+  --bg: #0e1117;
+  --surface: #161a23;
+  --surface-2: #1c2130;
+  --glass: #161a23;
+  --ink: #e8ebf2;
+  --muted: #a5acbd;
+  --line: #2a3040;
+  --brand: #7ea2ff;
+  --brand-strong: #a3bdff;
+  --brand-soft: #1a2440;
+  --on-brand: #0b1020;
+  --navy: #0b1020;
+  --navy-2: #a3bdff;
   --accent: #ff9f45;
   --accent-soft: #33210f;
   --accent-ink: #ffc58c;
   --mint-soft: #0f2c25;
   --mint-ink: #7ed9b8;
-  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 28px -14px rgb(0 0 0 / 0.6);
-  --shadow-lift:
-    0 2px 6px rgb(0 0 0 / 0.35), 0 18px 44px -16px rgb(134 175 255 / 0.25);
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-lift: 0 8px 20px -6px rgb(0 0 0 / 0.5);
 }
 
 /* ── Base ─────────────────────────────────────────────────────────── */
-* {
-  box-sizing: border-box;
-}
 body {
   margin: 0;
   background-color: var(--bg);
-  background-image:
-    radial-gradient(
-      60rem 36rem at 105% -10%,
-      color-mix(in srgb, var(--brand) 11%, transparent),
-      transparent 60%
-    ),
-    radial-gradient(
-      44rem 30rem at -12% 112%,
-      color-mix(in srgb, var(--accent) 9%, transparent),
-      transparent 60%
-    );
-  background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
 }
 #root {
@@ -176,7 +159,7 @@ select:focus-visible,
   padding-bottom: 48px;
 }
 
-/* Navy hero used on the home page and each role's overview. */
+/* Hero card used on the home page and each role's overview. */
 .planner-cover {
   position: relative;
   overflow: hidden;
@@ -185,56 +168,25 @@ select:focus-visible,
   align-items: center;
   justify-content: space-between;
   gap: 32px;
-  padding: clamp(24px, 4vw, 48px);
-  border-radius: 28px;
-  color: #fff;
-  background:
-    radial-gradient(
-      40rem 22rem at 100% 0%,
-      rgb(47 125 255 / 0.55),
-      transparent 60%
-    ),
-    radial-gradient(
-      26rem 18rem at 0% 120%,
-      rgb(247 137 30 / 0.35),
-      transparent 60%
-    ),
-    linear-gradient(135deg, #0e1e45 0%, #12306e 55%, #1a4fb8 100%);
-  box-shadow:
-    0 30px 60px -30px rgb(14 30 69 / 0.6),
-    inset 0 1px 0 rgb(255 255 255 / 0.08);
+  padding: clamp(24px, 4vw, 40px);
+  border-radius: 16px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--brand);
+  box-shadow: var(--shadow-soft);
 }
-/* Dotted grid fading in from the right. */
 .planner-cover::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background-image: radial-gradient(
-    rgb(255 255 255 / 0.22) 1px,
-    transparent 1.5px
-  );
-  background-size: 22px 22px;
-  mask-image: linear-gradient(105deg, transparent 35%, #000 85%);
+  content: none;
 }
-/* Soft orange glow orb. */
 .planner-cover::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  right: 18%;
-  bottom: -90px;
-  width: 220px;
-  height: 220px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgb(255 159 69 / 0.45), transparent 70%);
-  filter: blur(8px);
+  content: none;
 }
 .planner-cover h2,
 .welcome-cover h1 {
   max-width: 18ch;
-  color: #fff;
-  font-size: clamp(2rem, 4vw, 3.5rem);
+  color: var(--ink);
+  font-size: clamp(1.75rem, 3.4vw, 2.75rem);
   letter-spacing: -0.045em;
   font-weight: 800;
   line-height: 1.04;
@@ -242,37 +194,32 @@ select:focus-visible,
 .planner-cover p {
   margin-top: 12px;
   max-width: 44ch;
-  color: #d6e3f7;
+  color: var(--muted);
   font-size: 1.0625rem;
 }
 .cover-eyebrow {
   @apply mb-4 inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold;
-  color: #ffe2c4;
-  background: rgb(255 255 255 / 0.1);
-  border: 1px solid rgb(255 255 255 / 0.16);
-  backdrop-filter: blur(6px);
+  color: var(--accent-ink);
+  background: var(--accent-soft);
 }
 
-/* Glass calendar stamp on the hero. */
+/* Calendar stamp on the hero. */
 .day-stamp {
   position: relative;
   display: grid;
   min-width: 140px;
   flex: none;
   text-align: center;
-  color: #fff;
-  border-radius: 22px;
+  color: var(--ink);
+  border-radius: 14px;
   overflow: hidden;
   padding-bottom: 14px;
-  background: rgb(255 255 255 / 0.1);
-  border: 1px solid rgb(255 255 255 / 0.2);
-  backdrop-filter: blur(14px);
-  box-shadow: 0 20px 40px -20px rgb(0 0 0 / 0.5);
-  transform: rotate(3deg);
+  background: var(--surface);
+  border: 1px solid var(--line);
 }
 .stamp-month {
-  color: #1b1206;
-  background: linear-gradient(90deg, #ffb066, #f7891e);
+  color: var(--on-brand);
+  background: var(--brand);
   padding: 8px 12px;
   font-weight: 700;
   font-size: 0.875rem;
@@ -284,35 +231,34 @@ select:focus-visible,
   letter-spacing: -0.06em;
   margin: 8px 0 0;
 }
-.day-stamp > span {
+.day-stamp > span:not(.stamp-month) {
   font-size: 0.875rem;
   font-weight: 600;
-  color: #d6e3f7;
+  color: var(--muted);
 }
 .cover-link {
   @apply mt-6 inline-flex min-h-11 items-center gap-2.5 rounded-xl px-4 py-2.5 font-semibold no-underline;
-  background: #fff;
-  color: #0e1e45;
-  box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.5);
+  border-radius: 999px;
+  background: var(--brand);
+  color: var(--on-brand);
   transition:
     transform var(--motion-fast) var(--motion-ease),
     background-color var(--motion-fast) ease;
 }
 .cover-link:hover {
-  background: #eaf1fd;
+  background: var(--brand-strong);
   transform: translateY(-1px);
 }
 .welcome-cover .welcome-signin.MuiButton-root {
   margin-top: 28px;
   min-width: 168px;
   min-height: 52px;
-  background: #ffffff;
-  color: #0e1e45;
+  background: var(--brand);
+  color: var(--on-brand);
   font-size: 1.05rem;
-  box-shadow: 0 14px 30px -14px rgb(0 0 0 / 0.6);
 }
 .welcome-cover .welcome-signin.MuiButton-root:hover {
-  background: #eaf1fd;
+  background: var(--brand-strong);
 }
 .welcome-cover .welcome-signin.MuiButton-root:focus-visible {
   outline: 3px solid var(--accent);
@@ -337,7 +283,7 @@ select:focus-visible,
 .connection-strip {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius: 12px;
   box-shadow: var(--shadow-soft);
 }
 .role-card {
@@ -352,8 +298,8 @@ select:focus-visible,
   content: "";
   position: absolute;
   inset: 0 0 auto;
-  height: 4px;
-  background: linear-gradient(90deg, var(--brand), var(--accent));
+  height: 3px;
+  background: var(--brand);
   opacity: 0;
   transition: opacity var(--motion-base) ease;
 }
@@ -377,18 +323,17 @@ select:focus-visible,
 .role-card .tile-icon {
   width: 52px;
   height: 52px;
-  border-radius: 16px;
-  color: #fff;
-  background: linear-gradient(135deg, #2f7dff, #1d4fb8);
-  box-shadow: 0 10px 20px -10px rgb(29 95 214 / 0.8);
+  border-radius: 14px;
+  color: var(--brand-strong);
+  background: var(--brand-soft);
 }
 .role-student .tile-icon {
-  background: linear-gradient(135deg, #ffad5c, #e8700f);
-  box-shadow: 0 10px 20px -10px rgb(232 112 15 / 0.8);
+  color: var(--accent-ink);
+  background: var(--accent-soft);
 }
 .role-parent .tile-icon {
-  background: linear-gradient(135deg, #34c79a, #158a66);
-  box-shadow: 0 10px 20px -10px rgb(21 138 102 / 0.8);
+  color: var(--mint-ink);
+  background: var(--mint-soft);
 }
 .tone-homework {
   color: var(--accent-ink);
@@ -459,31 +404,12 @@ select:focus-visible,
   justify-content: space-between;
   gap: 40px;
   padding: clamp(32px, 5vw, 64px);
-  color: #fff;
-  background:
-    radial-gradient(
-      36rem 24rem at 100% 0%,
-      rgb(47 125 255 / 0.5),
-      transparent 60%
-    ),
-    radial-gradient(
-      30rem 20rem at 0% 100%,
-      rgb(247 137 30 / 0.3),
-      transparent 60%
-    ),
-    linear-gradient(150deg, #0b1630 0%, #102a63 60%, #1a4fb8 100%);
+  color: var(--ink);
+  background: var(--brand-soft);
+  border-right: 1px solid var(--line);
 }
 .auth-aside::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background-image: radial-gradient(
-    rgb(255 255 255 / 0.18) 1px,
-    transparent 1.5px
-  );
-  background-size: 24px 24px;
-  mask-image: radial-gradient(circle at 70% 30%, #000, transparent 70%);
+  content: none;
 }
 .auth-aside .school-brand img {
   width: 196px;
@@ -498,7 +424,7 @@ select:focus-visible,
 .auth-aside p {
   margin-top: 16px;
   max-width: 42ch;
-  color: #d6e3f7;
+  color: var(--muted);
 }
 .auth-features {
   display: grid;
@@ -513,10 +439,9 @@ select:focus-visible,
   gap: 12px;
   max-width: 420px;
   padding: 12px 14px;
-  border-radius: 16px;
-  background: rgb(255 255 255 / 0.07);
-  border: 1px solid rgb(255 255 255 / 0.12);
-  backdrop-filter: blur(8px);
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
   font-weight: 600;
 }
 .auth-features li span {
@@ -525,8 +450,8 @@ select:focus-visible,
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  color: #ffd2a6;
-  background: rgb(247 137 30 / 0.18);
+  color: var(--brand-strong);
+  background: var(--brand-soft);
   flex: none;
 }
 .auth-panel {
@@ -578,7 +503,6 @@ select:focus-visible,
   overflow: auto;
   border-right: 1px solid var(--line);
   background: var(--glass);
-  backdrop-filter: blur(18px) saturate(1.4);
   display: flex;
   flex-direction: column;
   padding: 20px 16px 16px;
@@ -645,23 +569,19 @@ select:focus-visible,
   transform: scale(1.08);
 }
 .nav-item.active {
-  color: var(--on-brand);
+  color: var(--brand-strong);
   font-weight: 700;
-  background: linear-gradient(
-    135deg,
-    var(--brand),
-    color-mix(in srgb, var(--brand) 70%, var(--navy-2))
-  );
-  box-shadow: 0 10px 22px -12px color-mix(in srgb, var(--brand) 80%, black);
+  background: var(--brand-soft);
 }
 .sidebar .nav-item.active::after {
   content: "";
   position: absolute;
-  right: 12px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--brand);
 }
 .shell-body {
   min-width: 0;
@@ -673,7 +593,6 @@ select:focus-visible,
   height: 72px;
   border-bottom: 1px solid var(--line);
   background: var(--glass);
-  backdrop-filter: blur(18px) saturate(1.4);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -806,10 +725,9 @@ select:focus-visible,
   font-weight: 500;
 }
 .calendar .today {
-  background: linear-gradient(135deg, var(--brand), var(--navy-2));
-  color: #fff;
+  background: var(--brand);
+  color: var(--on-brand);
   font-weight: 750;
-  box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--brand) 80%, black);
 }
 [data-theme="dark"] .calendar .today {
   background: var(--brand);
@@ -883,12 +801,8 @@ select:focus-visible,
   gap: 4px;
   padding: 16px 18px;
   border: 1px solid var(--line);
-  border-radius: 16px;
-  background: linear-gradient(
-    160deg,
-    color-mix(in srgb, var(--brand) 7%, var(--surface)),
-    var(--surface) 70%
-  );
+  border-radius: 12px;
+  background: var(--surface);
 }
 .stat-tile::after {
   content: "";

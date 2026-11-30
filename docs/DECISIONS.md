@@ -1,5 +1,10 @@
 # Decisions
 
+## Clean job-portal look (30 November)
+
+- At the owner's request the interface moved from navy gradients and glass to a clean, job-portal style: light grey page (`#f4f5f8`), flat white cards with thin borders, one bright blue for actions (`#2457e6`; dark mode `#7ea2ff`), dark navy text, pill-shaped buttons, a soft blue active menu item with a side bar, and a white hero card with a blue edge. The logo's orange stays for small accents. All colour pairs were checked for WCAG AA before use.
+- Fixed during the change: the global `box-sizing: border-box` rule sat in the `components` layer above MUI and collapsed every text field (since the Tailwind refresh). It now lives in the lowest `base` layer. Native selects keep their label raised so an empty-value option ("Everyone") isn't drawn under it. A browser test now checks text field height.
+
 ## Admin role (30 November)
 
 - At the owner's request, a fourth role, `admin`, manages accounts: list and search people, create teachers (class and subjects), students (class) and parents (linked children), and reset passwords for those three roles. A reset is either a one-time password shown once to the admin, which ends every session, or the normal emailed reset link.
