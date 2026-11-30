@@ -103,7 +103,7 @@ Atlas M0 (free) has no automatic backups, so take one before every release and a
 
 A push to `main` deploys to production (Render and Vercel both auto-deploy), so it needs the owner's explicit approval.
 
-1. **Before:** CI is green on the commit (`.github/workflows/ci.yml`: lint, format, unit, build, audit, integration, browser). Take a backup (above) and note the current production commit (`git rev-parse origin/main`).
+1. **Before:** CI is green on the commit (`.github/workflows/ci.yml`: lint, format, unit, build, audit, integration) and `npm run test:e2e` passes locally. Take a backup (above) and note the current production commit (`git rev-parse origin/main`).
 2. **Deploy:** push the approved commit to `main`. Watch the Render deploy log until `/api/v1/ready` returns `{"status":"ready"}`, and the Vercel deployment until it is **Ready**.
 3. **Smoke test** with approved accounts: sign in as a teacher, a student and a parent; check the Overview, one record each role should and should not see, sign-out, and (if enabled) one email and the Google connection.
 4. **Roll back on failure:**
