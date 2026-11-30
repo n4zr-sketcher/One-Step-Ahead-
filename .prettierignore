@@ -5,5 +5,5 @@ playwright-report/
 .local/
 .env*
 package-lock.json
-One_Step_Ahead_Master_Prompt.md
+docs/project/One_Step_Ahead_Master_Prompt.md
 backups/
