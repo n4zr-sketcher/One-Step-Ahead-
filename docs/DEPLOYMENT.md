@@ -58,19 +58,19 @@ Open the Vercel address → **Sign in** → `student.anu@example.invalid` with t
 
 ## Optional settings on Render
 
-- **Email:** `SMTP_ENABLED=true`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM_EMAIL`.
+- **Email:** Render's free plan blocks outgoing SMTP, so use Brevo: `SMTP_ENABLED=true`, `EMAIL_PROVIDER=brevo`, `BREVO_API_KEY`, `SMTP_FROM_EMAIL` (a sender verified in Brevo). Gmail SMTP (`SMTP_USER`, `SMTP_PASS`) works only where SMTP isn't blocked.
 - **Google:** add `https://<address>/api/v1/google/callback` as a redirect URI in Google Cloud, then set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GOOGLE_REDIRECT_URI` (the same URI).
 - **AI:** `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.5-flash`, `GEMINI_THINKING_LEVEL=minimal`.
 
 ## Troubleshooting
 
-| Symptom                                                               | Cause and fix                                                                                                                                    |
-| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Render log: `API startup failed. Check the MongoDB connection…`       | Atlas is blocking Render. Add `0.0.0.0/0` under Network Access, and resume the cluster if paused.                                                |
-| Sign-in returns `403 request_not_allowed`                             | The site's address isn't in `CLIENT_ORIGIN`. Add it (comma-separated) and redeploy.                                                              |
-| Pages load but `/api` calls fail                                      | Render is asleep or down, or `vercel.json` points to the wrong Render address.                                                                   |
-| Email status shows `ETIMEDOUT`; no emails arrive from the hosted site | The host is blocking outgoing SMTP (the same settings work from a PC). Use a paid instance that allows SMTP, or send through an HTTPS email API. |
-| AI answers stop mid-sentence or time out                              | Set `GEMINI_THINKING_LEVEL=minimal`, or pick a model that isn't overloaded.                                                                      |
+| Symptom                                                               | Cause and fix                                                                                                                                                            |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Render log: `API startup failed. Check the MongoDB connection…`       | Atlas is blocking Render. Add `0.0.0.0/0` under Network Access, and resume the cluster if paused.                                                                        |
+| Sign-in returns `403 request_not_allowed`                             | The site's address isn't in `CLIENT_ORIGIN`. Add it (comma-separated) and redeploy.                                                                                      |
+| Pages load but `/api` calls fail                                      | Render is asleep or down, or `vercel.json` points to the wrong Render address.                                                                                           |
+| Email status shows `ETIMEDOUT`; no emails arrive from the hosted site | The host is blocking outgoing SMTP (the same settings work from a PC). Set `EMAIL_PROVIDER=brevo` with a Brevo API key (HTTPS), or use a paid instance that allows SMTP. |
+| AI answers stop mid-sentence or time out                              | Set `GEMINI_THINKING_LEVEL=minimal`, or pick a model that isn't overloaded.                                                                                              |
 
 ## Backup and restore
 

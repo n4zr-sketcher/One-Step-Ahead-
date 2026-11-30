@@ -410,8 +410,7 @@ export function createEmailService(config, options = {}) {
     const { html, text } = renderEmail({
       title: "Test email from One Step Ahead",
       greeting: "Hello,",
-      intro:
-        "This message confirms that the school's Gmail SMTP settings work.",
+      intro: "This message confirms that the school's email settings work.",
       details: [["Sent", now.toISOString()]],
       action: { label: "Open One Step Ahead", url: config.APP_BASE_URL },
       footer: "Sent by an administrator with npm run email:test.",

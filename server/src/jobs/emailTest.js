@@ -22,24 +22,30 @@ try {
   const check = await email.verify();
   if (!check.ok) {
     console.error(
-      "Gmail SMTP login failed (" +
+      (settings.provider === "brevo"
+        ? "Brevo rejected the API key or sender ("
+        : "Gmail SMTP login failed (") +
         check.code +
-        "). Check SMTP_USER and the App Password.",
+        (settings.provider === "brevo"
+          ? "). Check BREVO_API_KEY and that SMTP_FROM_EMAIL is a verified sender in Brevo."
+          : "). Check SMTP_USER and the App Password."),
     );
     process.exitCode = 1;
   } else if (!config.SMTP_TEST_RECIPIENT) {
     console.info(
-      "Gmail SMTP login verified. Set SMTP_TEST_RECIPIENT to also send a test email.",
+      (settings.provider === "brevo" ? "Brevo API key" : "Gmail SMTP login") +
+        " verified. Set SMTP_TEST_RECIPIENT to also send a test email.",
     );
   } else {
     const result = await email.sendTest(config.SMTP_TEST_RECIPIENT);
     const ok = result.accepted.length > 0 && !result.rejected.length;
     console.info(
       ok
-        ? "Gmail accepted the test email (SMTP " +
+        ? (settings.provider === "brevo" ? "Brevo" : "Gmail") +
+            " accepted the test email (" +
             String(result.response || "").slice(0, 3) +
             "). Check the test inbox (and spam) to confirm it arrived."
-        : "Gmail did not accept the test recipient.",
+        : "The test recipient was not accepted.",
     );
     if (!ok) process.exitCode = 1;
   }

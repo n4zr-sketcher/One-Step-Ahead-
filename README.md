@@ -112,6 +112,15 @@ Each one is off until configured, and the app works normally without it.
 
 3. Run `npm run email:test` to send one test email.
 
+**On a host that blocks SMTP** (such as Render's free plan), send through [Brevo](https://www.brevo.com) over HTTPS instead: create a free Brevo account, verify your sender address under **Senders, domains & dedicated IPs**, create an API key under **SMTP & API → API keys**, then set:
+
+```env
+SMTP_ENABLED=true
+EMAIL_PROVIDER=brevo
+BREVO_API_KEY=xkeysib-...
+SMTP_FROM_EMAIL=the.verified.sender@example.com
+```
+
 Emails cover class changes and reminders, homework, absences, published results, important messages and password reset. Families choose topics in **Profile**. Sending is queued, retried and capped at 400 recipients a day, so a Gmail problem never blocks saving. Details: [decisions](docs/DECISIONS.md).
 
 ### Google Calendar and Tasks

@@ -1,5 +1,11 @@
 # Decisions
 
+## Brevo email provider (30 November)
+
+- The hosted API (Render free plan) could not reach Gmail SMTP (`ETIMEDOUT`) while the same settings worked from a PC, so email can now go through Brevo's HTTPS API (`EMAIL_PROVIDER=brevo`). Gmail SMTP stays the default.
+- `adapters/brevo.js` copies the Nodemailer transport's `sendMail`/`verify`/`close` interface and throws Nodemailer-shaped errors, so the queue, retries, pausing and quotas are unchanged. 401/403 or a rejected sender pause sending (settings problem); 402 and 429 count as rate limits; 5xx and network failures are retried; other 4xx fail that email.
+- Brevo's API can't embed the logo as a cid attachment, so Brevo emails link `APP_BASE_URL/email-logo.png` (served from `client/public`). `SMTP_ENABLED` stays the single on/off switch for either provider.
+
 ## Visual refresh (30 November)
 
 - New brand look ahead of Phase 12: transparent logo and emblem artwork in WebP with light and dark variants, Plus Jakarta Sans (bundled locally, replacing DM Sans), and a split-screen sign-in and password layout (`AuthLayout`) with a navy brand panel on wide screens.

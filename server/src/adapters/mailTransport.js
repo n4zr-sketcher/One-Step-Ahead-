@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { createBrevoTransport } from "./brevo.js";
 
 /**
  * Whether email can be sent with this configuration, without contacting Gmail.
@@ -9,12 +10,20 @@ export function mailSettings(config) {
   const fromEmail = config.SMTP_FROM_EMAIL || config.MAIL_FROM;
   if (!config.SMTP_ENABLED)
     return { state: "disabled", reason: "smtp_disabled", missing: [] };
-  const missing = [
-    ["SMTP_HOST", config.SMTP_HOST],
-    ["SMTP_USER", config.SMTP_USER],
-    ["SMTP_PASS", config.SMTP_PASS],
-    ["SMTP_FROM_EMAIL", fromEmail],
-  ]
+  const brevo = config.EMAIL_PROVIDER === "brevo";
+  const missing = (
+    brevo
+      ? [
+          ["BREVO_API_KEY", config.BREVO_API_KEY],
+          ["SMTP_FROM_EMAIL", fromEmail],
+        ]
+      : [
+          ["SMTP_HOST", config.SMTP_HOST],
+          ["SMTP_USER", config.SMTP_USER],
+          ["SMTP_PASS", config.SMTP_PASS],
+          ["SMTP_FROM_EMAIL", fromEmail],
+        ]
+  )
     .filter(([, value]) => !value)
     .map(([name]) => name);
   if (missing.length)
@@ -24,15 +33,22 @@ export function mailSettings(config) {
     state: "configured",
     reason: null,
     missing: [],
+    provider: brevo ? "brevo" : "smtp",
     from: { name: config.SMTP_FROM_NAME, address: fromEmail },
     secure,
   };
 }
 
-/** Nodemailer SMTP transport for Gmail (or null when email can't be sent). */
+/** The configured sender: Brevo over HTTPS, or Nodemailer SMTP for Gmail
+ *  (null when email can't be sent). */
 export function createMailTransport(config) {
   const settings = mailSettings(config);
   if (settings.state !== "configured") return null;
+  if (settings.provider === "brevo")
+    return createBrevoTransport({
+      apiKey: config.BREVO_API_KEY,
+      logoUrl: new URL("/email-logo.png", config.APP_BASE_URL).href,
+    });
   return nodemailer.createTransport({
     host: config.SMTP_HOST,
     port: config.SMTP_PORT,

@@ -80,8 +80,14 @@ const schema = z
     CLIENT_ORIGIN: originList,
     JWT_ACCESS_SECRET: z.string().min(32),
     JWT_REFRESH_SECRET: z.string().min(32),
-    // Email (Gmail SMTP with an App Password). Off unless SMTP_ENABLED=true.
+    // Email. Off unless SMTP_ENABLED=true (the switch for either provider).
     SMTP_ENABLED: flag.default(false),
+    // "smtp" (Gmail with an App Password) or "brevo" (HTTPS API, for hosts
+    // that block outgoing SMTP).
+    EMAIL_PROVIDER: z
+      .union([z.literal("").transform(() => "smtp"), z.enum(["smtp", "brevo"])])
+      .default("smtp"),
+    BREVO_API_KEY: z.string().trim().optional(),
     SMTP_HOST: z
       .string()
       .trim()
