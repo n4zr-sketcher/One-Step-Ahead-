@@ -18,9 +18,16 @@
 | Production guards (code review)      | Demo seed refuses `NODE_ENV=production` and non-demo databases; cookies `HttpOnly`, `Secure` in production, `SameSite=strict`; production config requires HTTPS origins; 500 responses are generic and logs carry no request data                                                            |
 | CI (`.github/workflows/ci.yml`)      | First run on `58cf8e3`: lint/format/unit/build/audit and integration passed; the browser job failed on GitHub's Linux runner (log needs sign-in, cause not seen). At the owner's decision the browser job was removed from CI; browser tests run locally with `npm run test:e2e` (42 passed) |
 
+Hosted demo with the synthetic demo accounts (30 November 2026, read-only, scripted Chromium): **31 of 38 checks passed; the 7 others were explained.**
+
+- Teacher, student and parent signed in at 390px and 1280px and opened every page in their menu (9, 9 and 8 pages) with no sideways scroll. Access cookies were `HttpOnly`, `Secure` and `SameSite=Strict`. Sign-out returned 204, after which `/auth/me` returned 401.
+- Record isolation: a parent could open their own child (200) but not another family's child: student record, results, homework and attendance all returned 404. Students got 403 for assessments and email status and 404 for another student; parents got 403 for assessments and the AI assistant. A write without the `X-School-Request` header, or from another site's `Origin`, returned 403.
+- 6 "console error" results were the two expected 401s from the sign-in page's session check (`/auth/me`, `/auth/refresh`) before signing in.
+- 1 result was the teacher Overview showing "could not be loaded… Try again" on the first sign-in after the free Render service woke (Vercel returned 502 while Render started). Two repeat phone sign-ins loaded with no error. This is a free-tier cold start; the app recovered with its retry message.
+
 Not confirmed at close (owner):
 
-- Walk through each role on a phone and a desktop on the hosted site, with real (approved) accounts: sign-in, cookies, CSRF, role isolation, email worker, Google connection.
+- A hands-on walk-through on your own phone, plus email and the Google connection on the hosted site (the scripted check above covered sign-in, pages, cookies, CSRF and isolation).
 - Rotate the Gemini key that was shared in a chat.
 - Take the first real Atlas backup with `npm run db:backup` and keep it in encrypted storage.
 - For real school data: privacy approval (including AI), a separate staging database, and explicit deploy approval.
