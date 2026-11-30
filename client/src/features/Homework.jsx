@@ -27,6 +27,7 @@ import {
   problemFor,
 } from "./homework/parts.jsx";
 import { HomeworkForm } from "./homework/HomeworkForm.jsx";
+import { LoadingBlock } from "../components/Loading.jsx";
 
 /** Load a list from the API with loading and failure states. */
 function useList(path, params, enabled = true) {
@@ -65,11 +66,7 @@ function ListState({ failed, items, load, empty, children }) {
       </Alert>
     );
   if (!items)
-    return (
-      <p role="status" className="muted-line">
-        Loading homework…
-      </p>
-    );
+    return <LoadingBlock label="Loading homework…" variant="list" rows={3} />;
   if (!items.length) return empty;
   return children;
 }
@@ -110,9 +107,7 @@ function TeacherDetail({ id, onClose, onEdit, onRemoved, notify }) {
         <DialogContent className="form-grid">
           {problem && <Alert severity="error">{problem}</Alert>}
           {!hw && !problem && (
-            <p role="status" className="muted-line">
-              Loading…
-            </p>
+            <LoadingBlock label="Loading…" variant="line" rows={1} />
           )}
           {hw && (
             <>

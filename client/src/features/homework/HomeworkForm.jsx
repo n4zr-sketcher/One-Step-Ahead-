@@ -234,6 +234,8 @@ export function HomeworkForm({ hw, classes, onClose, onSaved }) {
             type="submit"
             variant="contained"
             disabled={saving || (!editing && !options.length)}
+            loading={saving}
+            loadingPosition="start"
           >
             {saving ? "Saving…" : editing ? "Save changes" : "Set homework"}
           </Button>

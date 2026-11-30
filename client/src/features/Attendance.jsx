@@ -24,6 +24,7 @@ import {
   periodRange,
 } from "./attendance/parts.jsx";
 import { timeRange } from "./sessions/parts.jsx";
+import { LoadingBlock } from "../components/Loading.jsx";
 
 function DateField({ value, onChange }) {
   return (
@@ -103,9 +104,7 @@ function SessionRegister({ notify }) {
           Classes for this day could not be loaded. Try another date.
         </Alert>
       ) : !list ? (
-        <p role="status" className="muted-line">
-          Loading classes…
-        </p>
+        <LoadingBlock label="Loading classes…" variant="list" rows={3} />
       ) : !list.length ? (
         <p className="muted-line">
           You have no classes on this day. Choose another date, or use the daily
@@ -152,9 +151,7 @@ function ClassSummary({ classes }) {
           The summary could not be loaded.
         </Alert>
       ) : !summary ? (
-        <p role="status" className="muted-line">
-          Loading summary…
-        </p>
+        <LoadingBlock label="Loading summary…" variant="table" rows={4} />
       ) : (
         <>
           <p className="muted-line">
@@ -219,9 +216,12 @@ function TeacherAttendance({ notify }) {
   const classes = dash.data?.role === "teacher" ? dash.data.classes : null;
   if (!classes)
     return (
-      <p className="panel" role="status">
-        Loading your classes…
-      </p>
+      <LoadingBlock
+        label="Loading your classes…"
+        variant="cards"
+        rows={3}
+        panel
+      />
     );
   if (!classes.length)
     return (

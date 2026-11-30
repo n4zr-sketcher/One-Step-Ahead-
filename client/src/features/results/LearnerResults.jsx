@@ -18,6 +18,7 @@ import { TrendChart } from "./TrendChart.jsx";
 import { ReportCard } from "./ReportCard.jsx";
 import { percentText, policyText, resultText } from "./parts.jsx";
 import { SubjectTable } from "./SubjectTable.jsx";
+import { LoadingBlock } from "../../components/Loading.jsx";
 
 export function LearnerResults({ role }) {
   const dispatch = useDispatch();
@@ -74,9 +75,7 @@ export function LearnerResults({ role }) {
           Results could not be loaded. Check your connection and try again.
         </Alert>
       ) : !results ? (
-        <p className="panel" role="status">
-          Loading results…
-        </p>
+        <LoadingBlock label="Loading results…" variant="cards" rows={3} panel />
       ) : !results.subjects?.length ? (
         <section className="panel">
           <EmptyState icon={ChartNoAxesColumnIncreasing} title="No results yet">

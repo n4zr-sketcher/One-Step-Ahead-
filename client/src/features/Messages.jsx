@@ -15,6 +15,7 @@ import { Mail, Plus } from "lucide-react";
 import { ChoiceField, EmptyState } from "../components/Controls.jsx";
 import { api } from "../services/api.js";
 import { useAiStatus } from "./Assistant.jsx";
+import { LoadingBlock } from "../components/Loading.jsx";
 
 const audienceLabel = {
   everyone: "Students and parents",
@@ -102,6 +103,8 @@ function ImproveWithAi({ body, onUse }) {
         variant="outlined"
         onClick={improve}
         disabled={busy || !body.trim()}
+        loading={busy}
+        loadingPosition="start"
         sx={{ justifySelf: "start" }}
       >
         {busy ? "Improving…" : "Improve with AI"}
@@ -274,7 +277,13 @@ function Compose({ open, assignments, onClose, onSent, notify }) {
             <Button onClick={() => setPreview(false)} disabled={sending}>
               Edit
             </Button>
-            <Button variant="contained" onClick={send} disabled={sending}>
+            <Button
+              variant="contained"
+              onClick={send}
+              disabled={sending}
+              loading={sending}
+              loadingPosition="start"
+            >
               {sending ? "Sending…" : "Send message"}
             </Button>
           </>
@@ -347,7 +356,7 @@ export function Messages({ role, notify }) {
           Messages could not be loaded.
         </Alert>
       ) : !items ? (
-        <p role="status">Loading messages…</p>
+        <LoadingBlock label="Loading messages…" variant="list" rows={3} />
       ) : !items.length ? (
         <section className="panel">
           <EmptyState icon={Mail} title="No messages yet">

@@ -19,7 +19,11 @@ import { Homework } from "../features/Homework.jsx";
 import { Results } from "../features/Results.jsx";
 import { Messages } from "../features/Messages.jsx";
 import { Assistant } from "../features/Assistant.jsx";
-import { Notifications, useUnreadCount } from "../features/Notifications.jsx";
+import {
+  Notifications,
+  useBellRing,
+  useUnreadCount,
+} from "../features/Notifications.jsx";
 import { logout as logoutAction } from "../app/store.js";
 
 function SectionLink({ entry, to, compact = false, onClick }) {
@@ -49,6 +53,7 @@ export default function RoleWorkspace({
   const main = useRef(null);
   const sections = sectionsFor(role);
   const unread = useUnreadCount(authenticated);
+  const bell = useBellRing(unread);
   const entry =
     section === inbox.id ? inbox : sections.find((item) => item.id === section);
   const RoleIcon = roles[role].icon;
@@ -151,26 +156,34 @@ export default function RoleWorkspace({
               }
               aria-current={section === "notifications" ? "page" : undefined}
             >
-              {unread ? (
-                // The visible count is part of the label ("…, 3 unread").
-                <Badge
-                  badgeContent={unread}
-                  max={99}
-                  overlap="circular"
-                  sx={{
-                    "& .MuiBadge-badge": {
-                      bgcolor: "#b42318",
-                      color: "#ffffff",
-                      fontWeight: 700,
-                    },
-                  }}
-                >
+              <span
+                key={bell.ring}
+                className={"bell-icon" + (bell.ring ? " ring" : "")}
+              >
+                {unread ? (
+                  // The visible count is part of the label ("…, 3 unread").
+                  <Badge
+                    badgeContent={unread}
+                    max={99}
+                    overlap="circular"
+                    sx={{
+                      "& .MuiBadge-badge": {
+                        bgcolor: "#b42318",
+                        color: "#ffffff",
+                        fontWeight: 700,
+                      },
+                    }}
+                  >
+                    <Bell size={21} />
+                  </Badge>
+                ) : (
                   <Bell size={21} />
-                </Badge>
-              ) : (
-                <Bell size={21} />
-              )}
+                )}
+              </span>
             </IconButton>
+            <span className="visually-hidden" aria-live="polite">
+              {bell.message}
+            </span>
           </div>
         </header>
         <main
@@ -179,51 +192,57 @@ export default function RoleWorkspace({
           ref={main}
           className="page-content"
         >
-          <h1>{entry?.label || "Page unavailable"}</h1>
-          {section === "overview" ? (
-            <Overview
-              role={role}
-              sections={sections}
-              linkTo={linkTo}
-              authenticated={authenticated}
-            />
-          ) : section === "sessions" && authenticated ? (
-            <Sessions role={role} notify={setNotice} />
-          ) : section === "results" && authenticated ? (
-            <Results role={role} notify={setNotice} />
-          ) : section === "homework" && authenticated ? (
-            <Homework role={role} notify={setNotice} />
-          ) : section === "attendance" && authenticated ? (
-            <Attendance role={role} notify={setNotice} />
-          ) : section === "notifications" && authenticated ? (
-            <Notifications notify={setNotice} />
-          ) : section === "assistant" && authenticated && role !== "parent" ? (
-            <Assistant role={role} />
-          ) : section === "messages" && authenticated ? (
-            <Messages role={role} notify={setNotice} />
-          ) : section === "profile" ? (
-            <Profile notify={setNotice} authenticated={authenticated} />
-          ) : entry ? (
-            <section className="panel">
-              <EmptyState
-                icon={entry.icon}
-                title={
-                  section === "notifications" ? "Notification inbox" : undefined
-                }
-              >
-                {entry.empty}
-              </EmptyState>
-            </section>
-          ) : (
-            <section className="panel">
-              <EmptyState icon={BookOpen} title="Choose another page">
-                Use the workspace menu to find a page in this layout.
-              </EmptyState>
-              <Button component={Link} to={linkTo("overview")}>
-                Return to overview
-              </Button>
-            </section>
-          )}
+          <div key={section} className="page-enter">
+            <h1>{entry?.label || "Page unavailable"}</h1>
+            {section === "overview" ? (
+              <Overview
+                role={role}
+                sections={sections}
+                linkTo={linkTo}
+                authenticated={authenticated}
+              />
+            ) : section === "sessions" && authenticated ? (
+              <Sessions role={role} notify={setNotice} />
+            ) : section === "results" && authenticated ? (
+              <Results role={role} notify={setNotice} />
+            ) : section === "homework" && authenticated ? (
+              <Homework role={role} notify={setNotice} />
+            ) : section === "attendance" && authenticated ? (
+              <Attendance role={role} notify={setNotice} />
+            ) : section === "notifications" && authenticated ? (
+              <Notifications notify={setNotice} />
+            ) : section === "assistant" &&
+              authenticated &&
+              role !== "parent" ? (
+              <Assistant role={role} />
+            ) : section === "messages" && authenticated ? (
+              <Messages role={role} notify={setNotice} />
+            ) : section === "profile" ? (
+              <Profile notify={setNotice} authenticated={authenticated} />
+            ) : entry ? (
+              <section className="panel">
+                <EmptyState
+                  icon={entry.icon}
+                  title={
+                    section === "notifications"
+                      ? "Notification inbox"
+                      : undefined
+                  }
+                >
+                  {entry.empty}
+                </EmptyState>
+              </section>
+            ) : (
+              <section className="panel">
+                <EmptyState icon={BookOpen} title="Choose another page">
+                  Use the workspace menu to find a page in this layout.
+                </EmptyState>
+                <Button component={Link} to={linkTo("overview")}>
+                  Return to overview
+                </Button>
+              </section>
+            )}
+          </div>
         </main>
       </div>
       <nav aria-label="Mobile navigation" className="bottom-nav">

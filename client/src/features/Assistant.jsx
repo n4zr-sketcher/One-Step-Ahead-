@@ -4,6 +4,7 @@ import { Alert, Button, TextField } from "@mui/material";
 import { Sparkles } from "lucide-react";
 import { ChoiceField, EmptyState } from "../components/Controls.jsx";
 import { api } from "../services/api.js";
+import { LoadingBlock, ThinkingDots } from "../components/Loading.jsx";
 
 const problems = {
   ai_timeout: "The assistant took too long to answer.",
@@ -123,7 +124,10 @@ export function Assistant({ role }) {
 
   if (failed)
     return <Alert severity="error">The assistant couldn't be loaded.</Alert>;
-  if (!ai) return <p role="status">Loading the assistant…</p>;
+  if (!ai)
+    return (
+      <LoadingBlock label="Loading the assistant…" variant="cards" rows={1} />
+    );
   if (!ai.available)
     return (
       <section className="panel">
@@ -211,11 +215,7 @@ export function Assistant({ role }) {
           {ai.usedToday} of {ai.dailyLimit} questions used today.
         </p>
       </section>
-      {busy && (
-        <p role="status" style={{ marginTop: 16 }}>
-          Thinking…
-        </p>
-      )}
+      {busy && <ThinkingDots />}
       {problem && (
         <Alert
           severity="warning"

@@ -11,6 +11,7 @@ import { AssessmentForm } from "./results/AssessmentForm.jsx";
 import { MarksSheet } from "./results/MarksSheet.jsx";
 import { LearnerResults } from "./results/LearnerResults.jsx";
 import { PublishStatus } from "./results/parts.jsx";
+import { LoadingBlock } from "../components/Loading.jsx";
 
 function TeacherResults({ notify }) {
   const dispatch = useDispatch();
@@ -72,9 +73,7 @@ function TeacherResults({ notify }) {
           Assessments could not be loaded.
         </Alert>
       ) : !items ? (
-        <p role="status" className="muted-line">
-          Loading assessments…
-        </p>
+        <LoadingBlock label="Loading assessments…" variant="list" rows={3} />
       ) : !items.length ? (
         <EmptyState
           icon={ChartNoAxesColumnIncreasing}

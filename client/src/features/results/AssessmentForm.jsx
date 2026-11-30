@@ -201,6 +201,8 @@ export function AssessmentForm({ assessment, classes, onClose, onSaved }) {
             type="submit"
             variant="contained"
             disabled={saving || (!editing && !options.length)}
+            loading={saving}
+            loadingPosition="start"
           >
             {saving
               ? "Saving…"

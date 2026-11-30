@@ -70,6 +70,8 @@ function CancelDialog({ session, onClose, onDone }) {
           color="error"
           onClick={confirm}
           disabled={saving}
+          loading={saving}
+          loadingPosition="start"
         >
           {saving ? "Cancelling…" : "Cancel class"}
         </Button>

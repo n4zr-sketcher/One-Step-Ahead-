@@ -9,6 +9,7 @@ import {
 import { CheckCheck } from "lucide-react";
 import { api } from "../../services/api.js";
 import { closedText, statusLabel, statusOptions, tally } from "./parts.jsx";
+import { LoadingBlock } from "../../components/Loading.jsx";
 
 const problemText = {
   attendance_conflict:
@@ -64,9 +65,7 @@ export function Register({ query, notify }) {
     );
   if (!roster)
     return (
-      <p role="status" className="muted-line">
-        Loading class list…
-      </p>
+      <LoadingBlock label="Loading class list…" variant="table" rows={5} />
     );
   if (!roster.students.length)
     return (
@@ -217,6 +216,8 @@ export function Register({ query, notify }) {
               variant="contained"
               onClick={submit}
               disabled={!changed.length || saving}
+              loading={saving}
+              loadingPosition="start"
             >
               {saving ? "Saving…" : "Save attendance"}
             </Button>

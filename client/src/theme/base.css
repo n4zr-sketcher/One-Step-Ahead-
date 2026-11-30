@@ -1386,3 +1386,215 @@ div.session-card {
   outline: 3px solid #f7931e;
   outline-offset: 3px;
 }
+/* ── Motion and loading states (Phase 11) ─────────────────────────────
+   All movement is wrapped in prefers-reduced-motion: no-preference, so
+   people who ask for less motion get the same content without animation. */
+:root {
+  --motion-fast: 160ms;
+  --motion-base: 240ms;
+  --motion-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.loading-block {
+  display: grid;
+  gap: 8px;
+}
+.loading-block.panel {
+  margin-top: 24px;
+}
+.loading-shape {
+  display: grid;
+  gap: 8px;
+}
+.skeleton-row {
+  display: grid;
+  gap: 2px;
+  padding-block: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.skeleton-row:last-child {
+  border-bottom: 0;
+}
+.skeleton-cards {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+}
+.page-loader {
+  position: relative;
+}
+.page-progress {
+  position: fixed !important;
+  inset: 0 0 auto;
+  z-index: 1300;
+}
+.page-loader .loading-shape {
+  gap: 24px;
+}
+.thinking {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-top: 16px;
+}
+.thinking-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+.thinking-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.6;
+}
+.bell-icon {
+  display: inline-flex;
+  transform-origin: 50% 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Skeletons appear only if loading takes longer than a moment. */
+  .loading-block,
+  .page-loader .loading-shape {
+    animation: osa-fade-in var(--motion-base) ease 150ms both;
+  }
+  .page-enter {
+    animation: osa-rise var(--motion-base) var(--motion-ease) both;
+  }
+  .dashboard-stack > *,
+  .overview-grid > *,
+  .role-grid > *,
+  .session-stack > *,
+  .list-view > *,
+  .subject-list > *,
+  .notification-list > li {
+    animation: osa-rise var(--motion-base) var(--motion-ease) both;
+  }
+  :is(
+      .dashboard-stack,
+      .overview-grid,
+      .role-grid,
+      .session-stack,
+      .list-view,
+      .subject-list,
+      .notification-list
+    )
+    > :nth-child(2) {
+    animation-delay: 40ms;
+  }
+  :is(
+      .dashboard-stack,
+      .overview-grid,
+      .role-grid,
+      .session-stack,
+      .list-view,
+      .subject-list,
+      .notification-list
+    )
+    > :nth-child(3) {
+    animation-delay: 80ms;
+  }
+  :is(
+      .dashboard-stack,
+      .overview-grid,
+      .role-grid,
+      .session-stack,
+      .list-view,
+      .subject-list,
+      .notification-list
+    )
+    > :nth-child(n + 4) {
+    animation-delay: 120ms;
+  }
+  .role-card,
+  .shortcut,
+  .session-card.is-action,
+  .notification-item {
+    transition:
+      transform var(--motion-fast) var(--motion-ease),
+      box-shadow var(--motion-fast) var(--motion-ease);
+  }
+  .role-card:hover,
+  .shortcut:hover,
+  .session-card.is-action:hover,
+  .notification-item:hover {
+    transform: translateY(-2px);
+  }
+  .notification-item.unread {
+    animation: osa-highlight 1.6s ease-out both;
+  }
+  .bell-icon.ring {
+    animation: osa-ring 900ms ease-in-out both;
+  }
+  .bell-icon.ring .MuiBadge-badge {
+    animation: osa-pop 420ms var(--motion-ease) 120ms both;
+  }
+  .thinking-dots span {
+    animation: osa-dot 1.2s ease-in-out infinite;
+  }
+  .thinking-dots span:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .thinking-dots span:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+}
+@keyframes osa-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes osa-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes osa-ring {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  15% {
+    transform: rotate(14deg);
+  }
+  30% {
+    transform: rotate(-12deg);
+  }
+  45% {
+    transform: rotate(9deg);
+  }
+  60% {
+    transform: rotate(-6deg);
+  }
+  75% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes osa-pop {
+  0% {
+    transform: scale(0.4) translate(50%, -50%);
+  }
+  60% {
+    transform: scale(1.2) translate(50%, -50%);
+  }
+  100% {
+    transform: scale(1) translate(50%, -50%);
+  }
+}
+@keyframes osa-highlight {
+  from {
+    box-shadow: 0 0 0 3px var(--blue);
+  }
+}
+@keyframes osa-dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}

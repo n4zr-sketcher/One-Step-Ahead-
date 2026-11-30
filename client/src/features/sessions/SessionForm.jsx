@@ -278,6 +278,8 @@ export function SessionForm({ open, session, classes, onClose, onSaved }) {
             type="submit"
             variant="contained"
             disabled={saving || (!editing && !options.length)}
+            loading={saving}
+            loadingPosition="start"
           >
             {saving ? "Saving…" : editing ? "Save changes" : "Schedule class"}
           </Button>

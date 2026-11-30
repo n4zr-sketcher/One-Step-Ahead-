@@ -35,6 +35,7 @@ import {
 import { SessionCard, shortDay, timeRange } from "./sessions/parts.jsx";
 import { SessionForm } from "./sessions/SessionForm.jsx";
 import { SessionDetail } from "./sessions/SessionDetail.jsx";
+import { LoadingBlock } from "../components/Loading.jsx";
 
 const views = [
   { id: "day", label: "Day", unit: "day" },
@@ -325,9 +326,7 @@ export function Sessions({ role, notify }) {
             Classes could not be loaded. Check your connection and try again.
           </Alert>
         ) : status !== "ready" ? (
-          <p role="status" className="muted-line">
-            Loading classes…
-          </p>
+          <LoadingBlock label="Loading classes…" variant="list" rows={3} />
         ) : view === "day" ? (
           <DayList
             list={grouped.get(range.from)}

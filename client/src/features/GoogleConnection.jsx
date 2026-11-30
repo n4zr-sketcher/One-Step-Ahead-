@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { Alert, Button, Chip } from "@mui/material";
 import { ConfirmDialog } from "../components/Controls.jsx";
 import { api } from "../services/api.js";
+import { LoadingBlock } from "../components/Loading.jsx";
 
 // Messages for ?google=<result> after Google sends the browser back.
 const results = {
@@ -119,7 +120,14 @@ export function GoogleConnection({ role, notify }) {
         Google connection status couldn't be loaded.
       </Alert>
     );
-  if (!g) return <p role="status">Loading Google connection…</p>;
+  if (!g)
+    return (
+      <LoadingBlock
+        label="Loading Google connection…"
+        variant="list"
+        rows={2}
+      />
+    );
   return (
     <>
       {notice && (

@@ -4,6 +4,7 @@ import { Alert, Button, ToggleButton, ToggleButtonGroup } from "@mui/material";
 import { Bell } from "lucide-react";
 import { EmptyState } from "../components/Controls.jsx";
 import { api } from "../services/api.js";
+import { LoadingBlock } from "../components/Loading.jsx";
 
 const when = (iso) =>
   new Intl.DateTimeFormat("en-GB", {
@@ -13,9 +14,9 @@ const when = (iso) =>
     minute: "2-digit",
   }).format(new Date(iso));
 
-/** Unread count for the bell, refreshed every minute and on demand. */
+/** Unread count for the bell (null until first loaded), refreshed every minute and on demand. */
 export function useUnreadCount(enabled) {
-  const [unread, setUnread] = useState(0);
+  const [unread, setUnread] = useState(null);
   const refresh = useCallback(async () => {
     try {
       const { data } = await api.get("/notifications", {
@@ -37,6 +38,28 @@ export function useUnreadCount(enabled) {
     };
   }, [enabled, refresh]);
   return unread;
+}
+/**
+ * Rings the bell when the unread count goes up. `ring` changes on every new
+ * arrival (use it as a key to restart the animation); `message` words the
+ * arrival for screen readers. The first count after loading rings silently.
+ */
+export function useBellRing(unread) {
+  const [seen, setSeen] = useState(unread);
+  const [ring, setRing] = useState(0);
+  const [message, setMessage] = useState("");
+  if (unread !== seen) {
+    setSeen(unread);
+    const added = (unread ?? 0) - (seen ?? 0);
+    if (added > 0) {
+      setRing((r) => r + 1);
+      if (seen !== null)
+        setMessage(
+          added === 1 ? "1 new notification" : added + " new notifications",
+        );
+    }
+  }
+  return { ring, message };
 }
 const announce = () => window.dispatchEvent(new Event("osa:notifications"));
 
@@ -95,7 +118,10 @@ export function Notifications({ notify }) {
         Notifications could not be loaded.
       </Alert>
     );
-  if (!data) return <p role="status">Loading notifications…</p>;
+  if (!data)
+    return (
+      <LoadingBlock label="Loading notifications…" variant="list" rows={4} />
+    );
   return (
     <>
       <div className="section-line" style={{ marginBottom: 16 }}>

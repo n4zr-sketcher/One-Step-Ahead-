@@ -15,6 +15,7 @@ import { ConfirmDialog } from "../../components/Controls.jsx";
 import { classLabel } from "../../components/ChildSwitcher.jsx";
 import { formatDay } from "../../utils/schoolDates.js";
 import { PublishStatus, problemFor } from "./parts.jsx";
+import { LoadingBlock } from "../../components/Loading.jsx";
 
 const toDraft = (students) =>
   Object.fromEntries(
@@ -153,9 +154,7 @@ export function MarksSheet({ id, onClose, onEdit, onChanged, notify }) {
             </Alert>
           )}
           {!a && !problem && (
-            <p role="status" className="muted-line">
-              Loading…
-            </p>
+            <LoadingBlock label="Loading…" variant="table" rows={4} />
           )}
           {a && (
             <>

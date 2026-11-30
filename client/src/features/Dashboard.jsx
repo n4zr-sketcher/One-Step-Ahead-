@@ -17,6 +17,7 @@ import {
 } from "../components/ChildSwitcher.jsx";
 import { SessionCard } from "./sessions/parts.jsx";
 import { HomeworkCard } from "./homework/parts.jsx";
+import { LoadingBlock } from "../components/Loading.jsx";
 
 /** Latest published marks (drafts never reach this list). */
 function RecentResults({ items = [], heading }) {
@@ -254,9 +255,12 @@ export function Dashboard({ role }) {
     );
   if (!data || data.role !== role)
     return (
-      <p className="panel" role="status">
-        Loading your overview…
-      </p>
+      <LoadingBlock
+        label="Loading your overview…"
+        variant="cards"
+        rows={3}
+        panel
+      />
     );
   const View = views[role];
   return <View data={data} />;

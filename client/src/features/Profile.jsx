@@ -12,6 +12,7 @@ import { choices, useAppearance } from "../theme/Appearance.jsx";
 import { ChoiceField } from "../components/Controls.jsx";
 import { api } from "../services/api.js";
 import { GoogleConnection } from "./GoogleConnection.jsx";
+import { LoadingBlock } from "../components/Loading.jsx";
 
 function AppearanceSection({ notify }) {
   const { preference, apply } = useAppearance();
@@ -98,7 +99,10 @@ export function EmailSettings({ notify }) {
   }
   if (failed)
     return <Alert severity="error">Email settings could not be loaded.</Alert>;
-  if (!data) return <p role="status">Loading email settings…</p>;
+  if (!data)
+    return (
+      <LoadingBlock label="Loading email settings…" variant="list" rows={2} />
+    );
   if (data.role === "teacher")
     return (
       <p className="muted-line">
@@ -249,6 +253,8 @@ function AuthenticatedProfile({ notify }) {
             type="submit"
             variant="contained"
             disabled={saving || !name.trim() || name.trim() === user.name}
+            loading={saving}
+            loadingPosition="start"
             sx={{ justifySelf: "flex-start" }}
           >
             Save name

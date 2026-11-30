@@ -5,6 +5,7 @@ import { Workspace } from "../components/Workspace.jsx";
 import { RequireAuth, RequireGuest } from "./guards.jsx";
 import { fetchMe } from "../app/store.js";
 import { roles } from "./catalogue.js";
+import { PageLoader } from "../components/Loading.jsx";
 
 const RoleWorkspace = lazy(() => import("../layouts/RoleWorkspace.jsx"));
 const LoginPage = lazy(() => import("../features/LoginPage.jsx"));
@@ -26,13 +27,7 @@ function MissingPage() {
 function Preview() {
   const { role, section } = useParams();
   return Object.hasOwn(roles, role) ? (
-    <Suspense
-      fallback={
-        <main className="page-content" role="status">
-          Loading workspace…
-        </main>
-      }
-    >
+    <Suspense fallback={<PageLoader label="Loading workspace…" />}>
       <RoleWorkspace key={role} role={role} section={section} />
     </Suspense>
   ) : (
@@ -44,13 +39,7 @@ function AuthenticatedWorkspace() {
   const { section } = useParams();
   if (!user) return null;
   return (
-    <Suspense
-      fallback={
-        <main className="page-content" role="status">
-          Loading workspace…
-        </main>
-      }
-    >
+    <Suspense fallback={<PageLoader label="Loading workspace…" />}>
       <RoleWorkspace
         key={user.role}
         role={user.role}
@@ -70,11 +59,7 @@ function Home() {
 }
 
 function Loading() {
-  return (
-    <main className="page-content" role="status">
-      Loading…
-    </main>
-  );
+  return <PageLoader />;
 }
 
 export function AppRoutes() {

@@ -11,6 +11,7 @@ import {
   FormHelperText,
   InputLabel,
   Select,
+  Slide,
   Snackbar,
 } from "@mui/material";
 
@@ -91,6 +92,8 @@ export function Feedback({ notice, onClose }) {
       open={Boolean(notice)}
       message={notice?.message}
       autoHideDuration={notice?.undo ? null : 5000}
+      slots={{ transition: Slide }}
+      slotProps={{ transition: { direction: "up" } }}
       onClose={(_, reason) => {
         if (reason !== "clickaway") onClose();
       }}

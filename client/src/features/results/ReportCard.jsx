@@ -13,6 +13,7 @@ import { SchoolBrand } from "../../components/SchoolBrand.jsx";
 import { classLabel } from "../../components/ChildSwitcher.jsx";
 import { SubjectTable } from "./SubjectTable.jsx";
 import { percentText, policyText, resultText } from "./parts.jsx";
+import { LoadingBlock } from "../../components/Loading.jsx";
 
 /**
  * Printable report card of published results. "Print or save as PDF" uses the
@@ -46,9 +47,11 @@ export function ReportCard({ studentId, onClose }) {
           <Alert severity="error">The report card could not be loaded.</Alert>
         )}
         {!report && !failed && (
-          <p role="status" className="muted-line">
-            Preparing report card…
-          </p>
+          <LoadingBlock
+            label="Preparing report card…"
+            variant="table"
+            rows={6}
+          />
         )}
         {report?.student && (
           <article className="report-card">

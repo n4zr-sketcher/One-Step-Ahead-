@@ -26,6 +26,7 @@ import {
   statusLabel,
   tally,
 } from "./parts.jsx";
+import { LoadingBlock } from "../../components/Loading.jsx";
 
 function MonthCalendar({ range, days, holidays }) {
   const marks = new Map(days.map((d) => [d.date, d.status]));
@@ -213,9 +214,7 @@ export function LearnerAttendance({ role }) {
             Attendance could not be loaded. Check your connection and try again.
           </Alert>
         ) : !summary ? (
-          <p role="status" className="muted-line">
-            Loading attendance…
-          </p>
+          <LoadingBlock label="Loading attendance…" variant="table" rows={4} />
         ) : !summary.student ? (
           <EmptyState icon={ClipboardCheck} title="No class enrollment found">
             Attendance will appear once the school confirms the enrollment.
