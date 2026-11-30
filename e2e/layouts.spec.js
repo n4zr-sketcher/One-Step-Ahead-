@@ -114,11 +114,16 @@ test("light, dark and system preferences persist and undo above mobile navigatio
   await expect.poll(bg).not.toBe(light);
   const dark = await bg();
   const notice = page.getByRole("button", { name: "Undo" });
-  const undoBox = await notice.boundingBox();
   const navBox = await page
     .getByRole("navigation", { name: "Mobile navigation" })
     .boundingBox();
-  expect(undoBox.y + undoBox.height).toBeLessThan(navBox.y);
+  // The notice slides up into place; check where it settles.
+  await expect
+    .poll(async () => {
+      const box = await notice.boundingBox();
+      return box.y + box.height;
+    })
+    .toBeLessThan(navBox.y);
   await notice.click();
   await expect(select).toHaveValue("system");
   await expect.poll(bg).toBe(light);

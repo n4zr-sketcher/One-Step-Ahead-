@@ -646,6 +646,16 @@ select:focus-visible,
   .topbar {
     padding-inline: 6px;
   }
+  /* The chip, Sign in and the bell don't fit beside the role name at 320px;
+     the chip stays available to screen readers. */
+  .topbar-end .MuiChip-root {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 .dashboard-stack {
   display: grid;

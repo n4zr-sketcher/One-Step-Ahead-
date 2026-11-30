@@ -1,15 +1,82 @@
-# Environment and deployment
+# Deployment
 
-## Local foundation
+The hosted demo uses three free tiers. The browser talks only to **Vercel**, which serves the web app and forwards `/api/*` to **Render** (`vercel.json`), so sign-in cookies stay first-party. Render runs the API (`render.yaml`) and can also serve the web app itself. **MongoDB Atlas** holds the data.
 
-Use the [README setup](../README.md) for a persistent loopback replica set, synthetic seed, and API/client start. The root `.env.example` lists the required server configuration and future integrations. The API validates its port, MongoDB URI scheme, timezone and HTTP origins before connecting. Keep hosted credentials in the host's secret manager and local credentials in the ignored root `.env`. Client requests use a relative API path.
+## Current deployment
 
-`npm ci` installs the lockfile. `npm run build` produces `client/dist/`. `npm start` starts the API using the configured database and port. The browser and Vite proxy are started locally with `npm run dev`.
+| Part                 | Where                                                                       |
+| -------------------- | --------------------------------------------------------------------------- |
+| Web app              | Vercel: <https://one-step-ahead-5xj8.vercel.app>                            |
+| API (and backup web) | Render service `One-Step-Ahead--1`: <https://one-step-ahead-1.onrender.com> |
+| Database             | MongoDB Atlas `Cluster0`, database `one_step_ahead_demo`                    |
 
-## Release gates
+`CLIENT_ORIGIN` on Render lists both web addresses, so sign-in works on either. `APP_BASE_URL` is the Vercel address. Pushing to `main` redeploys both Render and Vercel. The free Render plan sleeps after about 15 minutes idle; the first request then takes up to a minute.
 
-The Phase 02 local preview uses the same Vite/Express setup. The root configuration stays outside the client source and Git. The build embeds the public school timezone for calendar display. Provider secrets belong only in server configuration. Configure a future SPA host to route direct `/preview/*` page requests to the client entry.
+## 1. MongoDB Atlas
 
-Public release is pending Phase 12 and explicit approval. The intended host serves the built SPA and `/api/v1` on one HTTPS origin. Configure private database access, a separate durable worker, and isolated development, staging and production replica sets. The current foundation provides the two [probes](API.md); static hosting, worker supervision and release CI are scheduled for later phases.
+1. At <https://cloud.mongodb.com>, create a free **M0** cluster (a region near India, e.g. Mumbai).
+2. **Database Access → Add New Database User** with a long generated password (_Read and write to any database_).
+3. **Network Access → Add IP Address → Allow access from anywhere** (`0.0.0.0/0`). Render's free tier has no fixed IP, so without this the API can't start. The password protects the database.
+4. **Connect → Drivers**, copy the connection string and put the database name before the `?`:
+   `mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/one_step_ahead_demo?retryWrites=true&w=majority`
 
-Before rollout, rehearse backup/restore on an isolated database, verify migration compatibility with the previous versioned artifact, and record the rollback procedure and results. Staging requires synthetic data and approved integration test accounts. Verify cookie/CSRF behavior, role isolation and worker processing at the corresponding gates. Production requires school privacy approval and a verified backup. Roll back to the previous compatible artifact if approved smoke checks fail.
+## 2. Load the demo school into Atlas (once)
+
+This loads the same **fake** school used locally. It needs an explicit confirmation and only works for a database named `one_step_ahead_demo`.
+
+1. Add the Atlas string to your local `.env` as `HOSTED_MONGODB_URI=…` (it stays on your PC).
+2. In PowerShell, in the project folder:
+
+```powershell
+$env:MONGODB_URI = (Select-String -Path .env -Pattern '^HOSTED_MONGODB_URI=(.*)$').Matches[0].Groups[1].Value
+$env:ALLOW_HOSTED_DEMO_SEED = "synthetic-demo-only"
+npm.cmd run seed
+Remove-Item Env:MONGODB_URI, Env:ALLOW_HOSTED_DEMO_SEED
+```
+
+It prints `Synthetic school seed complete.` The demo password is your local `DEMO_SEED_PASSWORD`.
+
+## 3. Render (API)
+
+1. <https://dashboard.render.com> → **New → Blueprint** → connect GitHub → repository `One-Step-Ahead-`, branch `main`. Render reads `render.yaml` (build: `npm ci --include=dev && npm run build`, start: `npm start`, health check `/api/v1/ready`).
+2. Fill in:
+   - `MONGODB_URI`: the Atlas string.
+   - `CLIENT_ORIGIN`: the Vercel address and the Render address, comma-separated, Vercel first. `APP_BASE_URL`: the Vercel address. No trailing slashes. If you don't know the Vercel address yet, set these after step 4.
+   - `JWT_*` and `TOKEN_ENCRYPTION_KEY` are generated by Render. Don't copy your local ones.
+   - Optional: email, Google and AI settings (below).
+3. **Apply**. When live, `https://<render address>/api/v1/ready` shows `{"status":"ready"}`.
+
+## 4. Vercel (web app)
+
+1. If the Render address differs from the one in `vercel.json` (`rewrites[0].destination`), change it, commit and push.
+2. <https://vercel.com/new> → import `One-Step-Ahead-`. Keep **Root Directory** as the repository root; `vercel.json` sets install, build and output (`client/dist`). Add `VITE_SCHOOL_TIMEZONE=Asia/Kolkata`. Never add server secrets here.
+3. **Deploy**, then put the Vercel address into Render's `CLIENT_ORIGIN` and `APP_BASE_URL`.
+
+## 5. Check
+
+Open the Vercel address → **Sign in** → `student.anu@example.invalid` with the demo password. The Overview should show the demo school.
+
+## Optional settings on Render
+
+- **Email:** `SMTP_ENABLED=true`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM_EMAIL`.
+- **Google:** add `https://<address>/api/v1/google/callback` as a redirect URI in Google Cloud, then set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GOOGLE_REDIRECT_URI` (the same URI).
+- **AI:** `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.5-flash`, `GEMINI_THINKING_LEVEL=minimal`.
+
+## Troubleshooting
+
+| Symptom                                                         | Cause and fix                                                                                     |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Render log: `API startup failed. Check the MongoDB connection…` | Atlas is blocking Render. Add `0.0.0.0/0` under Network Access, and resume the cluster if paused. |
+| Sign-in returns `403 request_not_allowed`                       | The site's address isn't in `CLIENT_ORIGIN`. Add it (comma-separated) and redeploy.               |
+| Pages load but `/api` calls fail                                | Render is asleep or down, or `vercel.json` points to the wrong Render address.                    |
+| AI answers stop mid-sentence or time out                        | Set `GEMINI_THINKING_LEVEL=minimal`, or pick a model that isn't overloaded.                       |
+
+## Before real school use (Phase 12)
+
+The current hosting is a demo with synthetic data. Before real data:
+
+- get the school's privacy approval, including for sending data to an AI provider;
+- rehearse a backup and restore of the database, and write down the rollback steps;
+- rotate any secret that has been shared outside the host (for example, an API key pasted into a chat);
+- keep development, staging and production databases separate, with real data only in production;
+- check cookies, CSRF, role isolation and the email worker on the hosted site with real accounts.

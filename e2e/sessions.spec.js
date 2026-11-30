@@ -1,6 +1,18 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
+// Entrance animations start at partial opacity, which axe reads as low
+// contrast; wait for the finite ones to finish before checking.
+const settled = (page) =>
+  page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => {})),
+    ),
+  );
+
 const password = process.env.E2E_SEED_PASSWORD;
 
 function schoolDate(offsetDays) {
@@ -159,6 +171,7 @@ for (const scheme of ["light", "dark"]) {
       for (const view of ["Week", "Month", "List"]) {
         await page.getByRole("button", { name: view, exact: true }).click();
         await expect(page.getByRole("status")).toHaveCount(0);
+        await settled(page);
         const result = await axe();
         expect(result.violations, view).toEqual([]);
       }

@@ -14,7 +14,7 @@ Build and verify one phase at a time. Review the evidence at each gate before be
 | 08    | Marks, publication and results                                 | Passed               |
 | 09    | Messages, notifications, Google and email integrations         | Passed               |
 | 10    | Authorized AI assistance                                       | Passed (Gemini only) |
-| 11    | Animation and accessible loading states                        | Pending              |
+| 11    | Animation and accessible loading states                        | In progress          |
 | 12    | Full QA, operational rehearsal and deployment review           | Pending              |
 
 Phase 01 plan: establish a locked npm workspace, implement the two service probes, seed the school relationships in a transaction, and verify the clean install against a real isolated replica set and browser.

@@ -32,26 +32,6 @@ User object: `{id, name, email, role}`. Never returns `passwordHash`.
 
 Error responses: `401 {error:"unauthenticated"}`, `403 {error:"forbidden"|"request_not_allowed"}`, `404 {error:"not_found"}`, `422 {error:"invalid_input"}`, `429 {error:"too_many_requests"}`, `503 {error:"reset_delivery_unavailable"}`.
 
-All auth and profile endpoints require `Content-Type: application/json`, the configured `Origin` header and `X-School-Request: 1` for state-changing requests. Cookies are `HttpOnly`, `Secure` in production, `SameSite=Strict`. No query parameters are accepted.
-
-| Method | Path                                 | Auth                           | Description                                                                                                      |
-| ------ | ------------------------------------ | ------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| POST   | `/api/v1/auth/login`                 | None                           | Email/password login. Returns `{user}` and sets `osa_access` and `osa_refresh` cookies. Rate limited (20/15min). |
-| POST   | `/api/v1/auth/refresh`               | Refresh cookie                 | Rotates tokens. Returns `{user}`. Detects replay and revokes entire session family. Rate limited (120/15min).    |
-| POST   | `/api/v1/auth/logout`                | Any cookie                     | Revokes session, clears cookies. Returns 204.                                                                    |
-| GET    | `/api/v1/auth/me`                    | Access cookie                  | Returns `{user}` for the current session.                                                                        |
-| POST   | `/api/v1/auth/forgot-password`       | None                           | Accepts `{email}`. Returns 202. Sends reset link if SMTP configured. Rate limited (10/15min).                    |
-| POST   | `/api/v1/auth/reset-password`        | None                           | Accepts `{token, password}`. Resets password, revokes all sessions. Returns 204. Rate limited.                   |
-| GET    | `/api/v1/profile`                    | Access cookie                  | Returns role-scoped profile with assignments (teacher), enrollment (student), or children (parent).              |
-| PATCH  | `/api/v1/profile`                    | Access cookie                  | Updates `{name?, emailUpdates?, inAppUpdates?}`. Returns updated profile.                                        |
-| GET    | `/api/v1/children`                   | Access cookie (parent)         | Returns `{children}` with student name, class and enrollment.                                                    |
-| GET    | `/api/v1/students/:id`               | Access cookie (student/parent) | Returns student record. Parent can only access linked children.                                                  |
-| GET    | `/api/v1/classes/:id/subjects/:code` | Access cookie (teacher)        | Returns authorized teacher assignment.                                                                           |
-
-User object: `{id, name, email, role}`. Never returns `passwordHash`.
-
-Error responses: `401 {error:"unauthenticated"}`, `403 {error:"forbidden"|"request_not_allowed"}`, `404 {error:"not_found"}`, `422 {error:"invalid_input"}`, `429 {error:"too_many_requests"}`, `503 {error:"reset_delivery_unavailable"}`.
-
 Phase 02 uses browser routes for the role previews. `/preview/teacher/overview`, `/preview/student/overview` and `/preview/parent/overview` open the corresponding layouts. The root chooser uses the existing readiness API. Appearance preferences are local to the browser.
 
 Phase 03 adds `/login`, `/forgot-password` and `/reset-password` browser routes, plus `/workspace/:section` for authenticated role navigation.
