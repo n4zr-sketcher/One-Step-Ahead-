@@ -167,3 +167,16 @@ describe("choosing the provider", () => {
     ).toBe("disabled");
   });
 });
+
+describe("startup message", () => {
+  test("names the provider in use", async () => {
+    const { describeEmail } = await import("../src/jobs/emailWorker.js");
+    const ready = { state: () => "ready" };
+    expect(describeEmail(ready, [], "brevo")).toBe(
+      "Email delivery: Brevo API configured.",
+    );
+    expect(describeEmail(ready, [], "smtp")).toBe(
+      "Email delivery: Gmail SMTP configured.",
+    );
+  });
+});

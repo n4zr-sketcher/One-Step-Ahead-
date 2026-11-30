@@ -93,6 +93,8 @@ export function createEmailService(config, options = {}) {
     const paused = saved?.pausedUntil > now;
     return {
       state: state(),
+      // "brevo" or "smtp" (null while email is off or incomplete).
+      provider: settings.provider ?? null,
       reason: ready ? null : settings.reason || "transport_unavailable",
       missing: settings.missing,
       paused,

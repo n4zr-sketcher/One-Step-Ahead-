@@ -44,7 +44,8 @@ async function main() {
   }
   const host = production ? "0.0.0.0" : "127.0.0.1";
   // Express 5 also calls this callback with the error when listening fails.
-  console.info(describeEmail(email, mailSettings(config).missing));
+  const mail = mailSettings(config);
+  console.info(describeEmail(email, mail.missing, mail.provider));
   if (email.available)
     // Checked in the background: a Gmail problem never stops the API starting.
     email

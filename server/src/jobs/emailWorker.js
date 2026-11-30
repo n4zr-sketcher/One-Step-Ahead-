@@ -62,9 +62,12 @@ export function startEmailWorker(
 }
 
 /** One line for the startup log; never prints credentials. */
-export function describeEmail(service, settingsMissing = []) {
+export function describeEmail(service, settingsMissing = [], provider) {
   const state = service.state();
-  if (state === "ready") return "Email delivery: Gmail SMTP configured.";
+  if (state === "ready")
+    return provider === "brevo"
+      ? "Email delivery: Brevo API configured."
+      : "Email delivery: Gmail SMTP configured.";
   if (state === "disabled")
     return "Email delivery is disabled (SMTP_ENABLED is not true). The app works without it.";
   return (
