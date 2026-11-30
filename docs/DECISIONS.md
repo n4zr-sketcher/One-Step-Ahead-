@@ -1,5 +1,11 @@
 # Decisions
 
+## Admin role (30 November)
+
+- At the owner's request, a fourth role, `admin`, manages accounts: list and search people, create teachers (class and subjects), students (class) and parents (linked children), and reset passwords for those three roles. A reset is either a one-time password shown once to the admin, which ends every session, or the normal emailed reset link.
+- Admins have no access to school records. `authenticate()` defaults to school roles, so every existing route answers `403` to an admin; only `/auth/*` and `/profile` accept any role, and `/admin/*` accepts admins only. Admin passwords can't be reset from the page, and admins can't create admins: the first admin comes from `npm run accounts:add -- --role admin`.
+- Account creation reuses `utils/addAccount.js` (one transaction). Every admin change is audited (`admin.account_created`, `admin.password_reset`).
+
 ## Brevo email provider (30 November)
 
 - The hosted API (Render free plan) could not reach Gmail SMTP (`ETIMEDOUT`) while the same settings worked from a PC, so email can now go through Brevo's HTTPS API (`EMAIL_PROVIDER=brevo`). Gmail SMTP stays the default.

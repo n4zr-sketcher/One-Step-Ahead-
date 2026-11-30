@@ -63,9 +63,9 @@ describe("foundation configuration", () => {
     },
   );
   it("restricts roles and subject codes, including teacher assignments", async () => {
-    await expect(new User({ role: "admin" }).validate()).rejects.toHaveProperty(
-      "errors.role",
-    );
+    await expect(
+      new User({ role: "principal" }).validate(),
+    ).rejects.toHaveProperty("errors.role");
     await expect(
       new Subject({ code: "ART", name: "Art" }).validate(),
     ).rejects.toHaveProperty("errors.code");

@@ -45,6 +45,26 @@ if (seedCode !== 0) {
   await replica.stop();
   throw new Error("E2E seed failed.");
 }
+// One admin account for the admin journey (same password as the demo school).
+const adminCode = await new Promise((resolve) => {
+  const add = spawn(
+    process.execPath,
+    [
+      "server/src/jobs/addAccount.js",
+      "--role=admin",
+      "--name=School Office",
+      "--email=admin.office@example.invalid",
+      "--password=" + process.env.E2E_SEED_PASSWORD,
+    ],
+    { stdio: "inherit", windowsHide: true, env },
+  );
+  add.once("exit", resolve);
+  add.once("error", () => resolve(1));
+});
+if (adminCode !== 0) {
+  await replica.stop();
+  throw new Error("E2E admin account failed.");
+}
 const api = spawn(process.execPath, ["server/src/index.js"], {
   stdio: "inherit",
   windowsHide: true,

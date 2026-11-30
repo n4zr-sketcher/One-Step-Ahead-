@@ -8,6 +8,8 @@ export const subjects = Object.freeze({
   TAM: "Tamil",
 });
 export const roles = ["teacher", "student", "parent"];
+// Admins manage accounts only; they never see school records.
+export const accountRoles = [...roles, "admin"];
 const { Schema } = mongoose;
 const requiredText = { type: String, required: true, trim: true };
 const subjectCode = {
@@ -43,7 +45,7 @@ export const User = mongoose.model(
     },
     inAppUpdates: { type: Boolean, default: true },
     lastLoginAt: Date,
-    role: { type: String, required: true, enum: roles },
+    role: { type: String, required: true, enum: accountRoles },
     passwordHash: { type: String, required: true, select: false },
   }),
   "users",

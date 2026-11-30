@@ -24,15 +24,17 @@ export function accountRoutes(config, service) {
   const loginLimit = limit(config.LOGIN_RATE_LIMIT),
     resetLimit = limit(10);
   const identify = authenticate(service);
+  // Admins may use their session and own profile, nothing else here.
+  const anyone = authenticate(service, "any");
   router.use(noQuery, sameOrigin(config));
   router.post("/auth/login", loginLimit, auth.login);
   router.post("/auth/refresh", limit(120), auth.refresh);
   router.post("/auth/logout", auth.logout);
-  router.get("/auth/me", identify, auth.me);
+  router.get("/auth/me", anyone, auth.me);
   router.post("/auth/forgot-password", resetLimit, auth.forgot);
   router.post("/auth/reset-password", resetLimit, auth.reset);
-  router.get("/profile", identify, readProfile);
-  router.patch("/profile", identify, saveProfile);
+  router.get("/profile", anyone, readProfile);
+  router.patch("/profile", anyone, saveProfile);
   router.get("/children", identify, listChildren);
   router.get("/students/:id", identify, readStudent);
   router.get("/classes/:id/subjects/:code", identify, readAssignment);

@@ -1526,6 +1526,75 @@ div.session-card {
   display: grid;
   gap: 8px;
 }
+/* ── Admin: accounts ─────────────────────────────────────────────── */
+.admin-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.admin-toolbar > .MuiTextField-root {
+  flex: 1 1 260px;
+}
+.admin-toolbar > .MuiFormControl-root:not(.MuiTextField-root) {
+  min-width: 160px;
+}
+.admin-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.admin-person {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  padding: 16px 20px;
+}
+.admin-person-main {
+  display: grid;
+  gap: 2px;
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.admin-person-main .muted-line {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.admin-form {
+  display: grid;
+  gap: 16px;
+  padding-top: 8px !important;
+}
+.admin-choices {
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.admin-choices legend {
+  padding: 0 4px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.password-reveal {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 16px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+.password-reveal code {
+  flex: 1;
+  font-size: 1.125rem;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}
 .notification-item {
   display: grid;
   gap: 4px;

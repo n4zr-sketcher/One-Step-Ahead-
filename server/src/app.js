@@ -6,6 +6,7 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import { statusRoutes } from "./routes/status.js";
 import { accountRoutes } from "./routes/accounts.js";
+import { adminRoutes } from "./routes/admin.js";
 import { sessionRoutes } from "./routes/sessions.js";
 import { attendanceRoutes } from "./routes/attendance.js";
 import { homeworkRoutes } from "./routes/homework.js";
@@ -64,6 +65,7 @@ export function createApp(
     messageRoutes(config, accounts, email),
     googleRoutes(config, accounts, google),
     aiRoutes(config, accounts, ai),
+    adminRoutes(config, accounts),
     accountRoutes(config, accounts),
   );
   // Hosted on one service (e.g. Render): serve the built web app from the

@@ -3,7 +3,7 @@
 ## Project
 
 Single-school AI-powered communication and academic tracking web app.
-Three roles: teacher, student, parent. Five subjects: MAT, SCI, SST, ENG, TAM.
+Three school roles: teacher, student, parent, plus an admin role that manages accounts only (no school records). Five subjects: MAT, SCI, SST, ENG, TAM.
 
 ## Stack
 

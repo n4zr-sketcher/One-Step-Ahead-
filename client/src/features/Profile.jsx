@@ -103,6 +103,12 @@ export function EmailSettings({ notify }) {
     return (
       <LoadingBlock label="Loading email settings…" variant="list" rows={2} />
     );
+  if (data.role === "admin")
+    return (
+      <p className="muted-line">
+        Admins receive only security email, such as password reset links.
+      </p>
+    );
   if (data.role === "teacher")
     return (
       <p className="muted-line">

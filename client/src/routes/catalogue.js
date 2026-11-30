@@ -7,6 +7,8 @@ import {
   Mail,
   NotebookPen,
   Presentation,
+  ShieldCheck,
+  UserCog,
   Sparkles,
   UserRound,
   Users,
@@ -33,6 +35,20 @@ export const roles = {
     shortcuts: ["homework", "results", "messages"],
   },
 };
+// Every role that can sign in. The admin has no layout preview.
+export const accountRoles = {
+  ...roles,
+  admin: {
+    label: "Admin",
+    icon: ShieldCheck,
+    description: "Add people and help them back into their accounts.",
+    shortcuts: [],
+  },
+};
+const adminSections = [
+  { id: "overview", label: "Accounts", icon: UserCog, short: "Accounts" },
+  { id: "profile", label: "My Profile", icon: UserRound },
+];
 const sections = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   {
@@ -88,6 +104,7 @@ export const inbox = {
   empty: "Updates about classes, homework and results will appear here.",
 };
 export function sectionsFor(role) {
+  if (role === "admin") return adminSections;
   return sections
     .filter((item) => role !== "parent" || item.id !== "assistant")
     .map((item) =>

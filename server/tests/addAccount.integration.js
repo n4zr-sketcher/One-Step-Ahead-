@@ -122,7 +122,7 @@ test("adding real accounts on an isolated replica set", async (t) => {
       /No student account/,
     );
     await assert.rejects(
-      add({ role: "admin", name: "A", email: "a@example.com" }),
+      add({ role: "principal", name: "A", email: "a@example.com" }),
       /Role must be/,
     );
     for (const email of ["x@example.com", "t@example.com", "p@example.com"])

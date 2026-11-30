@@ -165,6 +165,14 @@ Run from the project root.
 
 Run `npm run format` and `npm run lint` before committing. Integration and browser tests use their own temporary databases and never touch your data. Results for each phase are in the [test report](docs/TEST_REPORT.md).
 
+### Admin page
+
+An admin signs in like everyone else and gets an **Accounts** page: search everyone, **Add person** (teacher with class and subjects, student with class, parent with their children), and **Reset password** for any teacher, student or parent, either as a one-time password shown to the admin or as a reset email. Admins can't see marks, attendance or other school records. Create the admin from the command line (there is no way to become one from the website):
+
+```powershell
+npm.cmd run accounts:add -- --role admin --name "School Office" --email office@school.in
+```
+
 ### Adding real accounts
 
 Point `MONGODB_URI` at the target database (for Atlas, as in the backup steps in [deployment](docs/DEPLOYMENT.md#backup-and-restore)), then add students before their parents:

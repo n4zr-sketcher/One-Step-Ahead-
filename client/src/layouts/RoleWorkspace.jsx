@@ -10,7 +10,12 @@ import {
   Feedback,
   StatusChip,
 } from "../components/Controls.jsx";
-import { inbox, previewPath, roles, sectionsFor } from "../routes/catalogue.js";
+import {
+  accountRoles,
+  inbox,
+  previewPath,
+  sectionsFor,
+} from "../routes/catalogue.js";
 import { Overview } from "../features/Overview.jsx";
 import { Profile } from "../features/Profile.jsx";
 import { Sessions } from "../features/Sessions.jsx";
@@ -19,6 +24,7 @@ import { Homework } from "../features/Homework.jsx";
 import { Results } from "../features/Results.jsx";
 import { Messages } from "../features/Messages.jsx";
 import { Assistant } from "../features/Assistant.jsx";
+import { AdminAccounts } from "../features/AdminAccounts.jsx";
 import {
   Notifications,
   useBellRing,
@@ -52,11 +58,13 @@ export default function RoleWorkspace({
   const { pathname } = useLocation();
   const main = useRef(null);
   const sections = sectionsFor(role);
-  const unread = useUnreadCount(authenticated);
+  const admin = role === "admin";
+  // Admins have no notifications (they never see school records).
+  const unread = useUnreadCount(authenticated && !admin);
   const bell = useBellRing(unread);
   const entry =
     section === inbox.id ? inbox : sections.find((item) => item.id === section);
-  const RoleIcon = roles[role].icon;
+  const RoleIcon = accountRoles[role].icon;
   const linkTo = (id) =>
     authenticated ? "/workspace/" + id : previewPath(role, id);
   useEffect(() => {
@@ -128,7 +136,7 @@ export default function RoleWorkspace({
               <SchoolBrand />
             </Link>
             <RoleIcon aria-hidden="true" />
-            {roles[role].label} workspace
+            {accountRoles[role].label} workspace
           </div>
           <div className="topbar-end">
             {!authenticated && (
@@ -144,46 +152,52 @@ export default function RoleWorkspace({
                 </Button>
               </>
             )}
-            <IconButton
-              component={Link}
-              to={linkTo("notifications")}
-              aria-label={
-                unread
-                  ? "Notifications, " +
-                    (unread > 99 ? "99+" : unread) +
-                    " unread"
-                  : "Notifications"
-              }
-              aria-current={section === "notifications" ? "page" : undefined}
-            >
-              <span
-                key={bell.ring}
-                className={"bell-icon" + (bell.ring ? " ring" : "")}
-              >
-                {unread ? (
-                  // The visible count is part of the label ("…, 3 unread").
-                  <Badge
-                    badgeContent={unread}
-                    max={99}
-                    overlap="circular"
-                    sx={{
-                      "& .MuiBadge-badge": {
-                        bgcolor: "#b42318",
-                        color: "#ffffff",
-                        fontWeight: 700,
-                      },
-                    }}
+            {!admin && (
+              <>
+                <IconButton
+                  component={Link}
+                  to={linkTo("notifications")}
+                  aria-label={
+                    unread
+                      ? "Notifications, " +
+                        (unread > 99 ? "99+" : unread) +
+                        " unread"
+                      : "Notifications"
+                  }
+                  aria-current={
+                    section === "notifications" ? "page" : undefined
+                  }
+                >
+                  <span
+                    key={bell.ring}
+                    className={"bell-icon" + (bell.ring ? " ring" : "")}
                   >
-                    <Bell size={21} />
-                  </Badge>
-                ) : (
-                  <Bell size={21} />
-                )}
-              </span>
-            </IconButton>
-            <span className="visually-hidden" aria-live="polite">
-              {bell.message}
-            </span>
+                    {unread ? (
+                      // The visible count is part of the label ("…, 3 unread").
+                      <Badge
+                        badgeContent={unread}
+                        max={99}
+                        overlap="circular"
+                        sx={{
+                          "& .MuiBadge-badge": {
+                            bgcolor: "#b42318",
+                            color: "#ffffff",
+                            fontWeight: 700,
+                          },
+                        }}
+                      >
+                        <Bell size={21} />
+                      </Badge>
+                    ) : (
+                      <Bell size={21} />
+                    )}
+                  </span>
+                </IconButton>
+                <span className="visually-hidden" aria-live="polite">
+                  {bell.message}
+                </span>
+              </>
+            )}
           </div>
         </header>
         <main
@@ -194,7 +208,9 @@ export default function RoleWorkspace({
         >
           <div key={section} className="page-enter">
             <h1>{entry?.label || "Page unavailable"}</h1>
-            {section === "overview" ? (
+            {section === "overview" && admin && authenticated ? (
+              <AdminAccounts notify={setNotice} />
+            ) : section === "overview" ? (
               <Overview
                 role={role}
                 sections={sections}

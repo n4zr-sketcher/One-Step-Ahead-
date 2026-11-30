@@ -1,5 +1,5 @@
-// `npm run accounts:add -- --role <teacher|student|parent> --name "<name>" --email <email>
-//    [--class 8A] [--subjects MAT,SCI] [--children child1@x.com,child2@x.com]`
+// `npm run accounts:add -- --role <teacher|student|parent|admin> --name "<name>" --email <email>
+//    [--class 8A] [--subjects MAT,SCI] [--children child1@x.com,child2@x.com] [--password <12+ chars>]`
 // Creates one account in the database in MONGODB_URI and prints a temporary
 // password once. Give it to the person privately; they can change it with
 // "Forgot password" when email is set up.
@@ -17,11 +17,15 @@ const { values } = parseArgs({
     class: { type: "string" },
     subjects: { type: "string" },
     children: { type: "string" },
+    // Optional: choose the password instead of a random one (12+ characters).
+    password: { type: "string" },
   },
 });
 const list = (v) => (v ? v.split(",").filter(Boolean) : []);
 try {
   const config = loadConfig();
+  if (values.password !== undefined && values.password.length < 12)
+    throw new Error("A chosen password needs at least 12 characters.");
   await connectDatabase(config.MONGODB_URI);
   const { user, password, links } = await addAccount({
     role: values.role,
@@ -30,11 +34,14 @@ try {
     className: values.class,
     subjectCodes: list(values.subjects),
     childEmails: list(values.children),
+    password: values.password,
     bcryptCost: config.BCRYPT_COST,
   });
   console.info(
     `Created ${user.role} ${user.name} <${user.email}> (${links}).\n` +
-      `Temporary password: ${password}`,
+      (values.password
+        ? "Password: as given."
+        : `Temporary password: ${password}`),
   );
 } catch (error) {
   console.error("Account not created: " + error.message);

@@ -32,7 +32,7 @@ async function findClass(label, session) {
 export const temporaryPassword = () => randomBytes(12).toString("base64url");
 
 /**
- * @param {{role: "teacher"|"student"|"parent", name: string, email: string,
+ * @param {{role: "teacher"|"student"|"parent"|"admin", name: string, email: string,
  *   className?: string, subjectCodes?: string[], childEmails?: string[],
  *   password?: string, bcryptCost?: number}} input
  * @returns {Promise<{user: object, password: string, links: string}>}
@@ -42,8 +42,8 @@ export async function addAccount(input) {
   const email = String(input.email ?? "")
     .trim()
     .toLowerCase();
-  if (!["teacher", "student", "parent"].includes(role))
-    throw new Error("Role must be teacher, student or parent.");
+  if (!["teacher", "student", "parent", "admin"].includes(role))
+    throw new Error("Role must be teacher, student, parent or admin.");
   if (!name?.trim()) throw new Error("Give the person's name.");
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))
     throw new Error(`"${input.email}" is not an email address.`);
@@ -90,6 +90,8 @@ export async function addAccount(input) {
         session,
       });
       links = `class ${schoolClass.grade}${schoolClass.section}`;
+    } else if (role === "admin") {
+      links = "manages accounts";
     } else {
       const childEmails = (input.childEmails ?? []).map((e) =>
         e.trim().toLowerCase(),
