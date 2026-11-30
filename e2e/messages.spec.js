@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { animationsDone } from "./settle.js";
 
 const password = process.env.E2E_SEED_PASSWORD;
 
@@ -15,10 +16,12 @@ async function signedIn(browser, alias, width = 1280) {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Overview");
   return { context, page };
 }
-const axe = (page) =>
-  new AxeBuilder({ page })
+const axe = async (page) => {
+  await animationsDone(page);
+  return new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();
+};
 
 test("teacher message reaches the right families' bell and inbox", async ({
   browser,

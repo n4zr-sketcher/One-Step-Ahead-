@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { parseEnv } from "node:util";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
 
 const envPath = new URL("../.env", import.meta.url);
 export default defineConfig(() => {
@@ -14,7 +15,7 @@ export default defineConfig(() => {
     process.env.SCHOOL_TIMEZONE || local.SCHOOL_TIMEZONE || "Asia/Kolkata";
   return {
     define: { "import.meta.env.VITE_SCHOOL_TIMEZONE": JSON.stringify(zone) },
-    plugins: [react()],
+    plugins: [react(), tailwindcss()],
     server: {
       host: "127.0.0.1",
       port: 5173,

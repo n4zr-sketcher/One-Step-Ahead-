@@ -1,4 +1,5 @@
 import { LinearProgress, Skeleton } from "@mui/material";
+import { SchoolEmblem } from "./SchoolBrand.jsx";
 
 // Loading placeholders. Each one is a single polite status region whose text
 // (visually hidden) names what is loading; the skeleton shapes are decorative.
@@ -60,13 +61,21 @@ export function LoadingBlock({
   );
 }
 
-/** Full-page placeholder while a route chunk or the session loads. */
+/** Full-page placeholder while a route chunk or the session loads:
+ *  a gradient progress bar, the logo emblem in a spinning ring, and the
+ *  page's rough shape. */
 export function PageLoader({ label = "Loading…" }) {
   return (
     <main className="page-content page-loader" role="status">
       <LinearProgress className="page-progress" aria-hidden="true" />
       <span className="visually-hidden">{label}</span>
       <div aria-hidden="true" className="loading-shape">
+        <div className="flex flex-col items-center gap-3 py-6">
+          <span className="brand-loader">
+            <SchoolEmblem />
+          </span>
+          <span className="h-2 w-28 animate-shimmer rounded-full bg-[linear-gradient(90deg,var(--line),var(--brand-soft),var(--line))] bg-[length:200%_100%] motion-reduce:animate-none" />
+        </div>
         <Skeleton variant="text" width="38%" height={56} />
         <div className="skeleton-cards">
           <Skeleton variant="rounded" height={112} />

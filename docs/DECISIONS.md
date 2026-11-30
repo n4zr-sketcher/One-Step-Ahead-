@@ -1,5 +1,13 @@
 # Decisions
 
+## Visual refresh (30 November)
+
+- New brand look ahead of Phase 12: transparent logo and emblem artwork in WebP with light and dark variants, Plus Jakarta Sans (bundled locally, replacing DM Sans), and a split-screen sign-in and password layout (`AuthLayout`) with a navy brand panel on wide screens.
+- Tailwind CSS 4 is added for layout utilities alongside MUI. Cascade layers are ordered `theme, base, mui, components, utilities`, so Tailwind utilities override MUI and `base.css` component classes sit above MUI defaults.
+- Toggle buttons use the muted text token and do not fade colour or background, so contrast never passes through a failing in-between state. Subject codes use `--brand-strong` for headroom during entrance motion.
+- On phones (430px and narrower) the "Layout preview" chip is visually hidden in the top bar but stays readable by screen readers, because the wider typeface no longer fits the chip, Sign in and the bell beside the role name.
+- Browser accessibility scans wait for finite animations to finish (`e2e/settle.js`), because the longer entrance motion (420ms with stagger) otherwise showed text mid-fade.
+
 ## Phase 10 (AI assistant)
 
 - Two adapters over plain HTTPS (`fetch`, no SDK): Gemini `generateContent` with the key in the `x-goog-api-key` header (never the URL), and NVIDIA's OpenAI-compatible `/chat/completions` with a Bearer key. Model IDs come from `.env` (no built-in defaults, because model names change). `<think>` blocks from reasoning models are removed.

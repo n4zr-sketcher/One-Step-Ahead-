@@ -131,10 +131,6 @@ export function Notifications({ notify }) {
           value={filter}
           onChange={(_e, v) => v && setFilter(v)}
           aria-label="Show"
-          sx={{
-            "& .MuiToggleButton-root": { color: "text.secondary" },
-            "& .MuiToggleButton-root.Mui-selected": { color: "text.primary" },
-          }}
         >
           <ToggleButton value="all">All</ToggleButton>
           <ToggleButton value="unread">Unread ({data.unread})</ToggleButton>

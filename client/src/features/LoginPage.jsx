@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Navigate, useLocation } from "react-router-dom";
 import { Button, TextField, Alert, CircularProgress } from "@mui/material";
-import { SchoolBrand } from "../components/SchoolBrand.jsx";
+import { AuthLayout } from "../components/AuthLayout.jsx";
 import { login, clearAuthError } from "../app/store.js";
 
 export default function LoginPage() {
@@ -27,74 +27,70 @@ export default function LoginPage() {
   const loading = status === "loading";
 
   return (
-    <div className="welcome">
-      <header className="welcome-header">
-        <SchoolBrand />
-      </header>
-      <main className="welcome-main">
-        <section className="planner-cover welcome-cover">
-          <div>
-            <h1>Sign in</h1>
-            <p>Use your school email and password to access your workspace.</p>
-          </div>
-        </section>
-        <form
-          className="auth-form"
-          onSubmit={handleSubmit}
-          noValidate
-          autoComplete="on"
+    <AuthLayout
+      title="Sign in"
+      lead="Use your school email and password to access your workspace."
+    >
+      <form
+        className="auth-form"
+        onSubmit={handleSubmit}
+        noValidate
+        autoComplete="on"
+      >
+        {error && (
+          <Alert severity="error" onClose={() => dispatch(clearAuthError())}>
+            {error.includes("401") || error.includes("unauthenticated")
+              ? "Incorrect email or password."
+              : "Sign-in failed. Check your connection and try again."}
+          </Alert>
+        )}
+        <TextField
+          label="Email"
+          type="email"
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+          fullWidth
+          disabled={loading}
+          slotProps={{ htmlInput: { "aria-label": "Email" } }}
+        />
+        <TextField
+          label="Password"
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+          fullWidth
+          disabled={loading}
+          slotProps={{ htmlInput: { "aria-label": "Password" } }}
+        />
+        <Button
+          type="submit"
+          variant="contained"
+          size="large"
+          fullWidth
+          disabled={loading || !email || !password}
         >
-          {error && (
-            <Alert severity="error" onClose={() => dispatch(clearAuthError())}>
-              {error.includes("401") || error.includes("unauthenticated")
-                ? "Incorrect email or password."
-                : "Sign-in failed. Check your connection and try again."}
-            </Alert>
+          {loading ? (
+            <CircularProgress
+              size={22}
+              color="inherit"
+              aria-label="Signing in"
+            />
+          ) : (
+            "Sign in"
           )}
-          <TextField
-            label="Email"
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            fullWidth
-            disabled={loading}
-            slotProps={{ htmlInput: { "aria-label": "Email" } }}
-          />
-          <TextField
-            label="Password"
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            fullWidth
-            disabled={loading}
-            slotProps={{ htmlInput: { "aria-label": "Password" } }}
-          />
-          <Button
-            type="submit"
-            variant="contained"
-            size="large"
-            fullWidth
-            disabled={loading || !email || !password}
-          >
-            {loading ? (
-              <CircularProgress size={22} color="inherit" />
-            ) : (
-              "Sign in"
-            )}
-          </Button>
-          <Button
-            href="/forgot-password"
-            size="small"
-            sx={{ alignSelf: "flex-start" }}
-          >
-            Forgot password?
-          </Button>
-        </form>
-      </main>
-    </div>
+        </Button>
+        <Button
+          href="/forgot-password"
+          size="small"
+          sx={{ alignSelf: "flex-start" }}
+        >
+          Forgot password?
+        </Button>
+      </form>
+    </AuthLayout>
   );
 }

@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { animationsDone } from "./settle.js";
 
 const password = process.env.E2E_SEED_PASSWORD;
 // Seeded demo holidays; the journey avoids them so it runs on any day.
@@ -28,10 +29,12 @@ async function signedIn(browser, alias, width = 1280) {
   return { context, page };
 }
 
-const axe = (page) =>
-  new AxeBuilder({ page })
+const axe = async (page) => {
+  await animationsDone(page);
+  return new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();
+};
 
 test("teacher takes and corrects the register; families see it", async ({
   browser,

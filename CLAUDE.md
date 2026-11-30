@@ -7,7 +7,7 @@ Three roles: teacher, student, parent. Five subjects: MAT, SCI, SST, ENG, TAM.
 
 ## Stack
 
-- **Client**: React 19 + Vite 7 + MUI 7 + Redux Toolkit 2 + React Router 7 + Axios + DM Sans
+- **Client**: React 19 + Vite 7 + MUI 7 + Redux Toolkit 2 + React Router 7 + Axios + Tailwind CSS 4 + Plus Jakarta Sans
 - **Server**: Node.js 24/26 LTS + Express 5 + Mongoose 9 + MongoDB 9
 - **Testing**: Vitest 4, React Testing Library 16, Supertest 7, Playwright 1.55
 - **Security**: jsonwebtoken, bcrypt, cookie-parser, helmet, cors, express-rate-limit, zod
