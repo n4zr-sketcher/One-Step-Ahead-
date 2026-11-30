@@ -28,6 +28,7 @@
     "email:worker": "node src/jobs/emailWorkerMain.js",
     "google:check": "node src/jobs/googleCheck.js",
     "db:backup": "node src/jobs/dbBackup.js",
-    "db:restore": "node src/jobs/dbRestore.js"
+    "db:restore": "node src/jobs/dbRestore.js",
+    "accounts:add": "node src/jobs/addAccount.js"
   }
 }

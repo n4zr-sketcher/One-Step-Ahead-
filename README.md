@@ -150,10 +150,23 @@ Run from the project root.
 | `npm run test:e2e`         | Browser tests (Playwright) with accessibility checks                        |
 | `npm run email:test`       | Sends one test email                                                        |
 | `npm run google:check`     | Checks the Google OAuth client                                              |
+| `npm run accounts:add`     | Creates one real account (see below)                                        |
 | `npm run db:backup`        | Backs up the database in `MONGODB_URI` to `backups/`                        |
 | `npm run db:restore`       | Restores a backup (see [deployment](docs/DEPLOYMENT.md#backup-and-restore)) |
 
 Run `npm run format` and `npm run lint` before committing. Integration and browser tests use their own temporary databases and never touch your data. Results for each phase are in the [test report](docs/TEST_REPORT.md).
+
+### Adding real accounts
+
+Point `MONGODB_URI` at the target database (for Atlas, as in the backup steps in [deployment](docs/DEPLOYMENT.md#backup-and-restore)), then add students before their parents:
+
+```powershell
+npm.cmd run accounts:add -- --role teacher --name "Mira Shah" --email mira@school.in --class 8A --subjects MAT,SCI
+npm.cmd run accounts:add -- --role student --name "Anu Shah" --email anu@school.in --class 8A
+npm.cmd run accounts:add -- --role parent --name "Kavi Shah" --email kavi@gmail.com --children anu@school.in
+```
+
+Each command prints a temporary password once. Give it to the person privately; they can change it with **Forgot password** when email is configured on the server. Names can be changed in **My Profile**.
 
 ## Project structure
 
