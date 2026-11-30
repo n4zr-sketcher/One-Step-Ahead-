@@ -30,6 +30,7 @@ Follow-up on 30 November 2026 (after close):
 - **Atlas backup:** `npm run db:backup` saved 27 collections (39 documents); every checksum verified. The backup folder is ignored by Git.
 - **Email from a PC:** `npm run email:test` was accepted by Gmail (`SMTP 250`).
 - **Email from the hosted server: not working.** Signed in as a teacher, `/api/v1/email/status` returned `state: ready` but `lastVerifyResult: transient: ETIMEDOUT`, with no deliveries ever made. The same Gmail settings work from a PC, so the host is most likely blocking outgoing SMTP. Until this is fixed, password-reset and notification emails from the hosted site do not arrive.
+- **Hosted email fixed with Brevo:** after adding the Brevo provider (`EMAIL_PROVIDER=brevo`) and setting it on Render, `/api/v1/email/status` reported `provider: brevo`, `lastVerifyResult: ok`, and a password-reset request to a real account's inbox was `accepted` by Brevo within seconds. The two earlier failures were Gmail SMTP timeouts before the provider was switched. A Brevo test from a PC (`EMAIL_PROVIDER=brevo npm run email:test`) also returned 201.
 - **Real accounts:** new `npm run accounts:add` (`server/tests/addAccount.integration.js`, 4 checks; integration total 145 passed) created three real accounts on Atlas: a teacher (8A, all five subjects), a student (8A) and that student's parent. All three signed in on the hosted site (200). The parent's `/children` listed only the student; dashboards returned 200.
 - **AI on the hosted server:** `/api/v1/ai/status` reports Gemini available.
 
