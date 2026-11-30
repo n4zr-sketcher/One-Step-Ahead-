@@ -26,5 +26,5 @@ First-run setup lives in `server/src/config/localDev.js` (development only). Bef
 
 ## Next actions
 
-1. Not confirmed when Phase 12 closed: walk through each role on phone and desktop on the hosted site with real accounts, rotate the Gemini key, and take a real Atlas backup.
+1. Not confirmed when Phase 12 closed: walk through each role on phone and desktop on the hosted site with real accounts and rotate the Gemini key. (A real Atlas backup was taken on 30 November.) Hosted email does not send (SMTP times out); see the test report.
 2. Before real school data: privacy approval (including AI), a separate staging database, and the release checklist in [deployment](DEPLOYMENT.md#release-and-rollback).

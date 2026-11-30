@@ -25,11 +25,18 @@ Hosted demo with the synthetic demo accounts (30 November 2026, read-only, scrip
 - 6 "console error" results were the two expected 401s from the sign-in page's session check (`/auth/me`, `/auth/refresh`) before signing in.
 - 1 result was the teacher Overview showing "could not be loaded… Try again" on the first sign-in after the free Render service woke (Vercel returned 502 while Render started). Two repeat phone sign-ins loaded with no error. This is a free-tier cold start; the app recovered with its retry message.
 
+Follow-up on 30 November 2026 (after close):
+
+- **Atlas backup:** `npm run db:backup` saved 27 collections (39 documents); every checksum verified. The backup folder is ignored by Git.
+- **Email from a PC:** `npm run email:test` was accepted by Gmail (`SMTP 250`).
+- **Email from the hosted server: not working.** Signed in as a teacher, `/api/v1/email/status` returned `state: ready` but `lastVerifyResult: transient: ETIMEDOUT`, with no deliveries ever made. The same Gmail settings work from a PC, so the host is most likely blocking outgoing SMTP. Until this is fixed, password-reset and notification emails from the hosted site do not arrive.
+- **Real accounts:** new `npm run accounts:add` (`server/tests/addAccount.integration.js`, 4 checks; integration total 145 passed) created three real accounts on Atlas: a teacher (8A, all five subjects), a student (8A) and that student's parent. All three signed in on the hosted site (200). The parent's `/children` listed only the student; dashboards returned 200.
+- **AI on the hosted server:** `/api/v1/ai/status` reports Gemini available.
+
 Not confirmed at close (owner):
 
 - A hands-on walk-through on your own phone, plus email and the Google connection on the hosted site (the scripted check above covered sign-in, pages, cookies, CSRF and isolation).
 - Rotate the Gemini key that was shared in a chat.
-- Take the first real Atlas backup with `npm run db:backup` and keep it in encrypted storage.
 - For real school data: privacy approval (including AI), a separate staging database, and explicit deploy approval.
 
 ## Phase 11 animation and accessible loading states (30 November 2026)

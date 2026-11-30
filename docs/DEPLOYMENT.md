@@ -64,12 +64,13 @@ Open the Vercel address → **Sign in** → `student.anu@example.invalid` with t
 
 ## Troubleshooting
 
-| Symptom                                                         | Cause and fix                                                                                     |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Render log: `API startup failed. Check the MongoDB connection…` | Atlas is blocking Render. Add `0.0.0.0/0` under Network Access, and resume the cluster if paused. |
-| Sign-in returns `403 request_not_allowed`                       | The site's address isn't in `CLIENT_ORIGIN`. Add it (comma-separated) and redeploy.               |
-| Pages load but `/api` calls fail                                | Render is asleep or down, or `vercel.json` points to the wrong Render address.                    |
-| AI answers stop mid-sentence or time out                        | Set `GEMINI_THINKING_LEVEL=minimal`, or pick a model that isn't overloaded.                       |
+| Symptom                                                               | Cause and fix                                                                                                                                    |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Render log: `API startup failed. Check the MongoDB connection…`       | Atlas is blocking Render. Add `0.0.0.0/0` under Network Access, and resume the cluster if paused.                                                |
+| Sign-in returns `403 request_not_allowed`                             | The site's address isn't in `CLIENT_ORIGIN`. Add it (comma-separated) and redeploy.                                                              |
+| Pages load but `/api` calls fail                                      | Render is asleep or down, or `vercel.json` points to the wrong Render address.                                                                   |
+| Email status shows `ETIMEDOUT`; no emails arrive from the hosted site | The host is blocking outgoing SMTP (the same settings work from a PC). Use a paid instance that allows SMTP, or send through an HTTPS email API. |
+| AI answers stop mid-sentence or time out                              | Set `GEMINI_THINKING_LEVEL=minimal`, or pick a model that isn't overloaded.                                                                      |
 
 ## Backup and restore
 
