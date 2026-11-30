@@ -176,6 +176,15 @@ const schema = z
     // AI assistant (Phase 10). A provider is on when its key and model are set.
     GEMINI_API_KEY: optionalText,
     GEMINI_MODEL: modelId,
+    // Gemini 3 "thinking" models spend output tokens on thinking first, which can
+    // cut answers short. "minimal" suits gemini-3.5-flash; blank sends nothing
+    // (some models, e.g. gemini-3.8-flash, reject "minimal" and need "low").
+    GEMINI_THINKING_LEVEL: z
+      .union([
+        z.literal("").transform(() => undefined),
+        z.enum(["minimal", "low", "medium", "high"]),
+      ])
+      .optional(),
     NVIDIA_API_KEY: optionalText,
     NVIDIA_MODEL: modelId,
     NVIDIA_BASE_URL: z

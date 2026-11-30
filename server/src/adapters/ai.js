@@ -68,7 +68,13 @@ export function geminiAdapter(config, fetchImpl = fetch) {
         {
           systemInstruction: { parts: [{ text: system }] },
           contents: [{ role: "user", parts: [{ text: user }] }],
-          generationConfig: { temperature: 0.2, maxOutputTokens: maxTokens },
+          generationConfig: {
+            temperature: 0.2,
+            maxOutputTokens: maxTokens,
+            ...(config.GEMINI_THINKING_LEVEL && {
+              thinkingConfig: { thinkingLevel: config.GEMINI_THINKING_LEVEL },
+            }),
+          },
         },
         signal,
       );

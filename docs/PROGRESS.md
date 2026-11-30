@@ -79,7 +79,8 @@
   models), authorized minimized retrieval through existing services, fenced untrusted records,
   cited sources, student questions and summaries, teacher class summaries, Improve with AI
   (suggestion only, explicit Send), timeouts, per-person daily quota, explicit fallback, usage audit.
-  10 unit, 10 integration, 4 component and 3 browser tests. Real-provider smoke tests need keys.
+  10 unit, 10 integration, 4 component and 3 browser tests. Passed a real Gemini smoke test on
+  30 November 2026 (`gemini-3.5-flash`, `GEMINI_THINKING_LEVEL=minimal`); NVIDIA skipped by owner decision.
 
 ## Pending
 

@@ -45,6 +45,20 @@ describe("Gemini adapter", () => {
       { role: "user", parts: [{ text: "USER" }] },
     ]);
     expect(body.generationConfig.maxOutputTokens).toBe(300);
+    expect(body.generationConfig.thinkingConfig).toBeUndefined();
+  });
+  test("sends the configured thinking level", async () => {
+    const fetch = reply(200, {
+      candidates: [{ content: { parts: [{ text: "ok" }] } }],
+    });
+    await geminiAdapter(
+      { ...config, GEMINI_THINKING_LEVEL: "minimal" },
+      fetch,
+    ).generate(args);
+    const body = JSON.parse(fetch.mock.calls[0][1].body);
+    expect(body.generationConfig.thinkingConfig).toEqual({
+      thinkingLevel: "minimal",
+    });
   });
   test("maps safety blocks, quota, bad keys, empty answers and timeouts", async () => {
     const code = async (fetch) =>

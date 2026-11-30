@@ -56,4 +56,4 @@ Open the Vercel address → **Sign in** → `student.anu@example.invalid` with t
 
 - **Email:** set `SMTP_ENABLED=true`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM_EMAIL` in Render.
 - **Google:** in Google Cloud → Clients, add the redirect URI `https://<vercel address>/api/v1/google/callback`; then set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GOOGLE_REDIRECT_URI` (that same URI) in Render.
-- **AI:** set `GEMINI_API_KEY` and `GEMINI_MODEL` in Render.
+- **AI:** set `GEMINI_API_KEY`, `GEMINI_MODEL` and `GEMINI_THINKING_LEVEL` (`minimal` for `gemini-3.5-flash`) in Render.

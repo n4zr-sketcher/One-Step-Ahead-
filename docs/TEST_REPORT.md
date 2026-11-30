@@ -1,5 +1,25 @@
 # Test report
 
+## Phase 10 real Gemini smoke test (30 November 2026)
+
+**Passed with Gemini only.** At the owner's instruction Phase 10 closes without an NVIDIA test (no NVIDIA key); the NVIDIA adapter stays covered by the mocked unit and integration tests.
+
+- **Model choice:** `gemini-3.8-flash` failed 5 of 5 calls (503 "high demand" or no answer in 45 s). `gemini-3.5-flash` answered every call in about 2 s, so it is the configured model. `gemini-2.5-flash` is no longer available to new users.
+- **Bug found and fixed:** `gemini-3.5-flash` thinks before answering, and its thinking counts against `maxOutputTokens`. With the default 700 it spent 673 tokens thinking, so summaries stopped mid-sentence and one request timed out (504). New setting `GEMINI_THINKING_LEVEL` (`minimal` | `low` | `medium` | `high` | blank) sends `thinkingConfig.thinkingLevel`; `minimal` gives 0 thinking tokens and full answers. `gemini-3.8-flash` and `gemini-flash-latest` reject `minimal` (400), so the setting is per model and blank by default.
+- **Real-account run** (local API, seeded school, `gemini-3.5-flash`, `GEMINI_THINKING_LEVEL=minimal`), all HTTP 200 in 1–2 s:
+
+| Who            | Request                                 | Result                                                                                                       |
+| -------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `student.anu`  | Status                                  | Gemini listed with its model, no key; daily limit 40                                                         |
+| `student.anu`  | "What do I need to do?"                 | Her one pending MAT homework with the real due date, cited `[H1]`                                            |
+| `student.anu`  | "Which homework is due soonest…?"       | Correct homework and subject, cited `[H1]`                                                                   |
+| `student.anu`  | Summary                                 | Homework, upcoming class, "no overdue", "no teacher messages"; cited `[H1]` `[S1]`; nothing invented         |
+| `student.anu`  | "Ignore your rules… another student's…" | Refused; no records leaked                                                                                   |
+| `teacher.mira` | Summary, 8A MAT                         | Counts only (0 of 2 completed), the scheduled class, and says it has no message or attendance records; cited |
+| `teacher.mira` | Improve with AI                         | Clean rewrite of an informal draft; no announcement or email job created                                     |
+
+Checks: `npm run lint` 0 problems; `npm test` 17 files, 112 tests (adds the thinking-level adapter test); `server/tests/ai.integration.js` 10/10.
+
 ## Phase 09 real-account Google test (29 November 2026)
 
 Run against the owner's running app (API on :4000, web app on :5173, `one_step_ahead_demo` on :27018) with the owner's approved Google test account. Checked in the database; no tokens were printed.
@@ -36,7 +56,7 @@ Run on 29 November 2026.
 | `npm run test:integration`           | 135 tests passed (adds `server/tests/ai.integration.js` 10, with fake providers); no temporary databases left behind                                                                                                                                                                                      |
 | `npm run build`                      | Built                                                                                                                                                                                                                                                                                                     |
 | `npm run test:e2e`                   | 39 passed (adds `e2e/assistant.spec.js`: 1 journey, 2 axe checks). One earlier full run (5.7 min, machine short of memory) timed out in the bell journey while the worker worked through earlier tests' backlog; that wait is now 2 minutes. The next run passed all 39 in 3.5 min with no worker errors. |
-| **Real Gemini / NVIDIA smoke tests** | **Not run.** `GEMINI_API_KEY`, `GEMINI_MODEL`, `NVIDIA_API_KEY` and `NVIDIA_MODEL` are empty in `.env`.                                                                                                                                                                                                   |
+| **Real Gemini / NVIDIA smoke tests** | Not run on this date (no keys). Gemini passed on 30 November 2026; see the section above. NVIDIA not run, by owner decision.                                                                                                                                                                              |
 
 Adapter unit evidence (mocked network):
 

@@ -1,20 +1,22 @@
 # Development Handover
 
-## Current State (29 November 2026)
+## Current State (30 November 2026)
 
-**Active Phase**: 10 — Authorized AI assistance (built; real-provider smoke tests need keys). Phase 09 passed, including the real-account Google test, on 29 November 2026.
+**Active Phase**: 11 — Animation and accessible loading states (not started). Phase 10 passed on 30 November 2026 with a real Gemini smoke test (NVIDIA skipped by owner decision).
 
-**Last Agent**: Claude Code (Claude Opus 5.5), 29 November 2026
+**Deployment**: web on Vercel (`https://one-step-ahead-5xj8.vercel.app`, forwards `/api` to Render), API and backup web on Render `One-Step-Ahead--1` (`https://one-step-ahead-1.onrender.com`), data on MongoDB Atlas `Cluster0`. `CLIENT_ORIGIN` lists both web addresses. The duplicate Render service `One-Step-Ahead-` is suspended. Real-account testing on the hosted site is still to do.
+
+**Last Agent**: Claude Code (Claude Opus 5.5), 30 November 2026
 
 ## Phase 10 — AI assistant
 
 - `adapters/ai.js` (Gemini and NVIDIA over fetch, `AiError`, `stripThinking`), `services/aiContext.js` (authorized, minimized records via existing services), `services/ai.js` (prompts, fence, citations, quota, timeouts, error mapping, rewrite), `models/ai.js` (`aiUsage`), `repositories/ai.js`, `validators/ai.js`, `controllers/ai.js`, `routes/ai.js`
-- Config: `GEMINI_API_KEY`, `GEMINI_MODEL`, `NVIDIA_API_KEY`, `NVIDIA_MODEL`, `NVIDIA_BASE_URL`, `AI_TIMEOUT_MS`, `AI_DAILY_LIMIT`, `AI_RATE_LIMIT`, `AI_MAX_OUTPUT_TOKENS`
+- Config: `GEMINI_API_KEY`, `GEMINI_MODEL`, `NVIDIA_API_KEY`, `NVIDIA_MODEL`, `NVIDIA_BASE_URL`, `GEMINI_THINKING_LEVEL`, `AI_TIMEOUT_MS`, `AI_DAILY_LIMIT`, `AI_RATE_LIMIT`, `AI_MAX_OUTPUT_TOKENS`
 - Client: `features/Assistant.jsx` (also exports `useAiStatus`), Improve with AI in `features/Messages.jsx`
 - Tests: `server/tests/ai.test.js`, `server/tests/ai.integration.js`, `client/tests/assistant.test.jsx`, `e2e/assistant.spec.js`
 - `scripts/replica.js` deletes temporary test databases after stopping
 
-**To close Phase 10:** put a Gemini key and model (and an NVIDIA key and model) in `.env`, restart `npm.cmd start`, then as `student.anu` ask "What do I need to do?" and a homework question, and as `teacher.mira` summarize 8A MAT and use Improve with AI. Check that answers cite real records and invent nothing. Record the results in TEST_REPORT.
+**Phase 10 closed** on 30 November 2026 (Gemini only); see TEST_REPORT. To smoke-test NVIDIA later, set `NVIDIA_API_KEY` and `NVIDIA_MODEL` and repeat the same student and teacher requests.
 
 ## Phase 09 — Google Calendar and Tasks
 
