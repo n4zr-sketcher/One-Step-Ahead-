@@ -46,7 +46,7 @@ The free plan sleeps after about 15 minutes idle; the first request then takes u
 1. If the Render address differs from `https://one-step-ahead-1.onrender.com`, change it in `vercel.json` (`rewrites[0].destination`), commit and push.
 2. <https://vercel.com/new> → import `One-Step-Ahead-` from GitHub. Keep **Root Directory** as the repository root. Vercel reads `vercel.json`: install `npm ci`, build `npm run build`, output `client/dist`.
 3. **Deploy**. Copy the address (e.g. `https://one-step-ahead.vercel.app`).
-4. In Render → `one-step-ahead-api` → **Environment**, set `CLIENT_ORIGIN` and `APP_BASE_URL` to exactly that address (no trailing slash). Save; Render redeploys.
+4. In Render → `one-step-ahead-api` → **Environment**, set `CLIENT_ORIGIN` and `APP_BASE_URL` to exactly that address (no trailing slash). To allow sign-in on both links, set `CLIENT_ORIGIN` to both addresses separated by a comma, Vercel first. Save; Render redeploys.
 
 ## 5. Check
 

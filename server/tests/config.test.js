@@ -20,8 +20,20 @@ describe("foundation configuration", () => {
       BCRYPT_COST: 12,
     });
   });
+  it("accepts a comma-separated list of client origins", () => {
+    const c = parseConfig({
+      ...env,
+      CLIENT_ORIGIN: "https://a.example, https://b.example",
+    });
+    expect(c.CLIENT_ORIGIN).toBe("https://a.example");
+    expect(c.CLIENT_ORIGINS).toEqual([
+      "https://a.example",
+      "https://b.example",
+    ]);
+  });
   it.each([
     ["PORT", "0"],
+    ["CLIENT_ORIGIN", "https://a.example,*"],
     ["MONGODB_URI", "private-value"],
     ["CLIENT_ORIGIN", "*"],
     ["APP_BASE_URL", "https://example.invalid/path"],

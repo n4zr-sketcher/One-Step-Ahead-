@@ -43,7 +43,7 @@ export function createApp(
   app.use(helmet());
   app.use(
     cors({
-      origin: [config.CLIENT_ORIGIN],
+      origin: config.CLIENT_ORIGINS ?? [config.CLIENT_ORIGIN],
       credentials: true,
       allowedHeaders: ["Content-Type", "X-School-Request"],
     }),

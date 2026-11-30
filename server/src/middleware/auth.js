@@ -12,7 +12,9 @@ export const authenticate = (accounts) => async (req, _res, next) => {
 export const sameOrigin = (config) => (req, _res, next) => {
   if (
     !safeMethods.includes(req.method) &&
-    (req.get("origin") !== config.CLIENT_ORIGIN ||
+    (!(config.CLIENT_ORIGINS ?? [config.CLIENT_ORIGIN]).includes(
+      req.get("origin"),
+    ) ||
       req.get("x-school-request") !== "1")
   )
     throw new HttpError(403, "request_not_allowed");

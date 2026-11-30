@@ -10,6 +10,16 @@ const origin = z.url({ protocol: /^https?$/ }).refine((v) => {
     return false;
   }
 });
+// One or more origins, comma-separated (e.g. the Vercel and Render addresses).
+const originList = z
+  .string()
+  .transform((v) =>
+    v
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean),
+  )
+  .pipe(z.array(origin).min(1).max(5));
 const flag = z.enum(["true", "false"]).transform((v) => v === "true");
 const optionalText = z
   .string()
@@ -67,7 +77,7 @@ const schema = z
       .default("development"),
     PORT: z.coerce.number().int().min(1).max(65535).default(4000),
     MONGODB_URI: z.string().regex(/^mongodb(?:\+srv)?:\/\/[^\s]+$/),
-    CLIENT_ORIGIN: origin,
+    CLIENT_ORIGIN: originList,
     JWT_ACCESS_SECRET: z.string().min(32),
     JWT_REFRESH_SECRET: z.string().min(32),
     // Email (Gmail SMTP with an App Password). Off unless SMTP_ENABLED=true.
@@ -220,9 +230,17 @@ const schema = z
   .refine(
     (c) =>
       c.NODE_ENV !== "production" ||
-      [c.APP_BASE_URL, c.CLIENT_ORIGIN].every((o) => o.startsWith("https://")),
+      [c.APP_BASE_URL, ...c.CLIENT_ORIGIN].every((o) =>
+        o.startsWith("https://"),
+      ),
     { path: ["APP_BASE_URL"] },
-  );
+  )
+  // CLIENT_ORIGIN stays the first (main) address; CLIENT_ORIGINS lists all allowed.
+  .transform((c) => ({
+    ...c,
+    CLIENT_ORIGIN: c.CLIENT_ORIGIN[0],
+    CLIENT_ORIGINS: c.CLIENT_ORIGIN,
+  }));
 
 export function parseConfig(environment) {
   const result = schema.safeParse(environment);
