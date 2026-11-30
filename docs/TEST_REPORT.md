@@ -2,7 +2,7 @@
 
 ## Phase 12 full QA, operational rehearsal and deployment review (30 November 2026)
 
-**In progress.** Local gates and the backup/restore rehearsal passed. Owner-only steps remain (below), so the phase is not yet passed.
+**Passed at the owner's instruction** on 30 November 2026. Local gates, the backup/restore rehearsal, CI (run on `952e4da`: passed) and the read-only hosted smoke checks passed. The owner approved both pushes to `main`. The owner steps below were not confirmed as done when the phase was closed.
 
 | Check                                | Result                                                                                                                                                                                                                                                                                       |
 | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -18,7 +18,7 @@
 | Production guards (code review)      | Demo seed refuses `NODE_ENV=production` and non-demo databases; cookies `HttpOnly`, `Secure` in production, `SameSite=strict`; production config requires HTTPS origins; 500 responses are generic and logs carry no request data                                                            |
 | CI (`.github/workflows/ci.yml`)      | First run on `58cf8e3`: lint/format/unit/build/audit and integration passed; the browser job failed on GitHub's Linux runner (log needs sign-in, cause not seen). At the owner's decision the browser job was removed from CI; browser tests run locally with `npm run test:e2e` (42 passed) |
 
-Remaining before Phase 12 can pass (owner):
+Not confirmed at close (owner):
 
 - Walk through each role on a phone and a desktop on the hosted site, with real (approved) accounts: sign-in, cookies, CSRF, role isolation, email worker, Google connection.
 - Rotate the Gemini key that was shared in a chat.
