@@ -37,7 +37,7 @@ Follow-up on 30 November 2026 (after close):
 Not confirmed at close (owner):
 
 - A hands-on walk-through on your own phone, plus email and the Google connection on the hosted site (the scripted check above covered sign-in, pages, cookies, CSRF and isolation).
-- Rotate the Gemini key that was shared in a chat.
+- Gemini key rotation: not needed. On 30 November the owner confirmed the chat the key appeared in was never shared.
 - For real school data: privacy approval (including AI), a separate staging database, and explicit deploy approval.
 
 ## Phase 11 animation and accessible loading states (30 November 2026)

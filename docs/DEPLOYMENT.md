@@ -119,7 +119,7 @@ A push to `main` deploys to production (Render and Vercel both auto-deploy), so 
 The current hosting is a demo with synthetic data. Before real data:
 
 - get the school's privacy approval, including for sending data to an AI provider;
-- rotate any secret that has been shared outside the host (the Gemini key was pasted into a chat: create a new key, set it on Render, delete the old one);
+- rotate any secret that has been shared outside the host (create a new key, set it on Render, delete the old one);
 - keep development, staging and production databases separate, with real data only in production (a staging Atlas database plus a second Render service would serve as staging);
 - check cookies, CSRF, role isolation and the email worker on the hosted site with real accounts;
 - move off free tiers that sleep or lack backups if the school relies on the service.

@@ -26,5 +26,5 @@ First-run setup lives in `server/src/config/localDev.js` (development only). Bef
 
 ## Next actions
 
-1. Not confirmed when Phase 12 closed: walk through each role on phone and desktop on the hosted site with real accounts and rotate the Gemini key. (A real Atlas backup was taken on 30 November.) Hosted email now goes through Brevo (`EMAIL_PROVIDER=brevo`).
+1. Not confirmed when Phase 12 closed: walk through each role on phone and desktop on the hosted site with real accounts (Gemini key rotation not needed: the owner confirmed the key was never shared.) (A real Atlas backup was taken on 30 November.) Hosted email now goes through Brevo (`EMAIL_PROVIDER=brevo`).
 2. Before real school data: privacy approval (including AI), a separate staging database, and the release checklist in [deployment](DEPLOYMENT.md#release-and-rollback).
