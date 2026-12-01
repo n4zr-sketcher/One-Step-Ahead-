@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { Navigate, useLocation } from "react-router-dom";
 import { Button, TextField, Alert, CircularProgress } from "@mui/material";
 import { AuthLayout } from "../components/AuthLayout.jsx";
+import { PasswordField } from "../components/PasswordField.jsx";
 import { login, clearAuthError } from "../app/store.js";
 
 export default function LoginPage() {
@@ -55,9 +56,8 @@ export default function LoginPage() {
           disabled={loading}
           slotProps={{ htmlInput: { "aria-label": "Email" } }}
         />
-        <TextField
+        <PasswordField
           label="Password"
-          type="password"
           autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}

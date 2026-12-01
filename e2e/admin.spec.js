@@ -12,7 +12,7 @@ const axe = async (page) => {
 async function signIn(page, email, secret = password) {
   await page.goto("/login");
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(secret);
+  await page.getByLabel("Password", { exact: true }).fill(secret);
   await page.getByRole("button", { name: "Sign in" }).click();
 }
 
@@ -153,7 +153,10 @@ test("other roles can't open the admin API", async ({ page }) => {
 test("text fields keep their full height", async ({ page }) => {
   await page.goto("/login");
   for (const label of ["Email", "Password"]) {
-    const box = await page.getByLabel(label).locator("..").boundingBox();
+    const box = await page
+      .getByLabel(label, { exact: true })
+      .locator("..")
+      .boundingBox();
     expect(box.height, label).toBeGreaterThanOrEqual(48);
   }
   await signIn(page, "admin.office@example.invalid");
