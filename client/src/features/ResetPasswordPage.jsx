@@ -1,7 +1,8 @@
 import { useState, useMemo } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Button, TextField, Alert } from "@mui/material";
+import { Button, Alert } from "@mui/material";
 import { AuthLayout } from "../components/AuthLayout.jsx";
+import { PasswordField } from "../components/PasswordField.jsx";
 import { api } from "../services/api.js";
 
 export default function ResetPasswordPage() {
@@ -67,9 +68,8 @@ export default function ResetPasswordPage() {
       ) : (
         <form className="auth-form" onSubmit={handleSubmit} noValidate>
           {error && <Alert severity="error">{error}</Alert>}
-          <TextField
+          <PasswordField
             label="New password"
-            type="password"
             autoComplete="new-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -78,9 +78,8 @@ export default function ResetPasswordPage() {
             disabled={loading}
             helperText="At least 12 characters"
           />
-          <TextField
+          <PasswordField
             label="Confirm password"
-            type="password"
             autoComplete="new-password"
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}
